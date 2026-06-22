@@ -1,10 +1,27 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>$Title$</title>
+    <meta charset="UTF-8">
+    <title>{% block title %}Welcome to CodeGuide{% endblock %}</title>
 </head>
 <body>
-$END$
+
+<p>Login (placeholder) |
+Register (placeholder) |
+Logout (placeholder)</p>
+
+    <hr>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+        <ul>
+            {% for message in messages %}
+                <li>{{ message }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+    {% endwith %}
+
+    <main>{% block content %} {% endblock %}</main>
 </body>
 </html>
