@@ -1,0 +1,101 @@
+from app import db, login
+from werkzeug.security import generate_password_hash, check_password_hash
+import sqlalchemy.orm as so
+import sqlalchemy as sa
+from typing import Optional
+from datetime import datetime, timezone
+from flask_login import UserMixin
+
+
+class User(db.Model, UserMixin):
+    __tablename__ = 'users'
+
+    id: so.Mapped[int] = so.mapped_column(primary_key=True)
+    username: so.Mapped[str] = so.mapped_column(sa.String(65), index=True, unique=True)
+    email: so.Mapped[str] = so.mapped_column(sa.String(150), index=True, unique=True)
+    password_hash: so.Mapped[Optional[str]] = so.mapped_column(sa.String(255))
+
+    attempts: so.Mapped[list['Attempt']] = so.relationship(back_populates='user')
+
+    def set_password(self, password):
+        self.password_hash = generate_password_hash(password)
+
+    def check_password(self, password):
+        return check_password_hash(self.password_hash, password)
+
+    def __repr__(self):
+        return '<User {}>'.format(self.username)
+
+
+@login.user_loader
+def load_user(id):
+    return db.session.get(User, int(id))
+
+
+class Attempt(db.Model):
+    __tablename__ = 'attempts'
+
+    id: so.Mapped[int] = so.mapped_column(primary_key=True)
+
+    user_id: so.Mapped[int] = so.mapped_column(sa.ForeignKey('users.id'), index=True)
+    exercise_id: so.Mapped[int] = so.mapped_column(sa.ForeignKey('exercises.id'), index=True)
+
+    submitted_code: so.Mapped[str] = so.mapped_column(sa.Text)
+    passed: so.Mapped[bool] = so.mapped_column(default=False)
+    hints_used: so.Mapped[int] = so.mapped_column(default=0)
+    timestamp: so.Mapped[datetime] = so.mapped_column(index=True, default=lambda:datetime.now(timezone.utc))
+
+    user: so.Mapped['User'] = so.relationship(back_populates='attempts')
+    exercise: so.Mapped['Exercise'] = so.relationship(back_populates='attempts')
+
+    def __repr__(self):
+        return f'<Attempt user={self.user_id} exercise={self.exercise_id} passed={self.passed}>'
+
+
+class Topic(db.Model):
+    __tablename__ = 'topics'
+
+    id: so.Mapped[int] = so.mapped_column(primary_key=True)
+    name: so.Mapped[str] = so.mapped_column(sa.String(100), unique=True, index=True)
+    description: so.Mapped[Optional[str]] = so.mapped_column(sa.Text)
+
+    exercises: so.Mapped[list['Exercise']] = so.relationship(back_populates='topic')
+
+    def __repr__(self):
+        return f'<Topic {self.name}>'
+
+
+class Exercise(db.Model):
+    __tablename__ = 'exercises'
+
+    id: so.Mapped[int] = so.mapped_column(primary_key=True)
+    exercise_number: so.Mapped[int] = so.mapped_column()
+    title: so.Mapped[str] = so.mapped_column(sa.String(150))
+    description: so.Mapped[Optional[str]] = so.mapped_column(sa.Text)
+    expected_behaviour: so.Mapped[str] = so.mapped_column(sa.Text)
+    starter_code: so.Mapped[str] = so.mapped_column(sa.Text)
+    test_code: so.Mapped[str] = so.mapped_column(sa.Text)
+    difficulty: so.Mapped[Optional[str]] = so.mapped_column(sa.String(50))
+
+    topic_id: so.Mapped[int] = so.mapped_column(sa.ForeignKey('topics.id'), index=True)
+    topic: so.Mapped['Topic'] = so.relationship(back_populates='exercises')
+
+    attempts: so.Mapped[list['Attempt']] = so.relationship(back_populates='exercise')
+    hints: so.Mapped[list['Hint']] = so.relationship(back_populates='exercise')
+
+    def __repr__(self):
+        return f'<Exercise {self.title}>'
+
+
+class Hint(db.Model):
+    __tablename__ = 'hints'
+
+    id: so.Mapped[int] = so.mapped_column(primary_key=True)
+    exercise_id: so.Mapped[int] = so.mapped_column(sa.ForeignKey('exercises.id'), index=True)
+    level: so.Mapped[int] = so.mapped_column() # 1, 2, or 3
+    content: so.Mapped[str] = so.mapped_column(sa.Text)
+
+    exercise: so.Mapped['Exercise'] = so.relationship(back_populates='hints')
+
+    def __repr__(self):
+        return f'<Hint exercise={self.exercise_id} level={self.level}>'

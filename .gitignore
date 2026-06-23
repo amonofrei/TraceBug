@@ -11,3 +11,6 @@ __pycache__/
 # Virtual environment
 env/
 .venv/
+
+# Database file
+app.db
