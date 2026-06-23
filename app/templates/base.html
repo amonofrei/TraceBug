@@ -3,19 +3,22 @@
 <head>
     <meta charset="UTF-8">
     <title>{% block title %}Welcome to CodeGuide{% endblock %}</title>
+
+    <link rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}">
+
 </head>
 <body>
 
-<p>
-    <a href="{{ url_for('index') }}">Home</a> |
+    <nav>
+    <a href="{{ url_for('index') }}">Home</a>
     {% if current_user.is_anonymous %}
-    <a href="{{ url_for('login') }}">Login</a> |
-    <a href="{{ url_for('register') }}">Register</a> |
+    <a href="{{ url_for('login') }}">Login</a>
+    <a href="{{ url_for('register') }}">Register</a>
     {% else %}
     <a href="{{ url_for('logout') }}">Logout</a>
     {% endif %}
-</p>
-
+    </nav>
 
     <hr>
 

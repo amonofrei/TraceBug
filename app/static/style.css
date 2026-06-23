@@ -1,0 +1,38 @@
+body {
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 0 24px;
+    background-color: #1e293b;
+    color: #e5e7eb;
+    font-family: Arial, sans-serif;
+}
+
+nav {
+    margin-bottom: 20px;
+}
+
+nav strong {
+    margin-right: 24px;
+    color: #f9fafb;
+}
+
+nav a {
+    margin-right: 16px;
+    color: #93c5fd;
+    text-decoration: none;
+}
+
+nav a:hover {
+    color: #bfdbfe;
+    text-decoration: underline;
+}
+
+hr {
+    border-color: #374151;
+}
+
+nav {
+    background-color: #334155;
+    padding: 12px 16px;
+    border-radius: 8px;
+}
