@@ -2,9 +2,9 @@
 
 AI-assisted Python debugging tutor for novice programmers.
 
-## Planned Features
+## Current and Planned Features
 
-- Authentication
+- User authentication
 - Debugging exercises
 - Automated testing
 - Socratic hints
@@ -13,44 +13,90 @@ AI-assisted Python debugging tutor for novice programmers.
 ## Technology Stack
 
 - Python
-- Flask, Flask-SQLAlchemy, Flask-WTF
-- SQLAlchemy
+- Flask-SQLAlchemy / SQLAlchemy
+- Flask-WTF
 - SQLite
 - HTML
 - CSS
 - Bootstrap
 - OpenAI API / LM Studio
 
-## Installation
+## Installation and Setup
 
-1. Clone the repository
-2. Create a virtual environment
-3. Install dependencies
+1. Clone the repository:
 
+```bash
+git clone <repository-url>
+cd CodeGuide
+```
+
+2. Create a virtual environment:
+
+```bash
+python -m venv .venv
+```
+
+3. Activate the virtual environment
+
+On Windows PowerShell:
+```bash
+.venv\Scripts\activate
+```
+
+On macOS/Linux:
+```bash
+source .venv/bin/activate
+```
+4. Install the required dependencies:
+
+```bash
 pip install -r requirements.txt
+```
 
-4. Run the application
+5. Create the database tables and initial data:
 
-python app.py
+```bash
+python setup_db.py
+```
 
-## Project Structure
+6. Run the Flask application:
+
+```bash
+flask run
+```
+
+The application should then be available at:
+
+```bash
+http://127.0.0.1:5000
+```
+
+If ```python``` does not work, use ```python3``` instead.
+
 
 ## Project Structure
 
 ```text
-app/
-├── __init__.py
+CodeGuide/
+├── app/
+│   ├── static/
+│   │   └── style.css
+│   ├── templates/
+│   │   ├── base.html
+│   │   ├── index.html
+│   │   ├── login.html
+│   │   └── registration.html
+│   ├── __init__.py
+│   ├── forms.py
+│   ├── models.py
+│   └── routes.py
+├── tests/
+├── .flaskenv
+├── .gitignore
 ├── config.py
-├── routes.py
-├── models.py
-├── forms.py
-├── static/
-│   ├── style.css
-│   └── Images
-└── templates/
-migrations/
-testing/
-└── test.py
+├── README.md
+├── requirements.txt
+└── setup_db.py
 ```
 
 ## Author
