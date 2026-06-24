@@ -25,6 +25,7 @@ def login():
         if user is None or not user.check_password(form.password.data):
             flash('Invalid username or password!')
             return redirect(url_for('login'))
+        flash(f'Hello, {form.username.data}!')
         login_user(user, remember=form.remember_me.data)
         next_page = request.args.get('next')
         if not next_page or urlsplit(next_page).netloc != '':
