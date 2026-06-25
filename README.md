@@ -13,6 +13,8 @@ AI-assisted Python debugging tutor for novice programmers.
 ## Technology Stack
 
 - Python
+- Flask
+- Jinja2
 - Flask-SQLAlchemy / SQLAlchemy
 - Flask-WTF
 - SQLite
