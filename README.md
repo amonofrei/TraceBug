@@ -93,6 +93,10 @@ CodeGuide/
 │   ├── models.py
 │   └── routes.py
 ├── tests/
+├── weekly_progress/
+│   ├── week_ending_12_june.md
+│   ├── week_ending_19_june.md
+│   └── week_ending_26_june.md
 ├── .flaskenv
 ├── .gitignore
 ├── config.py
