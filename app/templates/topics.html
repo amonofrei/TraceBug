@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="page-header">
+    <h1>Choose a Topic</h1>
+    <p>Select a Python topic to start practicing debugging exercises.</p>
+</section>
+
+<div class="topic-grid">
+    {% for topic in topics %}
+    <div class="topic-card">
+        <h2>{{ topic.name }}</h2>
+
+        {% if topic.description %}
+            <p>{{ topic.description }}</p>
+        {% endif %}
+
+        <a href="{{ url_for('topic_exercises', topic_id=topic.id) }}" class="topic-button">View Exercises</a>
+    </div>
+    {% endfor %}
+</div>
+
+{% endblock %}

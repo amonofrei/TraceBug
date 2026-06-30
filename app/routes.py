@@ -6,13 +6,20 @@ from flask import render_template, redirect, url_for, flash, request
 from flask_login import login_user, current_user, login_required, logout_user
 
 from app import app, db
-from app.models import User
+from app.models import User, Topic
 from app.forms import LoginForm, RegistrationForm
 
 
 @app.route('/')
 def index():
     return render_template('index.html')
+
+
+@app.route('/topics')
+@login_required
+def topics():
+    topics = db.session.scalars(sa.select(Topic).order_by(Topic.name)).all()
+    return render_template('topics.html', topics=topics)
 
 
 @app.route('/login', methods=['GET', 'POST'])

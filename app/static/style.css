@@ -132,3 +132,78 @@ nav {
     background-color: #1e3a8a;
     border: 1px solid #3b82f6;
 }
+
+/* Page headings */
+.page-header {
+    text-align: center;
+    margin: 2rem auto;
+    color: #f8fafc;
+}
+
+.page-header p {
+    color: #cbd5e1;
+}
+
+/* Topic cards */
+.topic-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    max-width: 1000px;
+    margin: 2rem auto;
+}
+
+.topic-card {
+    background-color: #334155;
+    border: 1px solid #475569;
+    border-radius: 10px;
+    padding: 1.5rem;
+    color: #f8fafc;
+    text-align: center;
+}
+
+.topic-card h2 {
+    font-size: 1.3rem;
+    margin-bottom: 0.75rem;
+}
+
+.topic-card p {
+    color: #cbd5e1;
+    font-size: 0.95rem;
+}
+
+.topic-button {
+    display: inline-block;
+    margin-top: 1rem;
+    background-color: #475569;
+    color: #f8fafc;
+    text-decoration: none;
+    padding: 0.6rem 1rem;
+    border-radius: 6px;
+    font-weight: 500;
+}
+
+.topic-button:hover {
+    background-color: #64748b;
+    color: #ffffff;
+}
+
+
+/* Home page start button */
+.start-btn {
+    background-color: #475569;
+    border: 1px solid #64748b;
+    color: #f8fafc;
+    padding: 0.75rem 1.4rem;
+    border-radius: 8px;
+    font-weight: 600;
+    text-decoration: none;
+    margin-top: 1rem;
+}
+
+.start-btn:hover {
+    background-color: #64748b;
+    border-color: #94a3b8;
+    color: #ffffff;
+}
+}
