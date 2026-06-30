@@ -23,7 +23,7 @@ def login():
     if form.validate_on_submit():
         user = db.session.scalar(sa.select(User).where(User.username == form.username.data))
         if user is None or not user.check_password(form.password.data):
-            flash('Invalid username or password!')
+            flash('Invalid username or password!', 'error')
             return redirect(url_for('login'))
         flash(f'Hello, {form.username.data}!')
         login_user(user, remember=form.remember_me.data)
@@ -37,7 +37,7 @@ def login():
 @app.route('/logout')
 def logout():
     logout_user()
-    flash('You have been successfully logged out!')
+    flash('You have been successfully logged out!', 'success')
     return redirect(url_for('index'))
 
 
@@ -51,6 +51,8 @@ def register():
         user.set_password(form.password.data)
         db.session.add(user)
         db.session.commit()
-        flash('Congratulations, you are now a registered user!')
+        flash('Congratulations, you are now a registered user!', 'success')
         return redirect(url_for('login'))
+    elif request.method == 'POST':
+        flash('Registration failed! Please check your details.', 'error')
     return render_template('registration.html', form=form)

@@ -1,3 +1,5 @@
+/* Body */
+
 body {
     max-width: 900px;
     margin: 40px auto;
@@ -6,6 +8,9 @@ body {
     color: #e5e7eb;
     font-family: Arial, sans-serif;
 }
+
+
+/* Navigation */
 
 nav {
     margin-bottom: 20px;
@@ -35,4 +40,95 @@ nav {
     background-color: #334155;
     padding: 12px 16px;
     border-radius: 8px;
+}
+
+
+/* Form box */
+
+.form-box {
+    background-color: #334155;
+    padding: 3rem;
+    border-radius: 12px;
+    max-width: 400px;
+    margin: 2rem auto;
+    color: #f8fafc;
+}
+
+
+/* Form labels */
+
+.form-label {
+    color: #f8fafc;
+    font-weight: 500;
+    margin-bottom: 0.3rem;
+}
+
+
+/* Form control */
+
+.form-control {
+    background-color: #1e293b;
+    border-radius: 4px;
+    width: 100%;
+    border: 1px solid #475569;
+    color: #f8fafc;
+}
+
+.form-control:focus {
+    background-color: #1e293b;
+    color: #f8fafc;
+    border-color: #60a5fa;
+    box-shadow: 0 0 0 0.2rem rgba(96, 165, 250, 0.25);
+}
+
+.form-control:-webkit-autofill {
+    -webkit-box-shadow: 0 0 0 1000px #1e293b inset;
+    -webkit-text-fill-color: #f8fafc;
+}
+
+
+/* Buttons */
+
+.auth-btn {
+    background-color: #475569;
+    border: 1px solid #64748b;
+    color: #f8fafc;
+    width: 100%;
+    padding: 0.6rem;
+    border-radius: 6px;
+    font-weight: 500;
+}
+
+.auth-btn:hover {
+    background-color: #64748b;
+    border-color: #94a3b8;
+    color: #ffffff;
+}
+
+
+/* General flash message style */
+.flash-message {
+    color: #f8fafc;
+    border-radius: 6px;
+    padding: 0.75rem 1rem;
+    margin: 1rem auto;
+    max-width: 500px;
+}
+
+/* Success messages */
+.flash-success {
+    background-color: #14532d;
+    border: 1px solid #22c55e;
+}
+
+/* Error messages */
+.flash-error {
+    background-color: #7f1d1d;
+    border: 1px solid #ef4444;
+}
+
+/* General information messages */
+.flash-info {
+    background-color: #1e3a8a;
+    border: 1px solid #3b82f6;
 }
