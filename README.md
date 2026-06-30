@@ -92,6 +92,8 @@ CodeGuide/
 │   ├── forms.py
 │   ├── models.py
 │   └── routes.py
+├── data/
+│   └── seed_data.py
 ├── tests/
 ├── weekly_progress/
 │   ├── week_ending_12_june.md
