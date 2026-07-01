@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="page-header">
+    <h1>Exercise {{ exercise.exercise_number }}</h1>
+
+    {% if exercise.difficulty %}
+    <p class="exercise-difficulty">
+        <span class="difficulty-badge difficulty-{{ exercise.difficulty|lower }}">
+            {{ exercise.difficulty }}
+        </span>
+    </p>
+    {% endif %}
+</section>
+
+<div class="exercise-container">
+    {% if exercise.expected_behaviour %}
+        <section class="exercise-section">
+            <h2>Expected Behaviour</h2>
+            <pre>{{ exercise.expected_behaviour }}</pre>
+        </section>
+    {% endif %}
+
+    {% if exercise.starter_code %}
+        <section class="exercise-section">
+            <h2>Code to Debug</h2>
+            <pre><code>{{ exercise.starter_code }}</code></pre>
+        </section>
+    {% endif %}
+
+    <section class="exercise-section">
+        <h2>Your Solution</h2>
+
+        <form method="POST">
+            <textarea
+                name="submitted_code"
+                rows="12"
+                class="code-input"
+            >{{ exercise.starter_code }}</textarea>
+
+            <br>
+
+            <button type="submit" class="exercise-button">
+                Submit Answer
+            </button>
+        </form>
+    </section>
+
+</div>
+
+{% endblock %}

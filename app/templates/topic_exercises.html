@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="page-header">
+    <h1>{{ topic.name }}</h1>
+    <h6>Choose an exercise to practice debugging.</h6>
+</section>
+
+<div class="exercise-list">
+    {% for exercise in exercises %}
+    <div class="exercise-item">
+        <div class="exercise-info">
+        <h2>Exercise {{ exercise.exercise_number }}</h2>
+
+        {% if exercise.difficulty %}
+            <p class="exercise-difficulty">
+                <span class="difficulty-badge difficulty-{{ exercise.difficulty|lower }}">
+                    {{ exercise.difficulty }}
+                </span>
+            </p>
+        {% endif %}
+        </div>
+
+        <div class="exercise-action">
+                <a href="{{ url_for('exercise', exercise_id=exercise.id) }}" class="exercise-button">Start</a>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+{% endblock %}

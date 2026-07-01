@@ -6,7 +6,7 @@ from flask import render_template, redirect, url_for, flash, request
 from flask_login import login_user, current_user, login_required, logout_user
 
 from app import app, db
-from app.models import User, Topic
+from app.models import User, Topic, Exercise
 from app.forms import LoginForm, RegistrationForm
 
 
@@ -22,6 +22,27 @@ def topics():
     return render_template('topics.html', topics=topics)
 
 
+@app.route('/topics/<int:topic_id>/exercises')
+@login_required
+def topic_exercises(topic_id):
+    topic = db.session.get(Topic, topic_id)
+
+    exercises = db.session.scalars(sa.select(Exercise).where(Exercise.topic_id == topic_id).order_by(Exercise.exercise_number)).all()
+    return render_template('topic_exercises.html', topic=topic, exercises=exercises)
+
+
+@app.route('/exercises/<int:exercise_id>', methods=['GET', 'POST'])
+@login_required
+def exercise(exercise_id):
+    exercise = db.get_or_404(Exercise, exercise_id)
+
+    if request.method == 'POST':
+        submitted_code = request.form.get('submitted_code')
+        ### later: run tests, save attempt, show feedback
+
+    return render_template('exercise.html', exercise=exercise)
+
+
 @app.route('/login', methods=['GET', 'POST'])
 def login():
     if current_user.is_authenticated:
@@ -32,7 +53,7 @@ def login():
         if user is None or not user.check_password(form.password.data):
             flash('Invalid username or password!', 'error')
             return redirect(url_for('login'))
-        flash(f'Hello, {form.username.data}!')
+        flash(f'Hello, {form.username.data}!', 'info')
         login_user(user, remember=form.remember_me.data)
         next_page = request.args.get('next')
         if not next_page or urlsplit(next_page).netloc != '':
