@@ -9,6 +9,7 @@ body {
     font-family: Arial, sans-serif;
 }
 
+/* ################################################# */
 
 /* Navigation */
 
@@ -42,6 +43,7 @@ nav {
     border-radius: 8px;
 }
 
+/* ################################################# */
 
 /* Form box */
 
@@ -86,6 +88,7 @@ nav {
     -webkit-text-fill-color: #f8fafc;
 }
 
+/* ################################################# */
 
 /* Buttons */
 
@@ -105,6 +108,7 @@ nav {
     color: #ffffff;
 }
 
+/* ################################################# */
 
 /* General flash message style */
 .flash-message {
@@ -113,6 +117,7 @@ nav {
     padding: 0.75rem 1rem;
     margin: 1rem auto;
     max-width: 500px;
+    text-align: center;
 }
 
 /* Success messages */
@@ -133,6 +138,8 @@ nav {
     border: 1px solid #3b82f6;
 }
 
+/* ################################################# */
+
 /* Page headings */
 .page-header {
     text-align: center;
@@ -143,6 +150,8 @@ nav {
 .page-header p {
     color: #cbd5e1;
 }
+
+/* ################################################# */
 
 /* Topic cards */
 .topic-grid {
@@ -188,6 +197,7 @@ nav {
     color: #ffffff;
 }
 
+/* ################################################# */
 
 /* Home page start button */
 .start-btn {
@@ -206,4 +216,136 @@ nav {
     border-color: #94a3b8;
     color: #ffffff;
 }
+
+/* ################################################# */
+
+/* Exercises page */
+
+.exercise-list {
+    max-width: 750px;
+    margin: 1rem auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.exercise-item {
+    background-color: #334155;
+    border-radius: 8px;
+    padding: 1rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.exercise-info h2 {
+    margin: 0 0 0.3rem 0;
+    color: #f8fafc;
+    font-size: 1.2rem;
+}
+
+
+.exercise-button {
+    display: inline-block;
+    background-color: transparent;
+    color: #e2e8f0;
+    text-decoration: none;
+    padding: 0.6rem 1rem;
+    border-radius: 8px;
+    font-weight: 600;
+    border: 1px solid #64748b;
+}
+
+.exercise-button:hover {
+    background-color: #475569;
+    color: #f8fafc;
+}
+
+/* ################################################# */
+
+/* Exercise difficulty */
+
+.exercise-difficulty {
+    margin: 0;
+    color: #cbd5e1;
+    font-size: 0.95rem;
+    text-align: center;
+}
+
+.difficulty-badge {
+    display: inline-block;
+    margin-left: 0.4rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+/* Easy */
+.difficulty-easy {
+    background-color: #14532d;
+    color: #dcfce7;
+    border: 1px solid #22c55e;
+}
+
+/* Medium */
+.difficulty-medium {
+    background-color: #713f12;
+    color: #fef3c7;
+    border: 1px solid #facc15;
+}
+
+/* Hard */
+.difficulty-hard {
+    background-color: #7f1d1d;
+    color: #fee2e2;
+    border: 1px solid #ef4444;
+}
+
+/* ################################################# */
+
+/* Individual exercise page */
+
+.exercise-container {
+    max-width: 900px;
+    margin: 2rem auto;
+}
+
+.exercise-section {
+    background-color: #334155;
+    border-radius: 8px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.exercise-section h2 {
+    margin-top: 0;
+    color: #f8fafc;
+    font-size: 1.25rem;
+}
+
+.exercise-section pre {
+    background-color: #0f172a;
+    color: #e2e8f0;
+    padding: 1rem;
+    border-radius: 6px;
+    overflow-x: auto;
+    white-space: pre-wrap;
+}
+
+.code-input {
+    width: 100%;
+    background-color: #0f172a;
+    color: #e2e8f0;
+    border: 1px solid #475569;
+    border-radius: 6px;
+    padding: 1rem;
+    font-family: monospace;
+    font-size: 0.95rem;
+    resize: vertical;
+}
+
+.code-input:focus {
+    outline: none;
+    border-color: #3b82f6;
 }
