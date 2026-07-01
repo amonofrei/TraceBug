@@ -95,7 +95,7 @@ nav {
 .auth-btn {
     background-color: #475569;
     border: 1px solid #64748b;
-    color: #f8fafc;
+    color: #cbd5e1;
     width: 100%;
     padding: 0.6rem;
     border-radius: 6px;
@@ -105,7 +105,36 @@ nav {
 .auth-btn:hover {
     background-color: #64748b;
     border-color: #94a3b8;
-    color: #ffffff;
+    color: #cbd5e1;
+}
+
+.start-btn,
+.topic-button,
+.exercise-button {
+    display: inline-block;
+    background:
+        linear-gradient(#1e1b4b, #1e1b4b) padding-box,
+        linear-gradient(135deg, #8b5cf6, #38bdf8) border-box;
+    color: #cbd5e1;
+    text-decoration: none;
+    padding: 0.6rem 1rem;
+    border: 1.25px solid transparent;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.start-btn {
+    margin-top: 1rem;
+}
+
+.start-btn:hover,
+.topic-button:hover,
+.exercise-button:hover {
+    background:
+        linear-gradient(#312e81, #312e81) padding-box,
+        linear-gradient(135deg, #a78bfa, #38bdf8) border-box;
+    color: #cbd5e1;
 }
 
 /* ################################################# */
@@ -144,12 +173,18 @@ nav {
 .page-header {
     text-align: center;
     margin: 2rem auto;
-    color: #f8fafc;
+    color: #cbd5e1;
+    background: #1e1b4b;
+    border: 1px solid #8b5cf6;
+    border-radius: 12px;
+    padding: 1rem;
+    box-shadow: 0 0 12px rgba(139, 92, 246, 0.35);
 }
 
 .page-header p {
     color: #cbd5e1;
 }
+
 
 /* ################################################# */
 
@@ -181,42 +216,6 @@ nav {
     font-size: 0.95rem;
 }
 
-.topic-button {
-    display: inline-block;
-    margin-top: 1rem;
-    background-color: #475569;
-    color: #f8fafc;
-    text-decoration: none;
-    padding: 0.6rem 1rem;
-    border-radius: 6px;
-    font-weight: 500;
-}
-
-.topic-button:hover {
-    background-color: #64748b;
-    color: #ffffff;
-}
-
-/* ################################################# */
-
-/* Home page start button */
-.start-btn {
-    background-color: #475569;
-    border: 1px solid #64748b;
-    color: #f8fafc;
-    padding: 0.75rem 1.4rem;
-    border-radius: 8px;
-    font-weight: 600;
-    text-decoration: none;
-    margin-top: 1rem;
-}
-
-.start-btn:hover {
-    background-color: #64748b;
-    border-color: #94a3b8;
-    color: #ffffff;
-}
-
 /* ################################################# */
 
 /* Exercises page */
@@ -244,21 +243,15 @@ nav {
     font-size: 1.2rem;
 }
 
-
-.exercise-button {
-    display: inline-block;
-    background-color: transparent;
-    color: #e2e8f0;
-    text-decoration: none;
-    padding: 0.6rem 1rem;
-    border-radius: 8px;
-    font-weight: 600;
-    border: 1px solid #64748b;
+.topic-card,
+.exercise-item {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.exercise-button:hover {
-    background-color: #475569;
-    color: #f8fafc;
+.topic-card:hover,
+.exercise-item:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 0 14px rgba(139, 92, 246, 0.35);
 }
 
 /* ################################################# */
@@ -348,4 +341,51 @@ nav {
 .code-input:focus {
     outline: none;
     border-color: #3b82f6;
+}
+
+/* ################################################# */
+
+/* Exercise feedback */
+
+.exercise-feedback {
+    margin-top: 1rem;
+    padding: 0.75rem 1rem;
+    border-radius: 6px;
+    text-align: left;
+}
+
+.exercise-feedback p {
+    margin: 0;
+}
+
+/* Correct answer */
+.feedback-success {
+    background-color: #14532d;
+    color: #dcfce7;
+    border: 1px solid #22c55e;
+}
+
+/* Code runs, but tests fail */
+.feedback-warning {
+    background-color: #713f12;
+    color: #fef3c7;
+    border: 1px solid #facc15;
+}
+
+/* Code error */
+.feedback-error {
+    background-color: #7f1d1d;
+    color: #fee2e2;
+    border: 1px solid #ef4444;
+}
+
+/* ################################################# */
+
+/* Separator */
+hr {
+    border: none;
+    height: 1px;
+    background-color: #8b5cf6;
+    margin: 1rem auto;
+    max-width: 900px;
 }
