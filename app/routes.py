@@ -35,12 +35,31 @@ def topic_exercises(topic_id):
 @login_required
 def exercise(exercise_id):
     exercise = db.get_or_404(Exercise, exercise_id)
+    feedback = None
+    feedback_type = None
+    submitted_code = exercise.starter_code
 
     if request.method == 'POST':
         submitted_code = request.form.get('submitted_code')
-        ### later: run tests, save attempt, show feedback
 
-    return render_template('exercise.html', exercise=exercise)
+        try:
+            namespace = {}
+
+            exec(submitted_code, namespace)
+            exec(exercise.test_code, namespace)
+
+            feedback = "Correct! Well done! :)"
+            feedback_type = 'success'
+
+        except AssertionError:
+            feedback = "Your code runs but the logic is wrong :(. Try again!"
+            feedback_type = 'warning'
+
+        except Exception as error:
+            feedback = f'Your code produced an error: {error}. Try again!'
+            feedback_type = 'error'
+
+    return render_template('exercise.html', exercise=exercise, submitted_code=submitted_code, feedback=feedback, feedback_type=feedback_type)
 
 
 @app.route('/login', methods=['GET', 'POST'])
