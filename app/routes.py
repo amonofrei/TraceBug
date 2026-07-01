@@ -2,11 +2,11 @@ from urllib.parse import urlsplit
 
 import sqlalchemy as sa
 
-from flask import render_template, redirect, url_for, flash, request
+from flask import render_template, redirect, url_for, flash, request, session
 from flask_login import login_user, current_user, login_required, logout_user
 
 from app import app, db
-from app.models import User, Topic, Exercise
+from app.models import User, Topic, Exercise, Hint
 from app.forms import LoginForm, RegistrationForm
 
 
@@ -35,9 +35,16 @@ def topic_exercises(topic_id):
 @login_required
 def exercise(exercise_id):
     exercise = db.get_or_404(Exercise, exercise_id)
+
     feedback = None
     feedback_type = None
     submitted_code = exercise.starter_code
+    hint =  None
+
+    attempts_key = f'failed_attempts_exercise{exercise.id}'
+
+    if attempts_key not in session:
+        session[attempts_key] = 0
 
     if request.method == 'POST':
         submitted_code = request.form.get('submitted_code')
@@ -51,15 +58,24 @@ def exercise(exercise_id):
             feedback = "Correct! Well done! :)"
             feedback_type = 'success'
 
+            session[attempts_key] = 0 # reset failed attempts after a correct answer
+
         except AssertionError:
             feedback = "Your code runs but the logic is wrong :(. Try again!"
             feedback_type = 'warning'
+            session[attempts_key] = session.get(attempts_key, 0) + 1
 
         except Exception as error:
             feedback = f'Your code produced an error: {error}. Try again!'
             feedback_type = 'error'
+            session[attempts_key] = session.get(attempts_key, 0) + 1
 
-    return render_template('exercise.html', exercise=exercise, submitted_code=submitted_code, feedback=feedback, feedback_type=feedback_type)
+    hint_level = request.args.get('hint_level', type=int)
+
+    if hint_level and hint_level <= session.get(attempts_key, 0):
+        hint = db.session.scalar(sa.select(Hint).where(Hint.exercise_id == exercise.id).where(Hint.level == hint_level))
+
+    return render_template('exercise.html', exercise=exercise, submitted_code=submitted_code, feedback=feedback, feedback_type=feedback_type, failed_attempts=session.get(attempts_key, 0), hint=hint)
 
 
 @app.route('/login', methods=['GET', 'POST'])

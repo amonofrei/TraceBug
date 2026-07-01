@@ -389,3 +389,28 @@ hr {
     margin: 1rem auto;
     max-width: 900px;
 }
+
+/* ################################################# */
+
+/* Hints */
+
+.hint-box {
+    margin-top: 1rem;
+    padding: 1rem 1.25rem;
+    border-radius: 8px;
+    background-color: #1e1b4b;
+    border: 1px solid #6d28d9;
+    color: #e2e8f0;
+    box-shadow: 0 0 8px rgba(139, 92, 246, 0.18);
+}
+
+.hint-box h3 {
+    margin-top: 0;
+    margin-bottom: 0.5rem;
+    color: #f8fafc;
+    font-size: 1rem;
+}
+
+.hint-box p {
+    margin: 0;
+}

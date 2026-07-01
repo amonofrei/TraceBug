@@ -40,6 +40,39 @@
         </section>
     {% endif %}
 
+    <section class="exercise-section hint section">
+        <h2>Hints</h2>
+
+        {% if failed_attempts >= 1 %}
+            <a href="{{ url_for('exercise', exercise_id=exercise.id, hint_level=1) }}" class="exercise-button">
+                Hint 1
+            </a>
+        {% endif %}
+
+        {% if failed_attempts >= 2 %}
+            <a href="{{ url_for('exercise', exercise_id=exercise.id, hint_level=2) }}" class="exercise-button">
+                Hint 2
+            </a>
+        {% endif %}
+
+        {% if failed_attempts >= 3 %}
+            <a href="{{ url_for('exercise', exercise_id=exercise.id, hint_level=3) }}" class="exercise-button">
+                Hint 3
+            </a>
+        {% endif %}
+
+    <div class="hint-box">
+        {% if hint %}
+            <h3>Hint {{ hint.level }}</h3>
+            <p>{{ hint.content }}</p>
+        {% elif failed_attempts == 0 %}
+            <p>Submit an answer to unlock hints.</p>
+        {% else %}
+            <p>Select an unlocked hint to view it here.</p>
+        {% endif %}
+    </div>
+    </section>
+
     <section class="exercise-section">
         <h2>Your Solution</h2>
 
