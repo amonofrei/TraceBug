@@ -1,12 +1,17 @@
 /* Body */
 
 body {
+    margin: 0;
+    background-color: #1e293b;
+    color: #e5e7eb;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+main {
     max-width: 900px;
     margin: 40px auto;
     padding: 0 24px;
-    background-color: #1e293b;
-    color: #e5e7eb;
-    font-family: Arial, sans-serif;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
 /* ################################################# */
@@ -106,6 +111,7 @@ nav {
     background-color: #64748b;
     border-color: #94a3b8;
     color: #cbd5e1;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
 .start-btn,
@@ -122,6 +128,7 @@ nav {
     border-radius: 6px;
     font-weight: 600;
     cursor: pointer;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
 .start-btn {
@@ -147,6 +154,7 @@ nav {
     margin: 1rem auto;
     max-width: 500px;
     text-align: center;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
 /* Success messages */
@@ -172,13 +180,14 @@ nav {
 /* Page headings */
 .page-header {
     text-align: center;
-    margin: 2rem auto;
+    margin: 1.5rem auto;
     color: #cbd5e1;
     background: #1e1b4b;
     border: 1px solid #8b5cf6;
     border-radius: 12px;
-    padding: 1rem;
+    padding: 0.5rem;
     box-shadow: 0 0 12px rgba(139, 92, 246, 0.35);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
 .page-header p {
@@ -204,6 +213,14 @@ nav {
     padding: 1.5rem;
     color: #f8fafc;
     text-align: center;
+
+    display: flex;
+    flex-direction: column;
+}
+
+.topic-card a {
+    margin-top: auto;
+    align-self: center;
 }
 
 .topic-card h2 {
@@ -214,6 +231,17 @@ nav {
 .topic-card p {
     color: #cbd5e1;
     font-size: 0.95rem;
+}
+
+.topic-card,
+.exercise-item {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.topic-card:hover,
+.exercise-item:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 0 14px rgba(139, 92, 246, 0.35);
 }
 
 /* ################################################# */
@@ -243,17 +271,6 @@ nav {
     font-size: 1.2rem;
 }
 
-.topic-card,
-.exercise-item {
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.topic-card:hover,
-.exercise-item:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 0 14px rgba(139, 92, 246, 0.35);
-}
-
 /* ################################################# */
 
 /* Exercise difficulty */
@@ -263,6 +280,7 @@ nav {
     color: #cbd5e1;
     font-size: 0.95rem;
     text-align: center;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
 .difficulty-badge {
@@ -333,14 +351,45 @@ nav {
     border: 1px solid #475569;
     border-radius: 6px;
     padding: 1rem;
-    font-family: monospace;
-    font-size: 0.95rem;
     resize: vertical;
+    overflow: hidden;
 }
 
 .code-input:focus {
     outline: none;
     border-color: #3b82f6;
+}
+
+.exercise-panel {
+    max-width: 700px;
+    margin: 1.5rem auto;
+    background-color: #334155;
+    border: 1px solid #475569;
+    border-radius: 10px;
+    padding: 1rem;
+    color: #f8fafc;
+}
+
+/* Shared code font */
+.starter-code,
+.code-input {
+    font-family: Consolas, Monaco, "Courier New", monospace;
+    font-size: 0.95rem;
+}
+
+/* Read-only starter code */
+.starter-code {
+    background: transparent;
+    color: #e2e8f0;
+    padding: 0;
+    margin: 0;
+    overflow-x: auto;
+    white-space: pre-wrap;
+}
+
+/* Keep the code tag consistent inside the pre */
+.starter-code code {
+    font-family: inherit;
 }
 
 /* ################################################# */
@@ -402,6 +451,7 @@ hr {
     border: 1px solid #6d28d9;
     color: #e2e8f0;
     box-shadow: 0 0 8px rgba(139, 92, 246, 0.18);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
 .hint-box h3 {
@@ -409,8 +459,98 @@ hr {
     margin-bottom: 0.5rem;
     color: #f8fafc;
     font-size: 1rem;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
 .hint-box p {
+    margin: 0;
+}
+
+/* ################################################# */
+
+/* Menu navigation and buttons */
+.site-header {
+    width: 100%;
+    background-color: #1e1b4b;
+    border-bottom: 1px solid #8b5cf6;
+    padding: 15px 50px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    box-sizing: border-box;
+}
+
+.site-header-text h1 {
+    margin: 0;
+    color: #f8fafc;
+    font-size: 34px;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.site-header-text p {
+    margin: 6px 0 0;
+    color: #cbd5e1;
+    font-size: 17px;
+}
+
+.menu-button {
+    width: 46px;
+    height: 46px;
+    background-color: #0f172a;
+    border: 1px solid #475569;
+    border-radius: 10px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+
+    cursor: pointer;
+}
+
+.menu-button span {
+    width: 23px;
+    height: 3px;
+    background-color: #e5e7eb;
+    border-radius: 2px;
+}
+
+.menu-button:hover {
+    background-color: #334155;
+}
+
+.side-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.side-nav a {
+    color: #e5e7eb;
+    text-decoration: none;
+    font-size: 18px;
+    padding: 10px;
+    border-radius: 8px;
+}
+
+.side-nav a:hover {
+    background-color: #334155;
+    color: white;
+}
+
+/* ################################################# */
+
+/* Exercise title */
+.exercise-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+}
+
+.exercise-title-row h3 {
     margin: 0;
 }

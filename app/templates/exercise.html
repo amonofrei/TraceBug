@@ -3,19 +3,15 @@
 {% block content %}
 
 <section class="page-header">
-    <h1 style="font-family: Arial Black, 'Arial', sans-serif;">{{ exercise.topic.name.rsplit(' ', 1)[0] }}</h1>
+    <div class="exercise-title-row">
+        <h3>Exercise {{ exercise.exercise_number }}</h3>
 
-    <hr>
-
-    <h3>Exercise {{ exercise.exercise_number }}</h3>
-
-    {% if exercise.difficulty %}
-    <p class="exercise-difficulty">
-        <span class="difficulty-badge difficulty-{{ exercise.difficulty|lower }}">
-            {{ exercise.difficulty }}
-        </span>
-    </p>
-    {% endif %}
+            {% if exercise.difficulty %}
+            <span class="difficulty-badge difficulty-{{ exercise.difficulty|lower }}">
+                {{ exercise.difficulty }}
+            </span>
+            {% endif %}
+    </div>
 
 </section>
 
@@ -25,41 +21,53 @@
             </div>
         {% endif %}
 
-<div class="exercise-container">
-    {% if exercise.expected_behaviour %}
-        <section class="exercise-section">
-            <h2>Expected Behaviour</h2>
-            <pre>{{ exercise.expected_behaviour }}</pre>
-        </section>
+<section class="exercise-panel">
+    <h4>Expected Behaviour:</h4>
+    <p>{{ exercise.expected_behaviour }}</p>
+</section>
+
+<section class="exercise-panel">
+    <h4>Code to Debug</h4>
+    <pre class="starter-code"><code>{{ exercise.starter_code }}</code></pre>
+</section>
+
+<section class="exercise-panel">
+    <h4>Edit the Code Below</h4>
+
+    <form method="POST">
+        <textarea
+            name="submitted_code"
+            class="code-input auto-textarea"
+        >{{ submitted_code }}</textarea>
+
+        <br>
+
+        <button type="submit" class="exercise-button">
+            Submit Answer
+        </button>
+    </form>
+</section>
+
+<section class="exercise-panel">
+    <h4>Hints</h4>
+
+    {% if failed_attempts >= 1 %}
+        <a href="{{ url_for('exercise', exercise_id=exercise.id, hint_level=1) }}" class="exercise-button">
+            Hint 1
+        </a>
     {% endif %}
 
-    {% if exercise.starter_code %}
-        <section class="exercise-section">
-            <h2>Code to Debug</h2>
-            <pre><code>{{ exercise.starter_code }}</code></pre>
-        </section>
+    {% if failed_attempts >= 2 %}
+        <a href="{{ url_for('exercise', exercise_id=exercise.id, hint_level=2) }}" class="exercise-button">
+            Hint 2
+        </a>
     {% endif %}
 
-    <section class="exercise-section hint section">
-        <h2>Hints</h2>
-
-        {% if failed_attempts >= 1 %}
-            <a href="{{ url_for('exercise', exercise_id=exercise.id, hint_level=1) }}" class="exercise-button">
-                Hint 1
-            </a>
-        {% endif %}
-
-        {% if failed_attempts >= 2 %}
-            <a href="{{ url_for('exercise', exercise_id=exercise.id, hint_level=2) }}" class="exercise-button">
-                Hint 2
-            </a>
-        {% endif %}
-
-        {% if failed_attempts >= 3 %}
-            <a href="{{ url_for('exercise', exercise_id=exercise.id, hint_level=3) }}" class="exercise-button">
-                Hint 3
-            </a>
-        {% endif %}
+    {% if failed_attempts >= 3 %}
+        <a href="{{ url_for('exercise', exercise_id=exercise.id, hint_level=3) }}" class="exercise-button">
+            Hint 3
+        </a>
+    {% endif %}
 
     <div class="hint-box">
         {% if hint %}
@@ -71,27 +79,6 @@
             <p>Select an unlocked hint to view it here.</p>
         {% endif %}
     </div>
-    </section>
-
-    <section class="exercise-section">
-        <h2>Your Solution</h2>
-
-        <form method="POST">
-            <textarea
-                name="submitted_code"
-                rows="12"
-                class="code-input"
-            >{{ submitted_code }}</textarea>
-
-            <br>
-
-            <button type="submit" class="exercise-button">
-                Submit Answer
-            </button>
-        </form>
-
-    </section>
-
-</div>
+</section>
 
 {% endblock %}

@@ -28,7 +28,7 @@ def topic_exercises(topic_id):
     topic = db.session.get(Topic, topic_id)
 
     exercises = db.session.scalars(sa.select(Exercise).where(Exercise.topic_id == topic_id).order_by(Exercise.exercise_number)).all()
-    return render_template('topic_exercises.html', topic=topic, exercises=exercises)
+    return render_template('topic_exercises.html', topic=topic, exercises=exercises, header_title=topic.name.rsplit(' ', 1)[0], header_subtitle="")
 
 
 @app.route('/exercises/<int:exercise_id>', methods=['GET', 'POST'])
