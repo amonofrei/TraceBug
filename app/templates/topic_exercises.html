@@ -11,13 +11,25 @@
     <div class="exercise-item">
         <div class="exercise-info">
             <div class="exercise-list-title-row">
-                <h2>Exercise {{ exercise.exercise_number }}</h2>
+
+                <h4>
+                    Exercise {{ exercise.exercise_number }}
+                </h4>
 
                 {% if exercise.difficulty %}
                         <span class="difficulty-badge difficulty-{{ exercise.difficulty|lower }}">
                             {{ exercise.difficulty }}
                         </span>
                 {% endif %}
+
+                {% set status = exercise_status.get(exercise.id) %}
+
+                    {% if status == "passed" %}
+                        <span class="exercise-status status-passed">✓</span>
+                    {% elif status == "failed" %}
+                        <span class="exercise-status status-failed">✗</span>
+                    {% endif %}
+
             </div>
         </div>
 

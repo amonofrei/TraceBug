@@ -28,7 +28,27 @@ def topic_exercises(topic_id):
     topic = db.session.get(Topic, topic_id)
 
     exercises = db.session.scalars(sa.select(Exercise).where(Exercise.topic_id == topic_id).order_by(Exercise.exercise_number)).all()
-    return render_template('topic_exercises.html', topic=topic, exercises=exercises, header_title=topic.name.rsplit(' ', 1)[0], header_subtitle="")
+
+    exercise_ids = [exercise.id for exercise in exercises]
+
+    user_attempts = db.session.scalars(
+        sa.select(Attempt)
+        .where(
+            Attempt.user_id == current_user.id,
+            Attempt.exercise_id.in_(exercise_ids)
+        )
+    ).all()
+
+    exercise_status = {}
+
+    for attempt in user_attempts:
+        if attempt.exercise_id not in exercise_status:
+            exercise_status[attempt.exercise_id] = 'failed'
+
+        if attempt.passed:
+            exercise_status[attempt.exercise_id] = "passed"
+
+    return render_template('topic_exercises.html', topic=topic, exercises=exercises, header_title=topic.name.rsplit(' ', 1)[0], header_subtitle="", exercise_status=exercise_status)
 
 
 @app.route('/exercises/<int:exercise_id>', methods=['GET', 'POST'])

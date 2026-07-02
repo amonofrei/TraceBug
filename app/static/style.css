@@ -562,3 +562,28 @@ hr {
     background-color: #334155;
     color: white;
 }
+
+/* ################################################# */
+
+/* Attempts */
+.exercise-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 0.5rem;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    font-size: 0.9rem;
+    font-weight: bold;
+}
+
+.status-passed {
+    background-color: #22c55e;
+    color: #052e16;
+}
+
+.status-failed {
+    background-color: #ef4444;
+    color: #450a0a;
+}
