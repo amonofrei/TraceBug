@@ -1,0 +1,49 @@
+{% extends "base.html" %}#
+
+{% block content %}
+
+<section class="page-header">
+    <h4>Your Attempt History</h4>
+</section>
+
+{% if attempts %}
+    {% for attempt in attempts %}
+        <section class="exercise-panel">
+            <h5>
+                Exercise {{ attempt.exercise.exercise_number }}
+            </h5>
+
+            <p>
+                <strong>Topic:</strong>
+                {{ attempt.exercise.topic.name }}
+            </p>
+
+            <p>
+                <strong>Status:</strong>
+                {% if attempt.passed %}
+                    Passed
+                {% else %}
+                    Not passed
+                {% endif %}
+            </p>
+
+            {% if attempt.feedback %}
+                <p>
+                    <strong>Feedback:</strong>
+                    {{ attempt.feedback }}
+                </p>
+            {% endif %}
+
+            <p>
+                <strong>Submitted:</strong>
+                {{ attempt.timestamp.strftime("%d %b %Y, %H:%M") }}
+            </p>
+        </section>
+    {% endfor %}
+{% else %}
+    <section class="exercise-panel">
+        <p>You have no attempts yet.</p>
+    </section>
+{% endif %}
+
+{% endblock %}

@@ -85,12 +85,13 @@ CodeGuide/
 │   │   └── style.css
 │   ├── templates/
 │   │   ├── base.html
-│   │   ├── exercise.html
 │   │   ├── index.html
 │   │   ├── login.html
 │   │   ├── registration.html
+│   │   ├── exercise.html
+│   │   ├── topics.html 
 │   │   ├── topic_exercises.html
-│   │   └── topics.html    
+│   │   └── attempts.html
 │   ├── __init__.py
 │   ├── forms.py
 │   ├── models.py

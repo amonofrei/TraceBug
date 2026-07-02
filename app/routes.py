@@ -6,7 +6,7 @@ from flask import render_template, redirect, url_for, flash, request, session
 from flask_login import login_user, current_user, login_required, logout_user
 
 from app import app, db
-from app.models import User, Topic, Exercise, Hint
+from app.models import User, Topic, Exercise, Hint, Attempt
 from app.forms import LoginForm, RegistrationForm
 
 
@@ -49,6 +49,8 @@ def exercise(exercise_id):
     if request.method == 'POST':
         submitted_code = request.form.get('submitted_code')
 
+        passed = False
+
         try:
             namespace = {}
 
@@ -57,6 +59,8 @@ def exercise(exercise_id):
 
             feedback = "Correct! Well done! :)"
             feedback_type = 'success'
+
+            passed = True
 
             session[attempts_key] = 0 # reset failed attempts after a correct answer
 
@@ -70,12 +74,36 @@ def exercise(exercise_id):
             feedback_type = 'error'
             session[attempts_key] = session.get(attempts_key, 0) + 1
 
+        attempt = Attempt(
+            user_id=current_user.id,
+            exercise_id=exercise.id,
+            submitted_code=submitted_code,
+            passed=passed,
+            feedback=feedback,
+            feedback_type=feedback_type
+        )
+
+        db.session.add(attempt)
+        db.session.commit()
+
     hint_level = request.args.get('hint_level', type=int)
 
     if hint_level and hint_level <= session.get(attempts_key, 0):
         hint = db.session.scalar(sa.select(Hint).where(Hint.exercise_id == exercise.id).where(Hint.level == hint_level))
 
-    return render_template('exercise.html', exercise=exercise, submitted_code=submitted_code, feedback=feedback, feedback_type=feedback_type, failed_attempts=session.get(attempts_key, 0), hint=hint)
+    return render_template('exercise.html', exercise=exercise, submitted_code=submitted_code, feedback=feedback, feedback_type=feedback_type, failed_attempts=session.get(attempts_key, 0), hint=hint, header_title=exercise.topic.name.rsplit(' ', 1)[0], header_subtitle="")
+
+
+@app.route('/attempts')
+@login_required
+def attempts():
+    user_attempts = db.session.scalars(
+        sa.select(Attempt)
+        .where(Attempt.user_id == current_user.id)
+        .order_by(Attempt.timestamp.desc())
+    ).all()
+
+    return render_template('attempts.html', attempts=user_attempts)
 
 
 @app.route('/login', methods=['GET', 'POST'])
