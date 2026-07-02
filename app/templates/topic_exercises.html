@@ -10,15 +10,15 @@
     {% for exercise in exercises %}
     <div class="exercise-item">
         <div class="exercise-info">
-        <h2>Exercise {{ exercise.exercise_number }}</h2>
+            <div class="exercise-list-title-row">
+                <h2>Exercise {{ exercise.exercise_number }}</h2>
 
-        {% if exercise.difficulty %}
-            <p class="exercise-difficulty">
-                <span class="difficulty-badge difficulty-{{ exercise.difficulty|lower }}">
-                    {{ exercise.difficulty }}
-                </span>
-            </p>
-        {% endif %}
+                {% if exercise.difficulty %}
+                        <span class="difficulty-badge difficulty-{{ exercise.difficulty|lower }}">
+                            {{ exercise.difficulty }}
+                        </span>
+                {% endif %}
+            </div>
         </div>
 
         <div class="exercise-action">

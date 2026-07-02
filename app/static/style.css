@@ -271,6 +271,16 @@ nav {
     font-size: 1.2rem;
 }
 
+.exercise-list-title-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.exercise-list-title-row h2 {
+    margin: 0;
+}
+
 /* ################################################# */
 
 /* Exercise difficulty */
@@ -368,6 +378,18 @@ nav {
     border-radius: 10px;
     padding: 1rem;
     color: #f8fafc;
+}
+
+/* Exercise title */
+.exercise-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+}
+
+.exercise-title-row h3 {
+    margin: 0;
 }
 
 /* Shared code font */
@@ -539,18 +561,4 @@ hr {
 .side-nav a:hover {
     background-color: #334155;
     color: white;
-}
-
-/* ################################################# */
-
-/* Exercise title */
-.exercise-title-row {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.75rem;
-}
-
-.exercise-title-row h3 {
-    margin: 0;
 }
