@@ -114,6 +114,7 @@ nav {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
+.hint-button,
 .start-btn,
 .topic-button,
 .exercise-button {
@@ -135,6 +136,7 @@ nav {
     margin-top: 1rem;
 }
 
+.hint-button:hover,
 .start-btn:hover,
 .topic-button:hover,
 .exercise-button:hover {
@@ -671,4 +673,18 @@ hr {
 
 .topic-card .progress-bar-container {
     margin-top: auto;
+}
+
+/* ################################################# */
+
+/* Ai hints */
+
+.flash-ai-hint {
+    background-color: #1e293b;
+    border-left: 4px solid #818cf8;
+    padding: 16px;
+    border-radius: 8px;
+    margin: 16px auto;
+    max-width: 700px;
+    text-align: left;
 }

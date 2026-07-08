@@ -2,13 +2,21 @@
 
 AI-assisted Python debugging tutor for novice programmers.
 
-## Current and Planned Features
+## Current Features
 
-- User authentication
-- Debugging exercises
-- Automated testing
-- Socratic hints
-- Progress tracking
+- user registration and login
+- topic-based debugging exercises
+- automated assertion-based testing
+- correct/incorrect/flawed logic feedback
+- predefined progressive Socratic hints
+- attempt tracking
+- progress/status display
+
+## Planned Features
+
+- AI-generated Socratic hints
+- Model Context Protocol (MCP) integration
+- user evaluation and usability testing
 
 ## Technology Stack
 
@@ -55,13 +63,23 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-5. Create the database tables and initial data:
+5. Set up AI hints, optional:
+
+CodeGuide can run with either AI-generated hints or predefined fallback hints.
+
+To enable AI-generated hints, create a local `.env` file in the root project folder and add:
+
+```bash
+OPENAI_API_KEY=your_api_key_here
+```
+
+6.Create the database tables and initial data:
 
 ```bash
 python setup_db.py
 ```
 
-6. Run the Flask application:
+7.Run the Flask application:
 
 ```bash
 flask run
@@ -92,6 +110,8 @@ CodeGuide/
 │   │   ├── topics.html 
 │   │   ├── topic_exercises.html
 │   │   └── attempts.html
+    ├── services/
+        └── ai_hints.py
 │   ├── __init__.py
 │   ├── forms.py
 │   ├── models.py
@@ -102,7 +122,8 @@ CodeGuide/
 ├── weekly_progress/
 │   ├── week_ending_12_june.md
 │   ├── week_ending_19_june.md
-│   └── week_ending_26_june.md
+│   ├── week_ending_26_june.md
+│   └── week_ending_3_july.md
 ├── .flaskenv
 ├── .gitignore
 ├── config.py

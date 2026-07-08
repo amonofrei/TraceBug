@@ -8,6 +8,7 @@ from flask_login import login_user, current_user, login_required, logout_user
 from app import app, db
 from app.models import User, Topic, Exercise, Hint, Attempt
 from app.forms import LoginForm, RegistrationForm
+from app.services.ai_hints import generate_ai_hint
 
 
 # helper function to get topic progress
@@ -164,6 +165,42 @@ def attempts():
     ).all()
 
     return render_template('attempts.html', attempts=user_attempts)
+
+
+@app.route("/exercises/<int:exercise_id>/ai-hint", methods=["POST"])
+@login_required
+def ai_hint(exercise_id):
+    exercise = Exercise.query.get_or_404(exercise_id)
+
+    latest_attempt = (
+        Attempt.query
+        .filter_by(user_id=current_user.id, exercise_id=exercise.id)
+        .order_by(Attempt.timestamp.desc())
+        .first()
+    )
+
+    previous_hints_used = latest_attempt.hints_used if latest_attempt else 0
+    hint_level = min(previous_hints_used + 1, 3)
+
+    try:
+        ai_hint_text = generate_ai_hint(
+            exercise=exercise,
+            latest_attempt=latest_attempt,
+            hint_level=hint_level
+        )
+
+        if latest_attempt:
+            latest_attempt.hints_used = hint_level
+            db.session.commit()
+
+        flash(ai_hint_text, "ai-hint")
+
+    except Exception as error:
+        print("AI hint error:", error) # for testing -> to delete later
+        flash(f"AI hint error: {error}", "error") # for testing -> to delete later
+        #flash("Sorry, the AI hint could not be generated at the moment. Please try again.", "error")
+
+        return redirect(url_for("exercise", exercise_id=exercise.id))
 
 
 @app.route('/login', methods=['GET', 'POST'])

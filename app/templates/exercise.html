@@ -69,6 +69,10 @@
         </a>
     {% endif %}
 
+    <form method="POST" action="{{ url_for('ai_hint', exercise_id=exercise.id) }}">
+        <button type="submit" class="hint-button">Get AI Hint</button>
+    </form>
+
     <div class="hint-box">
         {% if hint %}
             <h3>Hint {{ hint.level }}</h3>

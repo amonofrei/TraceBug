@@ -6,3 +6,4 @@ WTForms
 Flask-Login
 python-dotenv
 email-validator
+openai
