@@ -27,6 +27,20 @@
             <span></span>
             <span></span>
         </button>
+
+        {% if topic_progress is defined %}
+            <div class="header-progress-section">
+                <div class="header-progress-text">
+                    {{ topic_progress.completed }} out of {{ topic_progress.total }} exercises successfully completed
+                </div>
+
+                <div class="progress-bar-container header-progress-bar">
+                    <div class="progress-bar-fill" style="width: {{ topic_progress.percent }}%;"></div>
+                    <span class="progress-bar-text">{{ topic_progress.percent }}%</span>
+                </div>
+            </div>
+        {% endif %}
+
     </header>
 
     <div class="offcanvas offcanvas-end text-bg-dark" tabindex="-1" id="rightMenu">

@@ -10,6 +10,41 @@ from app.models import User, Topic, Exercise, Hint, Attempt
 from app.forms import LoginForm, RegistrationForm
 
 
+# helper function to get topic progress
+def get_topic_progress(user_id):
+    topics = db.session.scalars(
+        sa.select(Topic).order_by(Topic.name)
+    ).all()
+
+    progress = {}
+
+    for topic in topics:
+        total_exercises = db.session.scalar(
+            sa.select(sa.func.count(Exercise.id))
+            .where(Exercise.topic_id == topic.id)
+        ) or 0
+
+        completed = db.session.scalar(
+            sa.select(sa.func.count(sa.distinct(Attempt.exercise_id)))
+            .join(Exercise, Exercise.id == Attempt.exercise_id)
+            .where(
+                Attempt.user_id == user_id,
+                Attempt.passed.is_(True),
+                Exercise.topic_id == topic.id
+            )
+        ) or 0
+
+        percent = int((completed / total_exercises) * 100) if total_exercises > 0 else 0
+
+        progress[topic.id] = {
+            "completed": completed,
+            "total": total_exercises,
+            "percent": percent
+        }
+
+    return progress
+
+
 @app.route('/')
 def index():
     return render_template('index.html')
@@ -19,7 +54,10 @@ def index():
 @login_required
 def topics():
     topics = db.session.scalars(sa.select(Topic).order_by(Topic.name)).all()
-    return render_template('topics.html', topics=topics)
+
+    topic_progress_by_id = get_topic_progress(current_user.id)
+
+    return render_template('topics.html', topics=topics, topic_progress_by_id=topic_progress_by_id)
 
 
 @app.route('/topics/<int:topic_id>/exercises')
@@ -48,7 +86,9 @@ def topic_exercises(topic_id):
         if attempt.passed:
             exercise_status[attempt.exercise_id] = "passed"
 
-    return render_template('topic_exercises.html', topic=topic, exercises=exercises, header_title=topic.name.rsplit(' ', 1)[0], header_subtitle="", exercise_status=exercise_status)
+    topic_progress = get_topic_progress(current_user.id)[topic.id]
+
+    return render_template('topic_exercises.html', topic=topic, exercises=exercises, header_title=topic.name.rsplit(' ', 1)[0], header_subtitle="", exercise_status=exercise_status, topic_progress=topic_progress)
 
 
 @app.route('/exercises/<int:exercise_id>', methods=['GET', 'POST'])

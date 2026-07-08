@@ -15,7 +15,22 @@
             <p>{{ topic.description }}</p>
         {% endif %}
 
-        <a href="{{ url_for('topic_exercises', topic_id=topic.id) }}" class="topic-button">View Exercises</a>
+
+        {% set progress = topic_progress_by_id[topic.id] %}
+
+<!--        <p class="topic-progress-text">-->
+<!--            {{ progress.completed }} out of {{ progress.total }} exercises completed-->
+<!--        </p>-->
+
+        <div class="progress-bar-container">
+            <div class="progress-bar-fill" style="width: {{ progress.percent }}%;">
+            </div>
+            <span class="progress-bar-text">{{ progress.percent }}%</span>
+        </div>
+
+        <a href="{{ url_for('topic_exercises', topic_id=topic.id) }}" class="topic-button">
+            View Exercises
+        </a>
     </div>
     {% endfor %}
 </div>

@@ -219,7 +219,7 @@ nav {
 }
 
 .topic-card a {
-    margin-top: auto;
+    margin-top: 1rem;
     align-self: center;
 }
 
@@ -586,4 +586,89 @@ hr {
 .status-failed {
     background-color: #ef4444;
     color: #450a0a;
+}
+
+/* ################################################# */
+
+/* Topic progress */
+.topic-progress-text {
+    margin-top: 12px;
+    margin-bottom: 8px;
+    font-size: 0.9rem;
+    color: #cbd5e1;
+    text-align: center;
+}
+
+.progress-bar-container {
+    position: relative;
+    width: 100%;
+    height: 24px;
+    background-color: #1e293b;
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 0;
+}
+
+.progress-bar-fill {
+    height: 100%;
+    background-color: #818cf8;
+    border-radius: 999px;
+}
+
+.progress-bar-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #cbd5e1;
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+
+/* ################################################# */
+
+/* Header topic progress */
+
+.site-header {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.site-header-text {
+    text-align: center;
+}
+
+.menu-button {
+    position: absolute;
+    right: 24px;
+    top: 24px;
+}
+
+.header-progress-section {
+    width: 100%;
+    margin-top: 14px;
+}
+
+.header-progress-text {
+    text-align: center;
+    color: #cbd5e1;
+    font-size: 0.9rem;
+    margin-bottom: 8px;
+}
+
+.header-progress-bar {
+    width: 100%;
+    max-width: none;
+    background-color: #334155;
+}
+
+.site-header .progress-bar-container {
+    background-color: #334155;
+}
+
+
+.topic-card .progress-bar-container {
+    margin-top: auto;
 }
