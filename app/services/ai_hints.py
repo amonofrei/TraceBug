@@ -45,7 +45,7 @@ def generate_ai_hint(exercise, latest_attempt=None, hint_level=1):
     prompt = build_hint_prompt(exercise, latest_attempt, hint_level)
 
     response = client.responses.create(
-        model="gpt-4.1-mini",
+        model="gpt-5.4-mini",
         input=prompt,
         temperature=0.4,
         max_output_tokens=120,

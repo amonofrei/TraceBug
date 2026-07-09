@@ -52,35 +52,28 @@
     <h4>Hints</h4>
 
     {% if failed_attempts >= 1 %}
-        <a href="{{ url_for('exercise', exercise_id=exercise.id, hint_level=1) }}" class="exercise-button">
-            Hint 1
-        </a>
+        <form method="POST" action="{{ url_for('ai_hint', exercise_id=exercise.id) }}">
+            <button type="submit" class="hint-button">
+                Hint {{ next_hint_level }}
+            </button>
+        </form>
     {% endif %}
-
-    {% if failed_attempts >= 2 %}
-        <a href="{{ url_for('exercise', exercise_id=exercise.id, hint_level=2) }}" class="exercise-button">
-            Hint 2
-        </a>
-    {% endif %}
-
-    {% if failed_attempts >= 3 %}
-        <a href="{{ url_for('exercise', exercise_id=exercise.id, hint_level=3) }}" class="exercise-button">
-            Hint 3
-        </a>
-    {% endif %}
-
-    <form method="POST" action="{{ url_for('ai_hint', exercise_id=exercise.id) }}">
-        <button type="submit" class="hint-button">Get AI Hint</button>
-    </form>
 
     <div class="hint-box">
-        {% if hint %}
-            <h3>Hint {{ hint.level }}</h3>
-            <p>{{ hint.content }}</p>
+        {% if displayed_hint %}
+            <h3>Hint {{ displayed_hint.level }}</h3>
+
+            {% if displayed_hint.source == "fallback" %}
+            <p><em>The AI hint is unavailable right now, so here is a predefined hint instead.</em></p>
+            {% endif %}
+
+            <p>{{ displayed_hint.content }}</p>
+
         {% elif failed_attempts == 0 %}
             <p>Submit an answer to unlock hints.</p>
+
         {% else %}
-            <p>Select an unlocked hint to view it here.</p>
+            <p>A hint is now available. Click the button above for some guidance.</p>
         {% endif %}
     </div>
 </section>

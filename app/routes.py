@@ -58,7 +58,10 @@ def topics():
 
     topic_progress_by_id = get_topic_progress(current_user.id)
 
-    return render_template('topics.html', topics=topics, topic_progress_by_id=topic_progress_by_id)
+    return render_template(
+        'topics.html',
+        topics=topics,
+        topic_progress_by_id=topic_progress_by_id)
 
 
 @app.route('/topics/<int:topic_id>/exercises')
@@ -89,7 +92,13 @@ def topic_exercises(topic_id):
 
     topic_progress = get_topic_progress(current_user.id)[topic.id]
 
-    return render_template('topic_exercises.html', topic=topic, exercises=exercises, header_title=topic.name.rsplit(' ', 1)[0], header_subtitle="", exercise_status=exercise_status, topic_progress=topic_progress)
+    return render_template(
+        'topic_exercises.html',
+        topic=topic,
+        exercises=exercises,
+        header_title=topic.name.rsplit(' ', 1)[0],
+        header_subtitle="", exercise_status=exercise_status,
+        topic_progress=topic_progress)
 
 
 @app.route('/exercises/<int:exercise_id>', methods=['GET', 'POST'])
@@ -100,15 +109,18 @@ def exercise(exercise_id):
     feedback = None
     feedback_type = None
     submitted_code = exercise.starter_code
-    hint =  None
 
     attempts_key = f'failed_attempts_exercise{exercise.id}'
+    displayed_hint_key = f'displayed_hint_exercise{exercise.id}'
 
     if attempts_key not in session:
         session[attempts_key] = 0
 
     if request.method == 'POST':
         submitted_code = request.form.get('submitted_code')
+
+        ### this clears the previous displayed hint after a new answer is submitted
+        session.pop(displayed_hint_key, None)
 
         passed = False
 
@@ -123,7 +135,7 @@ def exercise(exercise_id):
 
             passed = True
 
-            session[attempts_key] = 0 # reset failed attempts after a correct answer
+            session[attempts_key] = 0 ### reset failed attempts after a correct answer
 
         except AssertionError:
             feedback = "Your code runs but the logic is wrong :(. Try again!"
@@ -147,12 +159,21 @@ def exercise(exercise_id):
         db.session.add(attempt)
         db.session.commit()
 
-    hint_level = request.args.get('hint_level', type=int)
+    failed_attempts = session.get(attempts_key, 0)
+    next_hint_level = min(failed_attempts, 3) if failed_attempts >= 1 else None
+    displayed_hint = session.get(displayed_hint_key)
 
-    if hint_level and hint_level <= session.get(attempts_key, 0):
-        hint = db.session.scalar(sa.select(Hint).where(Hint.exercise_id == exercise.id).where(Hint.level == hint_level))
-
-    return render_template('exercise.html', exercise=exercise, submitted_code=submitted_code, feedback=feedback, feedback_type=feedback_type, failed_attempts=session.get(attempts_key, 0), hint=hint, header_title=exercise.topic.name.rsplit(' ', 1)[0], header_subtitle="")
+    return render_template(
+        'exercise.html',
+        exercise=exercise,
+        submitted_code=submitted_code,
+        feedback=feedback,
+        feedback_type=feedback_type,
+        failed_attempts=session.get(attempts_key, 0),
+        next_hint_level=next_hint_level,
+        displayed_hint=displayed_hint,
+        header_title=exercise.topic.name.rsplit(' ', 1)[0],
+        header_subtitle="")
 
 
 @app.route('/attempts')
@@ -164,13 +185,26 @@ def attempts():
         .order_by(Attempt.timestamp.desc())
     ).all()
 
-    return render_template('attempts.html', attempts=user_attempts)
+    return render_template(
+        'attempts.html',
+        attempts=user_attempts)
 
 
 @app.route("/exercises/<int:exercise_id>/ai-hint", methods=["POST"])
 @login_required
 def ai_hint(exercise_id):
-    exercise = Exercise.query.get_or_404(exercise_id)
+    exercise = db.get_or_404(Exercise, exercise_id)
+
+    attempts_key = f'failed_attempts_exercise{exercise.id}'
+    displayed_hint_key = f'displayed_hint_exercise{exercise.id}'
+
+    failed_attempts = session.get(attempts_key, 0)
+
+    if failed_attempts <1:
+        flash("Submit an answer to unlock hints.", "info")
+        return redirect(url_for("exercise", exercise_id=exercise.id))
+
+    hint_level = min(failed_attempts, 3)
 
     latest_attempt = (
         Attempt.query
@@ -179,9 +213,6 @@ def ai_hint(exercise_id):
         .first()
     )
 
-    previous_hints_used = latest_attempt.hints_used if latest_attempt else 0
-    hint_level = min(previous_hints_used + 1, 3)
-
     try:
         ai_hint_text = generate_ai_hint(
             exercise=exercise,
@@ -189,16 +220,33 @@ def ai_hint(exercise_id):
             hint_level=hint_level
         )
 
-        if latest_attempt:
-            latest_attempt.hints_used = hint_level
-            db.session.commit()
+        if not ai_hint_text:
+            raise ValueError("Empty AI hint returned")
 
-        flash(ai_hint_text, "ai-hint")
+        session[displayed_hint_key] = {
+            "level": hint_level,
+            "content": ai_hint_text,
+            "source": "ai"
+        }
 
     except Exception as error:
         print("AI hint error:", error) # for testing -> to delete later
-        flash(f"AI hint error: {error}", "error") # for testing -> to delete later
-        #flash("Sorry, the AI hint could not be generated at the moment. Please try again.", "error")
+
+        fallback_hint = db.session.scalar(
+            sa.select(Hint)
+            .where(Hint.exercise_id == exercise.id)
+            .where(Hint.level == hint_level)
+        )
+
+        if fallback_hint:
+            session[displayed_hint_key] = {
+                "level": hint_level,
+                "content": fallback_hint.content,
+                "source": "fallback"
+            }
+
+        else:
+            flash("Sorry, no hint is available at the moment. Please try again later.", "error")
 
     return redirect(url_for("exercise", exercise_id=exercise.id))
 
@@ -219,13 +267,17 @@ def login():
         if not next_page or urlsplit(next_page).netloc != '':
             next_page = url_for('index')
         return redirect(next_page)
-    return render_template('login.html', form=form)
+
+    return render_template(
+        'login.html',
+        form=form)
 
 
 @app.route('/logout')
 def logout():
     logout_user()
     flash('You have been successfully logged out!', 'success')
+
     return redirect(url_for('index'))
 
 
@@ -243,4 +295,7 @@ def register():
         return redirect(url_for('login'))
     elif request.method == 'POST':
         flash('Registration failed! Please check your details.', 'error')
-    return render_template('registration.html', form=form)
+
+    return render_template(
+        'registration.html',
+        form=form)
