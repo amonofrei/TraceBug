@@ -39,6 +39,13 @@ def setup_database():
                 starter_code=exercise_data["starter_code"],
                 test_code=exercise_data["test_code"],
                 difficulty=exercise_data["difficulty"],
+
+                # debugging metadata
+                bug_type=exercise_data["bug_type"],
+                learning_goal=exercise_data["learning_goal"],
+                common_misconception=exercise_data["common_misconception"],
+                bug_explanation=exercise_data["bug_explanation"],
+
                 topic=topic
             )
 

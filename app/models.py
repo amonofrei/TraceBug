@@ -40,9 +40,9 @@ class Attempt(db.Model):
     user_id: so.Mapped[int] = so.mapped_column(sa.ForeignKey('users.id'), index=True)
     exercise_id: so.Mapped[int] = so.mapped_column(sa.ForeignKey('exercises.id'), index=True)
 
-    submitted_code: so.Mapped[str] = so.mapped_column(sa.Text)
+    submitted_code: so.Mapped[str] = so.mapped_column(sa.Text())
     passed: so.Mapped[bool] = so.mapped_column(default=False)
-    feedback: so.Mapped[Optional[str]] = so.mapped_column(sa.Text)
+    feedback: so.Mapped[Optional[str]] = so.mapped_column(sa.Text())
     feedback_type: so.Mapped[Optional[str]] = so.mapped_column(sa.String(20))
     hints_used: so.Mapped[int] = so.mapped_column(default=0)
     timestamp: so.Mapped[datetime] = so.mapped_column(index=True, default=lambda:datetime.now(timezone.utc))
@@ -59,7 +59,7 @@ class Topic(db.Model):
 
     id: so.Mapped[int] = so.mapped_column(primary_key=True)
     name: so.Mapped[str] = so.mapped_column(sa.String(100), unique=True, index=True)
-    description: so.Mapped[Optional[str]] = so.mapped_column(sa.Text)
+    description: so.Mapped[Optional[str]] = so.mapped_column(sa.Text())
 
     exercises: so.Mapped[list['Exercise']] = so.relationship(back_populates='topic')
 
@@ -73,11 +73,17 @@ class Exercise(db.Model):
     id: so.Mapped[int] = so.mapped_column(primary_key=True)
     exercise_number: so.Mapped[int] = so.mapped_column()
     title: so.Mapped[str] = so.mapped_column(sa.String(150))
-    description: so.Mapped[Optional[str]] = so.mapped_column(sa.Text)
-    expected_behaviour: so.Mapped[str] = so.mapped_column(sa.Text)
-    starter_code: so.Mapped[str] = so.mapped_column(sa.Text)
-    test_code: so.Mapped[str] = so.mapped_column(sa.Text)
+    description: so.Mapped[Optional[str]] = so.mapped_column(sa.Text())
+    expected_behaviour: so.Mapped[str] = so.mapped_column(sa.Text())
+    starter_code: so.Mapped[str] = so.mapped_column(sa.Text())
+    test_code: so.Mapped[str] = so.mapped_column(sa.Text())
     difficulty: so.Mapped[Optional[str]] = so.mapped_column(sa.String(50))
+
+    # debugging metadata
+    bug_type: so.Mapped[str] = so.mapped_column(sa.String(100))
+    learning_goal: so.Mapped[str] = so.mapped_column(sa.Text())
+    common_misconception: so.Mapped[str] = so.mapped_column(sa.Text())
+    bug_explanation: so.Mapped[str] = so.mapped_column(sa.Text())
 
     topic_id: so.Mapped[int] = so.mapped_column(sa.ForeignKey('topics.id'), index=True)
     topic: so.Mapped['Topic'] = so.relationship(back_populates='exercises')
@@ -95,7 +101,7 @@ class Hint(db.Model):
     id: so.Mapped[int] = so.mapped_column(primary_key=True)
     exercise_id: so.Mapped[int] = so.mapped_column(sa.ForeignKey('exercises.id'), index=True)
     level: so.Mapped[int] = so.mapped_column() # 1, 2, or 3
-    content: so.Mapped[str] = so.mapped_column(sa.Text)
+    content: so.Mapped[str] = so.mapped_column(sa.Text())
 
     exercise: so.Mapped['Exercise'] = so.relationship(back_populates='hints')
 
