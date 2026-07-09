@@ -46,6 +46,18 @@
     </form>
 </section>
 
+{% if feedback_type == "success" and exercise.bug_explanation %}
+    <section class="exercise-panel">
+        <h4>What was the bug?</h4>
+        <p>{{ exercise.bug_explanation }}</p>
+
+        {% if exercise.learning_goal %}
+            <h4>What can you learn from this?</h4>
+            <p>{{ exercise.learning_goal }}</p>
+        {% endif %}
+    </section>
+{% endif %}
+
 <section class="exercise-panel">
     <div class="hint-title-row">
         <h4>Hints</h4>
@@ -59,7 +71,7 @@
         {% endif %}
     </div>
 
-{% if displayed_hint or failed_attempts == 0 %}
+{% if displayed_hint or failed_attempts == 0 or feedback_type == "success" %}
     <div class="hint-box">
         {% if displayed_hint %}
             <h3>Hint {{ displayed_hint.level }}</h3>
@@ -69,6 +81,9 @@
             {% endif %}
 
             <p>{{ displayed_hint.content }}</p>
+
+        {% elif feedback_type == "success" %}
+            <p>You are too good! No hints needed :)</p>
 
         {% elif failed_attempts == 0 %}
             <p>Submit an answer to unlock hints.</p>
