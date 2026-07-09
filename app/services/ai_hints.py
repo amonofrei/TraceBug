@@ -34,12 +34,30 @@ Hint level:
 {hint_level}
 
 Hint level rules:
-- Level 1: give a broad conceptual question.
-- Level 2: point the learner toward the relevant area of the code.
-- Level 3: give a more specific hint, but still do not give the full solution.
+- Level 1: Focus on the expected behaviour and ask what part of the output should depend on the input. Do not mention the exact buggy line yet.
+- Level 2: Point to the relevant line or concept, such as strings, variables, conditions, loops, or indexes. Do not describe the final fix.
+- Level 3: Give a more specific debugging clue about the likely mistake, but still do not provide corrected code.
+- Avoid repeating the same wording or same question across hint levels.
+- Each hint should add new guidance compared with the previous level.
+- Make sure the hint is appropriate for the selected hint level.
+- Do not repeat the same idea from an earlier hint unless you add a more specific clue.
 
-Return only the hint text.
+Formatting rules:
+- Return only the hint text.
+- Use plain text only.
+- Do not use Markdown formatting.
+- Do not use bold text, bullet points, numbered lists, or backticks.
 """
+
+
+def clean_ai_hint_text(text):
+    return (
+        text
+        .replace("**", "")
+        .replace("`", "")
+        .strip()
+    )
+
 
 def generate_ai_hint(exercise, latest_attempt=None, hint_level=1):
     prompt = build_hint_prompt(exercise, latest_attempt, hint_level)
@@ -50,4 +68,4 @@ def generate_ai_hint(exercise, latest_attempt=None, hint_level=1):
         temperature=0.4,
         max_output_tokens=120,
     )
-    return response.output_text.strip()
+    return clean_ai_hint_text(response.output_text)
