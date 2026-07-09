@@ -23,6 +23,8 @@ Do not provide the corrected code.
 Do not reveal the full answer.
 Do not directly tell the learner exactly what to change.
 Guide the learner with a question or a small observation.
+Use the bug type, learning goal, and common learner misconception to make the hint more targeted.
+Do not reveal the full explanation or corrected code.
 
 Exercise title:
 {exercise.title}
@@ -32,6 +34,15 @@ Exercise description:
 
 Expected behaviour:
 {exercise.expected_behaviour}
+
+Bug type:
+{exercise.bug_type}
+
+Learning goal:
+{exercise.learning_goal}
+
+Common learner misconception:
+{exercise.common_misconception}
 
 Starter code:
 {exercise.starter_code}
