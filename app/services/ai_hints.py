@@ -1,7 +1,16 @@
 import os
+from dotenv import load_dotenv
 from openai import OpenAI
 
-client = OpenAI(api_key=os.environ.get("OPENAI_API_KEY"))
+load_dotenv()
+
+def get_openai_client():
+    api_key = os.environ.get("OPENAI_API_KEY")
+
+    if not api_key:
+        raise ValueError("OPENAI_API_KEY is not set.")
+
+    return OpenAI(api_key=api_key)
 
 def build_hint_prompt(exercise, latest_attempt=None, hint_level=1):
     latest_code = latest_attempt.submitted_code if latest_attempt else "No previous attempt yet."
@@ -61,6 +70,8 @@ def clean_ai_hint_text(text):
 
 def generate_ai_hint(exercise, latest_attempt=None, hint_level=1):
     prompt = build_hint_prompt(exercise, latest_attempt, hint_level)
+
+    client = get_openai_client()
 
     response = client.responses.create(
         model="gpt-5.4-mini",
