@@ -200,7 +200,7 @@ def ai_hint(exercise_id):
         flash(f"AI hint error: {error}", "error") # for testing -> to delete later
         #flash("Sorry, the AI hint could not be generated at the moment. Please try again.", "error")
 
-        return redirect(url_for("exercise", exercise_id=exercise.id))
+    return redirect(url_for("exercise", exercise_id=exercise.id))
 
 
 @app.route('/login', methods=['GET', 'POST'])
