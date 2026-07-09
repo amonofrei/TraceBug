@@ -1,4 +1,4 @@
-{% extends "base.html" %}#
+{% extends "base.html" %}
 
 {% block content %}
 
@@ -21,9 +21,9 @@
             <p>
                 <strong>Status:</strong>
                 {% if attempt.passed %}
-                    Passed
+                    Passed <span class="exercise-status status-passed">✓</span>
                 {% else %}
-                    Not passed
+                    Not passed <span class="exercise-status status-failed">✗</span>
                 {% endif %}
             </p>
 

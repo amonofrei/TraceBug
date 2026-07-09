@@ -188,6 +188,7 @@ def attempts():
         sa.select(Attempt)
         .where(Attempt.user_id == current_user.id)
         .order_by(Attempt.timestamp.desc())
+        .limit(10)
     ).all()
 
     return render_template(

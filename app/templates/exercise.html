@@ -40,8 +40,6 @@
             class="code-input auto-textarea"
         >{{ submitted_code }}</textarea>
 
-        <br>
-
         <button type="submit" class="exercise-button">
             Submit Answer
         </button>
@@ -49,16 +47,19 @@
 </section>
 
 <section class="exercise-panel">
-    <h4>Hints</h4>
+    <div class="hint-title-row">
+        <h4>Hints</h4>
 
-    {% if failed_attempts >= 1 %}
-        <form method="POST" action="{{ url_for('ai_hint', exercise_id=exercise.id) }}">
-            <button type="submit" class="hint-button">
-                Hint {{ next_hint_level }}
-            </button>
-        </form>
-    {% endif %}
+        {% if failed_attempts >= 1 and not displayed_hint %}
+            <form method="POST" action="{{ url_for('ai_hint', exercise_id=exercise.id) }}">
+                <button type="submit" class="hint-button">
+                    Hint {{ next_hint_level }}
+                </button>
+            </form>
+        {% endif %}
+    </div>
 
+{% if displayed_hint or failed_attempts == 0 %}
     <div class="hint-box">
         {% if displayed_hint %}
             <h3>Hint {{ displayed_hint.level }}</h3>
@@ -71,11 +72,9 @@
 
         {% elif failed_attempts == 0 %}
             <p>Submit an answer to unlock hints.</p>
-
-        {% else %}
-            <p>A hint is now available. Click the button above for some guidance.</p>
         {% endif %}
     </div>
+{% endif %}
 </section>
 
 {% endblock %}
