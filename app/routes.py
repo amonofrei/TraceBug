@@ -61,7 +61,9 @@ def topics():
     return render_template(
         'topics.html',
         topics=topics,
-        topic_progress_by_id=topic_progress_by_id)
+        topic_progress_by_id=topic_progress_by_id,
+        title="Topics"
+    )
 
 
 @app.route('/topics/<int:topic_id>/exercises')
@@ -98,7 +100,9 @@ def topic_exercises(topic_id):
         exercises=exercises,
         header_title=topic.name.rsplit(' ', 1)[0],
         header_subtitle="", exercise_status=exercise_status,
-        topic_progress=topic_progress)
+        topic_progress=topic_progress,
+        title=topic.name.rsplit(' ', 1)[0]
+    )
 
 
 @app.route('/exercises/<int:exercise_id>', methods=['GET', 'POST'])
@@ -173,7 +177,8 @@ def exercise(exercise_id):
         next_hint_level=next_hint_level,
         displayed_hint=displayed_hint,
         header_title=exercise.topic.name.rsplit(' ', 1)[0],
-        header_subtitle="")
+        header_subtitle=""
+    )
 
 
 @app.route('/attempts')
@@ -187,7 +192,8 @@ def attempts():
 
     return render_template(
         'attempts.html',
-        attempts=user_attempts)
+        attempts=user_attempts
+    )
 
 
 @app.route("/exercises/<int:exercise_id>/ai-hint", methods=["POST"])
@@ -270,7 +276,8 @@ def login():
 
     return render_template(
         'login.html',
-        form=form)
+        form=form
+    )
 
 
 @app.route('/logout')
@@ -298,4 +305,5 @@ def register():
 
     return render_template(
         'registration.html',
-        form=form)
+        form=form
+    )
