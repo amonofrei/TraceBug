@@ -100,7 +100,11 @@ If ```python``` does not work, use ```python3``` instead.
 CodeGuide/
 ├── app/
 │   ├── static/
-│   │   └── style.css
+│   │   ├── style.css
+│   │   └── images/
+│   │       ├── fixing-bugs.svg
+│   │       ├── solution-mindset.svg
+│   │       └── start-learning.svg
 │   ├── templates/
 │   │   ├── base.html
 │   │   ├── index.html

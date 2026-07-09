@@ -4,11 +4,61 @@
 
 {% block content %}
 
-<br>
+<section class="home-hero">
+    <div class="home-text">
+        <h2>Debugging does not have to feel overwhelming.</h2>
+        <p>
+            Learning to code can feel exciting at first, but debugging is often where things become frustrating.
+            When code does not work as expected, it can be difficult to know where to start, what to check, or why the error is happening.
+        </p>
+        <p>
+            CodeGuide makes this process less overwhelming by helping learners practise debugging step by step, with feedback and guidance along the way.
+        </p>
+    </div>
 
-<p>Practice Python debugging through guided Socratic hints and exercises.</p>
+    <div class="home-image">
+        <img src="{{ url_for('static', filename='images/fixing-bugs.svg') }}"
+             alt="Illustration of a learner using a hammer to fix a bug on a computer screen">
+    </div>
+</section>
 
-<p>
-    <a href="{{ url_for('topics') }}" class="btn start-btn">Start Practicing</a>
-</p>
+<section class="home-section reverse">
+    <div class="home-text">
+        <h2>Debugging is more than fixing errors.</h2>
+        <p>
+            Each bug is a chance to understand how your code really works. By practising debugging,
+            learners can build problem-solving skills, improve logical thinking, and become more confident
+            when reading, testing, and correcting code.
+        </p>
+        <p>
+            Instead of feeling stuck, you can learn how to break the problem down, follow the code step by step, and find your way to the solution.
+        </p>
+    </div>
+
+    <div class="home-image">
+        <img src="{{ url_for('static', filename='images/solution-mindset.svg') }}"
+             alt="Illustration of two people collaborating on problem solving">
+    </div>
+</section>
+
+<section class="home-section">
+    <div class="home-text">
+        <h2>Start building your debugging skills today.</h2>
+        <p>
+            CodeGuide gives you a space to practise Python debugging at your own pace, with exercises,
+            feedback, and hints designed to guide you rather than simply give you the answer.
+        </p>
+        <p>
+            It is free, now and always.
+        </p>
+
+        <a href="{{ url_for('topics') }}" class="btn start-btn">Start Practicing</a>
+    </div>
+
+    <div class="home-image">
+        <img src="{{ url_for('static', filename='images/start-learning.svg') }}"
+             alt="Illustration of a learner sitting on books and building confidence">
+    </div>
+
+</section>
 {% endblock %}

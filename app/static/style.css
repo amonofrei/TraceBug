@@ -688,3 +688,71 @@ hr {
     max-width: 700px;
     text-align: left;
 }
+
+/* ################################################# */
+
+/* Home page */
+
+.home-hero,
+.home-section {
+    max-width: 1000px;
+    margin: 2rem auto;
+    padding: 2rem;
+    background-color: #334155;
+    border: 1px solid #475569;
+    border-radius: 14px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+}
+
+.home-hero {
+    margin-top: 1rem;
+}
+
+.home-section.reverse {
+    flex-direction: row-reverse;
+}
+
+.home-text {
+    flex: 1.2;
+}
+
+.home-text h2 {
+    color: #f8fafc;
+    font-size: 1.7rem;
+    margin-bottom: 1rem;
+}
+
+.home-text p {
+    color: #cbd5e1;
+    line-height: 1.6;
+    font-size: 1rem;
+}
+
+.home-image {
+    flex: 0.8;
+    text-align: center;
+}
+
+.home-image img {
+    max-width: 260px;
+    width: 100%;
+    height: auto;
+}
+
+/* Mobile layout */
+@media (max-width: 768px) {
+    .home-hero,
+    .home-section,
+    .home-section.reverse {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .home-image img {
+        max-width: 220px;
+    }
+}
