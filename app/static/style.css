@@ -248,7 +248,7 @@ nav {
 /* Exercises page */
 
 .exercise-list {
-    max-width: 900px;
+    max-width: 600px;
     margin: 1rem auto;
     display: flex;
     flex-direction: column;
@@ -370,7 +370,7 @@ nav {
 }
 
 .exercise-panel {
-    max-width: 900px;
+    max-width: 600px;
     margin: 1.5rem auto;
     background-color: #334155;
     border: 1px solid #475569;
@@ -771,4 +771,31 @@ hr {
 
 .hint-title-row form {
     margin: 0;
+}
+
+
+/* ################################################# */
+
+/* Progress pages */
+
+.attempt-history-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 2rem;
+}
+
+.attempt-summary {
+    flex: 1;
+}
+
+.attempt-action {
+    flex-shrink: 0;
+}
+
+.attempt-detail-actions {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
 }

@@ -10,6 +10,8 @@ from app.models import User, Topic, Exercise, Hint, Attempt
 from app.forms import LoginForm, RegistrationForm
 from app.services.ai_hints import generate_ai_hint
 
+from collections import defaultdict
+
 
 # helper function to get topic progress
 def get_topic_progress(user_id):
@@ -62,6 +64,7 @@ def topics():
         'topics.html',
         topics=topics,
         topic_progress_by_id=topic_progress_by_id,
+        header_subtitle="",
         title="Topics"
     )
 
@@ -99,7 +102,8 @@ def topic_exercises(topic_id):
         topic=topic,
         exercises=exercises,
         header_title=topic.name.rsplit(' ', 1)[0],
-        header_subtitle="", exercise_status=exercise_status,
+        header_subtitle="",
+        exercise_status=exercise_status,
         topic_progress=topic_progress,
         title=topic.name.rsplit(' ', 1)[0]
     )
@@ -116,6 +120,7 @@ def exercise(exercise_id):
 
     attempts_key = f'failed_attempts_exercise{exercise.id}'
     displayed_hint_key = f'displayed_hint_exercise{exercise.id}'
+    hint_usage_key = f'hints_used_exercise_{exercise.id}'
 
     if attempts_key not in session:
         session[attempts_key] = 0
@@ -136,7 +141,6 @@ def exercise(exercise_id):
 
             feedback = "Correct! Well done! :)"
             feedback_type = 'success'
-
             passed = True
 
             session[attempts_key] = 0 ### reset failed attempts after a correct answer
@@ -151,17 +155,23 @@ def exercise(exercise_id):
             feedback_type = 'error'
             session[attempts_key] = session.get(attempts_key, 0) + 1
 
+        hints_used = session.get(hint_usage_key, 0)
+
         attempt = Attempt(
             user_id=current_user.id,
             exercise_id=exercise.id,
             submitted_code=submitted_code,
             passed=passed,
             feedback=feedback,
-            feedback_type=feedback_type
+            feedback_type=feedback_type,
+            hints_used=hints_used
         )
 
         db.session.add(attempt)
         db.session.commit()
+
+        ### begin counting again for the next submission
+        session.pop(hint_usage_key, None)
 
     failed_attempts = session.get(attempts_key, 0)
     next_hint_level = min(failed_attempts, 3) if failed_attempts >= 1 else None
@@ -184,16 +194,45 @@ def exercise(exercise_id):
 @app.route('/attempts')
 @login_required
 def attempts():
-    user_attempts = db.session.scalars(
+    all_attempts = db.session.scalars(
         sa.select(Attempt)
         .where(Attempt.user_id == current_user.id)
-        .order_by(Attempt.timestamp.desc())
-        .limit(10)
+        .order_by(
+            Attempt.timestamp.asc(),
+            Attempt.id.asc()
+        )
     ).all()
+
+    attempt_counts = defaultdict(int)
+
+    for attempt in all_attempts:
+        attempt_counts[attempt.exercise_id] += 1
+        attempt.attempt_number = attempt_counts[attempt.exercise_id]
+
+    ### reverse to newest first and display only the latest 10
+    latest_attempts = list(reversed(all_attempts))[:10]
 
     return render_template(
         'attempts.html',
-        attempts=user_attempts
+        attempts=latest_attempts,
+        header_subtitle=""
+    )
+
+
+@app.route('/attempts/<int:attempt_id>')
+@login_required
+def attempt_details(attempt_id):
+    attempt = db.first_or_404(
+        sa.select(Attempt)
+        .where(
+            Attempt.id == attempt_id,
+            Attempt.user_id == current_user.id
+        )
+    )
+    return render_template(
+        'attempt_details.html',
+        attempt=attempt,
+        header_subtitle=""
     )
 
 
@@ -204,6 +243,7 @@ def ai_hint(exercise_id):
 
     attempts_key = f'failed_attempts_exercise{exercise.id}'
     displayed_hint_key = f'displayed_hint_exercise{exercise.id}'
+    hint_usage_key = f'hints_used_exercise_{exercise.id}'
 
     failed_attempts = session.get(attempts_key, 0)
 
@@ -219,6 +259,8 @@ def ai_hint(exercise_id):
         .order_by(Attempt.timestamp.desc())
         .first()
     )
+
+    hint_provided = False
 
     try:
         ai_hint_text = generate_ai_hint(
@@ -236,6 +278,8 @@ def ai_hint(exercise_id):
             "source": "ai"
         }
 
+        hint_provided = True
+
     except Exception as error:
         print("AI hint error:", error) # for testing -> to delete later
 
@@ -252,8 +296,13 @@ def ai_hint(exercise_id):
                 "source": "fallback"
             }
 
+            hint_provided = True
+
         else:
             flash("Sorry, no hint is available at the moment. Please try again later.", "error")
+
+    if hint_provided:
+        session[hint_usage_key] = session.get(hint_usage_key, 0) + 1  ### counts the hints
 
     return redirect(url_for("exercise", exercise_id=exercise.id))
 

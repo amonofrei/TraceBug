@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="exercise-panel">
+    <h4>Submitted Code</h4>
+
+    <pre class="starter-code"><code>{{ attempt.submitted_code }}</code></pre>
+</section>
+
+<section class="exercise-panel">
+    <h4>Feedback</h4>
+
+    {% if attempt.feedback %}
+        <div class="exercise-feedback feedback-{{ attempt.feedback_type }}">
+            <p>{{ attempt.feedback }}</p>
+        </div>
+    {% else %}
+        <p>No feedback was recorded for this attempt.</p>
+    {% endif %}
+</section>
+
+<div class="attempt-detail-actions">
+    <a href="{{ url_for('attempts') }}" class="exercise-button">Back to Attempt History</a>
+
+    <a href="{{ url_for('exercise', exercise_id=attempt.exercise.id) }}" class="exercise-button">Return to Exercise</a>
+</div>
+
+{% endblock %}
