@@ -790,7 +790,17 @@ hr {
 }
 
 .attempt-action {
+    display: flex;
+    flex-direction:column;
+    align-items: stretch;
+    gap: 0.75rem;
     flex-shrink: 0;
+}
+
+.attempt-action .exercise-button {
+    width: fit-content;
+    text-align: center;
+    white-space: nowrap;
 }
 
 .attempt-detail-actions {
@@ -798,4 +808,57 @@ hr {
     justify-content: center;
     align-items: center;
     gap: 1rem;
+}
+
+/* #################### */
+
+.progress-nav {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.profile-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+}
+
+.profile-summary-card {
+    text-align: center;
+}
+
+.profile-summary-card h3 {
+    margin-bottom: 0.25rem;
+}
+
+.profile-stat + .profile-stat {
+    margin-top: 1rem;
+}
+
+.milestone-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+}
+
+.milestone-card {
+    padding: 1rem;
+    border-radius: 8px;
+}
+
+.milestone-achieved {
+    font-weight: bold;
+}
+
+.milestone-locked {
+    opacity: 0.55;
+}
+
+@media (max-width: 700px) {
+    .profile-summary-grid,
+    .milestone-grid {
+        grid-template-columns: 1fr;
+    }
 }

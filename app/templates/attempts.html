@@ -2,9 +2,9 @@
 
 {% block content %}
 
-<section class="page-header">
-    <h4>Your Attempt History</h4>
-</section>
+<!--<section class="page-header">-->
+<!--    <h4>Your Attempt History</h4>-->
+<!--</section>-->
 
 {% if attempts %}
     {% for attempt in attempts %}
@@ -59,6 +59,9 @@
                 href="{{ url_for('attempt_details', attempt_id=attempt.id) }}"
                 class="exercise-button">
                 View Details
+            </a>
+            <a href="{{ url_for('debugging_profile') }}" class="exercise-button">
+                Back to Progress
             </a>
         </div>
         </section>

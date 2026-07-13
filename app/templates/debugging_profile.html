@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<!--<section class="page-header">-->
+<!--    <h4>Your Debugging Profile</h4>-->
+<!--</section>-->
+
+<nav class="progress-nav">
+    <a href="{{ url_for('attempts') }}">
+        View Attempt History
+    </a>
+</nav>
+
+{% if profile.has_activity %}
+
+<section class="profile-summary-grid">
+    <div class="exercise-panel profile-summary-card">
+        <h3>{{ profile.total_solved }}</h3>
+        <p>Exercises solved</p>
+    </div>
+
+    <div class="exercise-panel profile-summary-card">
+        <h3>{{ profile.topics_completed }}</h3>
+        <p>Topics completed</p>
+    </div>
+
+    <div class="exercise-panel profile-summary-card">
+        <h3>{{ profile.total_attempts }}</h3>
+        <p>Total attempts</p>
+    </div>
+
+    <div class="exercise-panel profile-summary-card">
+        <h3>{{ profile.total_hints_used }}</h3>
+        <p>Hints used</p>
+    </div>
+</section>
+
+<section class="exercise-panel">
+    <h3>Completed Exercises</h3>
+
+    <p>
+        <strong>Easy:</strong>
+        {{ profile.difficulty_completed.Easy }}
+    </p>
+
+    <p>
+        <strong>Medium:</strong>
+        {{ profile.difficulty_completed.Medium }}
+    </p>
+
+    <p>
+        <strong>Hard:</strong>
+        {{ profile.difficulty_completed.Hard }}
+    </p>
+
+    <p>
+        <strong>First-attempt solves:</strong>
+        {{ profile.first_attempt_solves }}
+    </p>
+
+    <p>
+        <strong>Independent solves:</strong>
+        {{ profile.independent_solves }}
+    </p>
+</section>
+
+<section class="exercise-panel">
+    <h3>Debugging Strengths</h3>
+
+    {% if profile.strengths %}
+        {% for strength in profile.strengths %}
+            <div class="profile-stat">
+                <strong>{{ strength.bug_type }}</strong>
+
+                <p>
+                    {{ strength.solved }} of
+                    {{ strength.attempted }} attempted exercises solved
+                    ({{ strength.success_rate }}%)
+                </p>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>Solve more exercises to identify your debugging strengths.</p>
+    {% endif %}
+</section>
+
+<section class="exercise-panel">
+    <h3>Areas to Improve</h3>
+
+    {% if profile.areas_to_improve %}
+        {% for area in profile.areas_to_improve %}
+            <div class="profile-stat">
+                <strong>{{ area.bug_type }}</strong>
+
+                <p>
+                    {{ area.failed_attempts }} failed attempts and
+                    {{ area.hints_used }} hints used
+                </p>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>No recurring difficulty patterns have been identified yet.</p>
+    {% endif %}
+</section>
+
+<section class="exercise-panel">
+    <h3>Milestones</h3>
+
+    <div class="milestone-grid">
+        {% for milestone in profile.milestones %}
+            <div class="milestone-card {% if milestone.achieved %}milestone-achieved{% else %}milestone-locked{% endif %}">
+                <span>
+                    {% if milestone.achieved %}✓{% else %}○{% endif %}
+                </span>
+
+                {{ milestone.name }}
+            </div>
+        {% endfor %}
+    </div>
+</section>
+
+{% else %}
+
+<section class="exercise-panel">
+    <p>
+        Complete some debugging exercises to begin building your
+        debugging profile.
+    </p>
+
+    <a href="{{ url_for('topics') }}" class="exercise-button">
+        Browse Topics
+    </a>
+</section>
+
+{% endif %}
+
+{% endblock %}

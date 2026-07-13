@@ -12,6 +12,8 @@ from app.services.ai_hints import generate_ai_hint
 
 from collections import defaultdict
 
+from app.services.debugging_profile import build_debugging_profile
+
 
 # helper function to get topic progress
 def get_topic_progress(user_id):
@@ -64,6 +66,7 @@ def topics():
         'topics.html',
         topics=topics,
         topic_progress_by_id=topic_progress_by_id,
+        header_title='Choose a topic',
         header_subtitle="",
         title="Topics"
     )
@@ -214,6 +217,7 @@ def attempts():
 
     return render_template(
         'attempts.html',
+        header_title='Your Attempt History',
         attempts=latest_attempts,
         header_subtitle=""
     )
@@ -232,6 +236,7 @@ def attempt_details(attempt_id):
     return render_template(
         'attempt_details.html',
         attempt=attempt,
+        header_title='Attempt Details',
         header_subtitle=""
     )
 
@@ -305,6 +310,19 @@ def ai_hint(exercise_id):
         session[hint_usage_key] = session.get(hint_usage_key, 0) + 1  ### counts the hints
 
     return redirect(url_for("exercise", exercise_id=exercise.id))
+
+
+@app.route('/debugging-profile')
+@login_required
+def debugging_profile():
+    profile = build_debugging_profile(current_user.id)
+
+    return render_template(
+        'debugging_profile.html',
+        profile=profile,
+        header_title='Your Debugging Profile',
+        header_subtitle=""
+    )
 
 
 @app.route('/login', methods=['GET', 'POST'])

@@ -55,7 +55,8 @@
                 <a href="{{ url_for('topics') }}">Topics</a>
 
                 {% if current_user.is_authenticated %}
-                    <a href="{{ url_for('attempts') }}">Attempts</a>
+                    <a href="{{ url_for('debugging_profile') }}">Your Progress</a>
+                    <a href="{{ url_for('attempts') }}"> Your Attempts</a>
                     <a href="{{ url_for('logout') }}">Logout</a>
                 {% else %}
                     <a href="{{ url_for('login') }}">Login</a>
