@@ -12,9 +12,12 @@ from mcp.types import ToolAnnotations
 mcp = FastMCP("CodeGuide")
 
 def make_json_safe(value: Any) -> Any:
+    """
+    Convert debugging-profile data into values that MCP can serialise.
 
-    ### convert debugging profile data into values that MCP can serialise safely
-    ### this handles sets and tuples that have been used while calculating the debugging profile
+    Sets and tuples are converted into lists, while nested dictionaries
+    and collections are processes recursively.
+    """
     if isinstance(value, dict):
         return {
             str(key): make_json_safe(item)
@@ -35,10 +38,15 @@ def make_json_safe(value: Any) -> Any:
     )
 )
 def get_debugging_profile(user_id: int) -> dict[str, Any]:
+    """
+    Return the aggregated debugging profile for one CodeGuide learner.
 
-    ### return the aggregated debugging profile for one CodeGuide learner
-    ### the tool is read-only; it analyses stored exercise attempts and returns progress, strengths, recurring difficulties, hint usage, and milestones
-    ### Args: user_id: database ID of the learner whose profile should be retrieved
+    The tool is read-only. It analyses stored exercise attempts and returns
+    progress, strengths, recurring difficulties, hint usage, and milestones.
+
+    Args:
+         user_id: Database ID of the learner whose profile should be retrieved.
+    """
     if user_id < 1:
         raise ValueError("user_id must be a positive integer")
 
