@@ -123,15 +123,13 @@ CodeGuide/
 ├── data/
 │   └── seed_data.py
 ├── tests/
-├── weekly_progress/
+├── weekly_progress/    # project plans, report drafts, research/design/testing notes
 │   ├── drafts_and_notes/
-│   ├── week_ending_12_june.md
-│   ├── week_ending_19_june.md
-│   ├── week_ending_26_june.md
-│   └── week_ending_3_july.md
+│   └── weekly progress logs
 ├── .flaskenv
 ├── .gitignore
 ├── config.py
+├── mcp_server.py
 ├── README.md
 ├── requirements.txt
 └── setup_db.py
