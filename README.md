@@ -63,7 +63,7 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-5. Set up AI hints, optional:
+5. Set up AI hints (optional):
 
 CodeGuide can run with either AI-generated hints or predefined fallback hints.
 
@@ -124,6 +124,7 @@ CodeGuide/
 │   └── seed_data.py
 ├── tests/
 ├── weekly_progress/
+│   ├── drafts_and_notes/
 │   ├── week_ending_12_june.md
 │   ├── week_ending_19_june.md
 │   ├── week_ending_26_june.md
