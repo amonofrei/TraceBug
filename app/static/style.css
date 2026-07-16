@@ -862,3 +862,25 @@ hr {
         grid-template-columns: 1fr;
     }
 }
+
+
+/* ################################################# */
+
+/* Profile summary */
+
+.ai-profile-summary {
+    margin-top: 2rem;
+}
+
+.profile-summary-content {
+    margin: 1rem 0;
+    padding: 1rem;
+    background-color: #312e81;
+    border-radius: 0.5rem;
+}
+
+.profile-summary-content p {
+    margin: 0;
+    white-space: pre-line;
+    line-height: 1.6;
+}

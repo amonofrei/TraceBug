@@ -30,3 +30,8 @@ class RegistrationForm(FlaskForm):
         user = db.session.scalar(sa.select(User).where(User.email == email.data))
         if user is not None:
             raise ValidationError('Please use a different email address.')
+
+
+class GenerateProfileSummaryForm(FlaskForm):
+    # used to request an AI-generated debugging profile/progress summary
+    submit = SubmitField("Generate AI Summary")

@@ -2,10 +2,6 @@
 
 {% block content %}
 
-<!--<section class="page-header">-->
-<!--    <h4>Your Debugging Profile</h4>-->
-<!--</section>-->
-
 <nav class="progress-nav">
     <a href="{{ url_for('attempts') }}">
         View Attempt History
@@ -134,5 +130,32 @@
 </section>
 
 {% endif %}
+
+<section class="profile-section ai-profile-summary">
+    <h2>AI Progress Summary</h2>
+
+    {% if ai_summary %}
+        <div class="profile-summary-content">
+            <p>{{ ai_summary }}</p>
+        </div>
+    {% elif profile.has_activity %}
+        <p>
+            Generate a personalised summary of your current progress,
+            strengths, and suggested next focus.
+        </p>
+    {% else %}
+        <p>
+            Complete some debugging exercises to unlock a personalised
+            progress summary.
+        </p>
+    {% endif %}
+
+    {% if profile.has_activity %}
+        <form method="POST">
+            {{ summary_form.hidden_tag() }}
+            {{ summary_form.submit(class="exercise-button") }}
+    {% endif %}
+        </form>
+</section>
 
 {% endblock %}

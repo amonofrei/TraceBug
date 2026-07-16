@@ -7,8 +7,11 @@ from flask_login import login_user, current_user, login_required, logout_user
 
 from app import app, db
 from app.models import User, Topic, Exercise, Hint, Attempt
-from app.forms import LoginForm, RegistrationForm
+from app.forms import LoginForm, RegistrationForm, GenerateProfileSummaryForm
 from app.services.ai_hints import generate_ai_hint
+from app.services.ai_profile_summary import generate_ai_profile_summary
+from app.services.debugging_profile import build_debugging_profile
+from app.services.mcp_client import get_debugging_profile_via_mcp
 
 from collections import defaultdict
 
@@ -312,16 +315,47 @@ def ai_hint(exercise_id):
     return redirect(url_for("exercise", exercise_id=exercise.id))
 
 
-@app.route('/debugging-profile')
+@app.route('/debugging-profile', methods=["GET", "POST"])
 @login_required
 def debugging_profile():
+    # use: displays the learner's debugging profile and optionally generates an AI summary
+
+    # this function is for the normal profile display (non-AI)
     profile = build_debugging_profile(current_user.id)
+
+    summary_form = GenerateProfileSummaryForm()
+    ai_summary = None
+
+    if summary_form.validate_on_submit():
+        try:
+            # retrieves structured learner data through the MCP tool interface
+            # before passing it to the AI summary service
+            mcp_profile = get_debugging_profile_via_mcp(
+                current_user.id
+            )
+
+            ai_summary = generate_ai_profile_summary(
+                mcp_profile
+            )
+
+        except Exception:
+            current_app.logger.exception(
+                "Unable to generate the AI debugging-profile summary."
+            )
+
+            flash(
+                "The AI progress summary is currently unavailable."
+                "Please try again.",
+                "info"
+            )
 
     return render_template(
         'debugging_profile.html',
         profile=profile,
         header_title='Your Debugging Profile',
-        header_subtitle=""
+        header_subtitle="",
+        summary_form=summary_form,
+        ai_summary=ai_summary
     )
 
 
