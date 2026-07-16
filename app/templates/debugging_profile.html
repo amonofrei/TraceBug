@@ -62,17 +62,23 @@
 </section>
 
 <section class="exercise-panel">
-    <h3>Debugging Strengths</h3>
+    <h3>Skills Demonstrated</h3>
 
     {% if profile.strengths %}
         {% for strength in profile.strengths %}
             <div class="profile-stat">
-                <strong>{{ strength.bug_type }}</strong>
+                <strong>{{ strength.display_name }}</strong>
+
+                {% if strength.exercise_titles %}
+                    <p class ="profile-related-exercises">
+                        Related exercise{% if strength.exercise_titles|length > 1 %}s{% endif %}:
+                        {{ strength.exercise_titles | join(", ") }}
+                    </p>
+                {% endif %}
 
                 <p>
-                    {{ strength.solved }} of
-                    {{ strength.attempted }} attempted exercises solved
-                    ({{ strength.success_rate }}%)
+                    Completed {{ strength.solved }} of
+                    {{ strength.attempted }} related exercises
                 </p>
             </div>
         {% endfor %}
@@ -82,12 +88,19 @@
 </section>
 
 <section class="exercise-panel">
-    <h3>Areas to Improve</h3>
+    <h3>Suggested Practice Areas</h3>
 
     {% if profile.areas_to_improve %}
         {% for area in profile.areas_to_improve %}
             <div class="profile-stat">
-                <strong>{{ area.bug_type }}</strong>
+                <strong>{{ area.display_name }}</strong>
+
+                {% if area.exercise_titles %}
+                    <p class="profile-related-exercises">
+                        Related exercise{% if area.exercise_titles|length > 1 %}s{% endif %}:
+                        {{ area.exercise_titles | join(", ") }}
+                    </p>
+                {% endif %}
 
                 <p>
                     {{ area.failed_attempts }} failed attempts and
@@ -154,8 +167,8 @@
         <form method="POST">
             {{ summary_form.hidden_tag() }}
             {{ summary_form.submit(class="exercise-button") }}
-    {% endif %}
         </form>
+    {% endif %}
 </section>
 
 {% endblock %}

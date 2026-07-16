@@ -1,4 +1,4 @@
-### Learner's debugging profile built from stored attempts and exercises"""
+"""Build the learner's debugging profile from stored attempts and exercises."""
 
 from collections import defaultdict
 
@@ -6,6 +6,157 @@ import sqlalchemy as sa
 
 from app import db
 from app.models import Attempt, Exercise
+
+
+# skills per area -> changed from skills per type of bug
+
+LEARNER_SKILL_AREAS = {
+    "Making decisions with conditions": {
+        "Boolean logic",
+        "Boundary condition",
+        "Boundary condition in method",
+        "Branch return logic",
+        "Condition ordering",
+        "Range overlap",
+        "any vs all",
+    },
+
+    "Controlling loops and repeated steps": {
+        "Accumulator initialisation",
+        "Accumulator reset",
+        "Counting/filtering condition",
+        "Initial value assumption",
+        "Loop boundary",
+        "Loop control",
+        "While loop boundary",
+    },
+
+    "Returning values from functions": {
+        "Default parameter handling",
+        "Missing return",
+        "Return placement",
+        "Return vs print",
+    },
+
+    "Using calculations and operators": {
+        "Assignment operator typo",
+        "Calculation order",
+        "Calculation/generalisation",
+        "Calculation/operator",
+        "Division operator",
+        "Floor division",
+        "Method calculation",
+        "Modulo logic",
+        "Modulo vs division",
+        "Operator choice",
+        "Operator precedence",
+        "Operator precedence/grouping",
+        "Percentage calculation",
+        "Percentage formula",
+        "Sign/order logic",
+    },
+
+    "Working with positions and slices": {
+        "Index boundary",
+        "Indexing",
+        "Length vs index",
+        "Reverse indexing boundary",
+        "Slice step",
+        "Slicing direction",
+        "String indexing",
+        "Tuple indexing",
+    },
+
+    "Working with dictionaries": {
+        "Dictionary accumulation",
+        "Dictionary assignment",
+        "Dictionary iteration",
+        "Dictionary key lookup",
+        "Dictionary merge logic",
+        "Dictionary update logic",
+        "Keys vs values",
+        "Keys vs values in calculation",
+        "Nested dictionary access",
+    },
+
+    "Working with text": {
+        "Built-in/string method choice",
+        "Case normalisation",
+        "Case sensitivity",
+        "String and variable misuse",
+        "String concatenation",
+        "String concatenation order",
+        "String method behaviour",
+        "String method choice",
+        "String slicing and methods",
+        "String splitting",
+        "String splitting and reconstruction",
+    },
+
+    "Converting and checking input": {
+        "Boolean conversion misconception",
+        "Boolean parsing",
+        "Conversion before comparison",
+        "Conversion inside loop",
+        "Empty input handling",
+        "Filtered count mismatch",
+        "Float conversion",
+        "Lexicographic comparison",
+        "String-to-int conversion",
+        "Type conversion before arithmetic",
+    },
+
+    "Using collections and built-in tools": {
+        "Built-in argument",
+        "Comprehension condition",
+        "Comprehension expression",
+        "Comprehension expression with zip",
+        "Dictionary comprehension structure",
+        "Membership direction",
+        "Order preservation with sets",
+        "Set difference direction",
+        "Set operation choice",
+        "Set uniqueness",
+        "Subset direction",
+        "Tuple construction order",
+        "Tuple immutability",
+        "enumerate start value",
+        "zip inputs",
+    },
+
+    "Updating and preserving data": {
+        "Aliasing/mutability",
+        "Attribute assignment",
+        "Attribute assignment mix-up",
+        "Class variable vs instance variable",
+        "List method return value",
+        "Missing assignment",
+        "Mutable default argument",
+        "Mutation during iteration",
+        "Object state update",
+        "Percentage state update",
+        "State update order",
+        "Variable reassignment",
+    },
+
+    "Handling errors and invalid data": {
+        "Check before risky access",
+        "Conversion exception",
+        "Dictionary exception",
+        "Exception order",
+        "Exception type",
+        "Finally return override",
+        "Missing-key handling",
+        "Validation after conversion",
+        "Validation condition",
+    },
+}
+
+BUG_TYPE_TO_AREA = {
+    bug_type: area_name
+    for area_name, bug_types in LEARNER_SKILL_AREAS.items()
+    for bug_type in bug_types
+}
 
 
 ### returns progress stats, strengths, improvement areas and milestones
@@ -23,6 +174,11 @@ def build_debugging_profile(user_id: int) -> dict:
         sa.select(Exercise)
     ).all()
 
+    exercise_titles_by_id = {
+        exercise.id: exercise.title
+        for exercise in exercises
+    }
+
     ### group attempts by exercise
     attempts_by_exercise = defaultdict(list)
 
@@ -32,7 +188,7 @@ def build_debugging_profile(user_id: int) -> dict:
     solved_exercise_ids = set()
     difficulty_completed = defaultdict(int)
 
-    bug_type_stats = defaultdict(
+    skill_area_stats = defaultdict(
         lambda: {
             "attempted_exercises": set(),
             "solved_exercises": 0,
@@ -60,24 +216,30 @@ def build_debugging_profile(user_id: int) -> dict:
         )
 
         bug_type = exercise.bug_type or "Uncategorised"
-        bug_stats = bug_type_stats[bug_type]
 
-        bug_stats["attempted_exercises"].add(exercise_id)
+        area_name = BUG_TYPE_TO_AREA.get(
+            bug_type,
+            "Other debugging skills",
+        )
 
-        bug_stats["failed_attempts"] += sum(
+        area_stats = skill_area_stats[area_name]
+
+        area_stats["attempted_exercises"].add(exercise_id)
+
+        area_stats["failed_attempts"] += sum(
             1
             for attempt in exercise_attempts
             if not attempt.passed
         )
 
-        bug_stats["hints_used"] += sum(
+        area_stats["hints_used"] += sum(
             attempt.hints_used or 0
             for attempt in exercise_attempts
         )
 
         if first_pass_index is not None:
             solved_exercise_ids.add(exercise_id)
-            bug_stats["solved_exercises"] += 1
+            area_stats["solved_exercises"] += 1
 
             difficulty = (
                 exercise.difficulty.capitalize()
@@ -151,9 +313,9 @@ def build_debugging_profile(user_id: int) -> dict:
     }
 
     ### summarise performance by bug type
-    bug_type_summary = []
+    area_summary = []
 
-    for bug_type, stats in bug_type_stats.items():
+    for area_name, stats in skill_area_stats.items():
         attempted_count = len(
             stats["attempted_exercises"]
         )
@@ -168,8 +330,15 @@ def build_debugging_profile(user_id: int) -> dict:
             else 0
         )
 
-        bug_type_summary.append({
-            "bug_type": bug_type,
+        area_summary.append({
+            "display_name": area_name,
+            "exercise_titles": [
+                exercise_titles_by_id[exercise_id]
+                for exercise_id in sorted(
+                    stats["attempted_exercises"]
+                )
+                if exercise_id in exercise_titles_by_id
+            ],
             "attempted": attempted_count,
             "solved": stats["solved_exercises"],
             "failed_attempts": stats["failed_attempts"],
@@ -180,21 +349,29 @@ def build_debugging_profile(user_id: int) -> dict:
     strengths = sorted(
         [
             item
-            for item in bug_type_summary
-            if item["solved"] > 0
+            for item in area_summary
+            if (
+                item["attempted"] >= 2
+                and item["solved"] == item["attempted"]
+                and item["failed_attempts"] <= item["attempted"]
+            )
         ],
         key=lambda item: (
             item["solved"],
-            item["success_rate"]
+            item["success_rate"],
         ),
-        reverse=True
+        reverse=True,
     )[:3]
 
     areas_to_improve = sorted(
         [
             item
-            for item in bug_type_summary
-            if item["failed_attempts"] >= 2
+            for item in area_summary
+            if (
+                item["attempted"] >= 2
+                and item["solved"] < item["attempted"]
+                and item["failed_attempts"] >= 2
+            )
         ],
         key=lambda item: (
             item["failed_attempts"],

@@ -4,7 +4,9 @@
 
 <section class="page-header">
     <div class="exercise-title-row">
-        <h3>Exercise {{ exercise.exercise_number }}</h3>
+        <h3>
+            Exercise {{ exercise.exercise_number }}: {{ exercise.title }}
+        </h3>
 
             {% if exercise.difficulty %}
             <span class="difficulty-badge difficulty-{{ exercise.difficulty|lower }}">

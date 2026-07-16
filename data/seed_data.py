@@ -463,7 +463,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                            {'level': 3,
                             'content': 'Focus on where the not found result should happen in relation to the loop.'}]},
                 {'exercise_number': 8,
-                 'title': 'Skip Negative Numbers',
+                 'title': 'Sum Positive Numbers',
                  'description': 'This function should add only positive numbers, but it stops completely when it finds '
                                 'a negative number.',
                  'expected_behaviour': 'The function should ignore negative numbers and return the total of the '
@@ -959,7 +959,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                             'content': 'Focus on whether it would be safer to build a new result instead of changing '
                                        'the current list during the loop.'}]},
                 {'exercise_number': 10,
-                 'title': 'Copy and Add Item',
+                 'title': 'Create Updated List',
                  'description': 'This function should return a changed copy of a list, but it changes the original '
                                 'list too.',
                  'expected_behaviour': 'The function should return a new list with the item added, while leaving the '
@@ -1569,7 +1569,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                             'content': 'Focus on whether the percent is being converted into a fraction before using '
                                        'it.'}]},
                 {'exercise_number': 9,
-                 'title': 'Grouped Calculation',
+                 'title': 'Calculate Combined Result',
                  'description': 'This function should add two numbers first and then multiply the result, but the '
                                 'expression relies on the wrong precedence.',
                  'expected_behaviour': 'The function should return (a + b) multiplied by c.',
@@ -2209,7 +2209,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                            {'level': 2, 'content': 'Trace the missing name Sam in the first dictionary.'},
                            {'level': 3, 'content': 'Focus on checking availability before retrieving the value.'}]},
                 {'exercise_number': 9,
-                 'title': 'Finally Return Problem',
+                 'title': 'Parse Number Safely',
                  'description': 'This function should return the parsed number or None, but a finally block overwrites '
                                 'the result.',
                  'expected_behaviour': 'The function should return an integer when parsing succeeds, otherwise None.',
@@ -2445,7 +2445,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                            {'level': 2, 'content': 'Trace what happens to home.items after work.add runs.'},
                            {'level': 3, 'content': 'Focus on where the items list is created.'}]},
                 {'exercise_number': 8,
-                 'title': 'Return Method Result',
+                 'title': 'Create Product Label',
                  'description': 'This method should return a formatted label, but it only builds the string locally.',
                  'expected_behaviour': 'The label method should return the product name and price as text.',
                  'starter_code': 'class Product:\n'
@@ -2620,7 +2620,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                            {'level': 2, 'content': 'Trace the first pair created by zip.'},
                            {'level': 3, 'content': 'Focus on which two lists are passed to zip.'}]},
                 {'exercise_number': 6,
-                 'title': 'Any Even Number',
+                 'title': 'Check for an Even Number',
                  'description': 'This function should check whether any number is even, but it requires all numbers to '
                                 'be even.',
                  'expected_behaviour': 'The function should return True if at least one number is even.',
@@ -2639,7 +2639,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                            {'level': 2, 'content': 'Trace the list [1, 3, 4].'},
                            {'level': 3, 'content': 'Focus on whether the built-in checks some items or all items.'}]},
                 {'exercise_number': 7,
-                 'title': 'All Passwords Long Enough',
+                 'title': 'Check Password Lengths',
                  'description': 'This function should check whether all passwords are long enough, but it accepts the '
                                 'list if one password is long enough.',
                  'expected_behaviour': 'The function should return True only when every password has at least 8 '

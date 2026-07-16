@@ -2,17 +2,13 @@
 
 {% block content %}
 
-<!--<section class="page-header">-->
-<!--    <h4>Your Attempt History</h4>-->
-<!--</section>-->
-
 {% if attempts %}
     {% for attempt in attempts %}
         <section class="exercise-panel attempt-history-item">
             <div class="attempt-summary">
             <div class="exercise-title-row">
                 <h3>
-                    Exercise {{ attempt.exercise.exercise_number }}
+                    Exercise {{ attempt.exercise.exercise_number }}: {{ attempt.exercise.title }}
                 </h3>
 
                 {% if attempt.exercise.difficulty %}
