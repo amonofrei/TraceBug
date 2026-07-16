@@ -174,8 +174,8 @@ def build_debugging_profile(user_id: int) -> dict:
         sa.select(Exercise)
     ).all()
 
-    exercise_titles_by_id = {
-        exercise.id: exercise.title
+    exercises_by_id = {
+        exercise.id: exercise
         for exercise in exercises
     }
 
@@ -332,12 +332,20 @@ def build_debugging_profile(user_id: int) -> dict:
 
         area_summary.append({
             "display_name": area_name,
-            "exercise_titles": [
-                exercise_titles_by_id[exercise_id]
+            "exercises": [
+                {
+                    "id": exercise_id,
+                    "title": exercises_by_id[exercise_id].title,
+                    "solved": exercise_id in solved_exercise_ids,
+                }
                 for exercise_id in sorted(
-                    stats["attempted_exercises"]
+                    stats["attempted_exercises"],
+                    key=lambda exercise_id: (
+                        exercise_id in solved_exercise_ids,
+                        exercise_id,
+                    ),
                 )
-                if exercise_id in exercise_titles_by_id
+                if exercise_id in exercises_by_id
             ],
             "attempted": attempted_count,
             "solved": stats["solved_exercises"],

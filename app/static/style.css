@@ -895,3 +895,23 @@ hr {
     color: #cbd5e1;
     font-size: 0.95rem;
 }
+
+.profile-exercise-links a {
+    color: #a5b4fc;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.profile-exercise-links a:hover {
+    color: #c7d2fe;
+    text-decoration: underline;
+}
+
+.profile-exercise-links {
+    margin-top: 0.5rem;
+    padding-left: 1.25rem;
+}
+
+.profile-exercise-links li {
+    margin-bottom: 0.35rem;
+}

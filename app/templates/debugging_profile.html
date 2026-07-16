@@ -95,17 +95,44 @@
             <div class="profile-stat">
                 <strong>{{ area.display_name }}</strong>
 
-                {% if area.exercise_titles %}
-                    <p class="profile-related-exercises">
-                        Related exercise{% if area.exercise_titles|length > 1 %}s{% endif %}:
-                        {{ area.exercise_titles | join(", ") }}
-                    </p>
-                {% endif %}
+    {% if area.exercises %}
+        <p class="profile-related-heading">
+            Related exercises:
+         </p>
+
+        <ul class="profile-exercise-links">
+            {% for exercise in area.exercises %}
+                <li>
+                    <a href="{{ url_for('exercise', exercise_id=exercise.id) }}">
+                        {{ exercise.title }}
+                    </a>
+
+                    {% if exercise.solved %}
+                        <span class="profile-exercise-status">
+                            - Completed
+                        </span>
+                    {% else %}
+                        <span class="profile-exercise-status">
+                            - Not yet completed
+                        </span>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
 
                 <p>
-                    {{ area.failed_attempts }} failed attempts and
-                    {{ area.hints_used }} hints used
+                    {{ area.failed_attempts }}
+                    unsuccessful submission{% if area.failed_attempts != 1 %}s{% endif %}
+                    and
+                    {{ area.hints_used }}
+                    hint{% if area.hints_used != 1 %}s{% endif %} used
                 </p>
+
+                {% if not loop.last %}
+                    <hr>
+                {% endif %}
+
             </div>
         {% endfor %}
     {% else %}
