@@ -915,3 +915,67 @@ hr {
 .profile-exercise-links li {
     margin-bottom: 0.35rem;
 }
+
+/* Debugging profile readability */
+
+.debugging-profile-page {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.debugging-profile-page .exercise-panel {
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.debugging-profile-page .exercise-panel h2 {
+    margin-top: 0;
+    margin-bottom: 1.25rem;
+}
+
+.debugging-profile-page .profile-stat {
+    padding: 0.5rem 0;
+}
+
+.debugging-profile-page .profile-stat h4 {
+    margin: 0 0 0.75rem;
+}
+
+.debugging-profile-page .profile-stat p {
+    margin: 0.6rem 0;
+    line-height: 1.65;
+}
+
+.debugging-profile-page .profile-related-heading {
+    margin-top: 1rem;
+    margin-bottom: 0.4rem;
+    font-weight: 600;
+}
+
+.debugging-profile-page .profile-exercise-links {
+    margin: 0.5rem 0 1rem;
+    padding-left: 1.4rem;
+}
+
+.debugging-profile-page .profile-exercise-links li {
+    margin-bottom: 0.45rem;
+    line-height: 1.5;
+}
+
+.debugging-profile-page hr {
+    margin: 1.5rem 0;
+    border: 0;
+    border-top: 1px solid #475569;
+}
+
+.debugging-profile-page .ai-profile-summary {
+    margin-top: 1.5rem;
+}
+
+.debugging-profile-page .profile-summary-content {
+    line-height: 1.7;
+}
+
+.debugging-profile-page .profile-summary-content p {
+    white-space: pre-line;
+}

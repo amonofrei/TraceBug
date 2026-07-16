@@ -361,7 +361,6 @@ def build_debugging_profile(user_id: int) -> dict:
             if (
                 item["attempted"] >= 2
                 and item["solved"] == item["attempted"]
-                and item["failed_attempts"] <= item["attempted"]
             )
         ],
         key=lambda item: (

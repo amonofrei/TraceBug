@@ -2,6 +2,8 @@
 
 {% block content %}
 
+<div class="debugging-profile-page">
+
 <nav class="progress-nav">
     <a href="{{ url_for('attempts') }}">
         View Attempt History
@@ -33,7 +35,7 @@
 </section>
 
 <section class="exercise-panel">
-    <h3>Completed Exercises</h3>
+    <h2>Completed Exercises</h2>
 
     <p>
         <strong>Easy:</strong>
@@ -62,24 +64,39 @@
 </section>
 
 <section class="exercise-panel">
-    <h3>Skills Demonstrated</h3>
+    <h2>Skills Demonstrated</h2>
 
     {% if profile.strengths %}
         {% for strength in profile.strengths %}
             <div class="profile-stat">
-                <strong>{{ strength.display_name }}</strong>
+                <h4>{{ strength.display_name }}</h4>
 
-                {% if strength.exercise_titles %}
-                    <p class ="profile-related-exercises">
-                        Related exercise{% if strength.exercise_titles|length > 1 %}s{% endif %}:
-                        {{ strength.exercise_titles | join(", ") }}
+               <p>
+                {% if strength.solved == strength.attempted %}
+                    Successfully completed all
+                    {{ strength.attempted }} attempted exercises in this skill area.
+                {% else %}
+                    Completed {{ strength.solved }} of
+                    {{ strength.attempted }} attempted exercises in this skill area.
+                {% endif %}
+                </p>
+
+                {% if strength.exercises %}
+                    <p class="profile-related-heading">
+                        Exercise{% if strength.exercises|length > 1 %}s{% endif %} contributing to this skill:
                     </p>
+
+                    <ul class="profile-exercise-links">
+                        {% for exercise in strength.exercises %}
+                            <li>
+                                <a href="{{ url_for('exercise', exercise_id=exercise.id) }}">
+                                    {{ exercise.title }}
+                                </a>
+                            </li>
+                        {% endfor %}
+                    </ul>
                 {% endif %}
 
-                <p>
-                    Completed {{ strength.solved }} of
-                    {{ strength.attempted }} related exercises
-                </p>
             </div>
         {% endfor %}
     {% else %}
@@ -88,16 +105,16 @@
 </section>
 
 <section class="exercise-panel">
-    <h3>Suggested Practice Areas</h3>
+    <h2>Suggested Practice Areas</h2>
 
     {% if profile.areas_to_improve %}
         {% for area in profile.areas_to_improve %}
             <div class="profile-stat">
-                <strong>{{ area.display_name }}</strong>
+                <h4>{{ area.display_name }}</h4>
 
     {% if area.exercises %}
         <p class="profile-related-heading">
-            Related exercises:
+            Exercises to revisit:
          </p>
 
         <ul class="profile-exercise-links">
@@ -129,10 +146,6 @@
                     hint{% if area.hints_used != 1 %}s{% endif %} used
                 </p>
 
-                {% if not loop.last %}
-                    <hr>
-                {% endif %}
-
             </div>
         {% endfor %}
     {% else %}
@@ -141,7 +154,7 @@
 </section>
 
 <section class="exercise-panel">
-    <h3>Milestones</h3>
+    <h2>Milestones</h2>
 
     <div class="milestone-grid">
         {% for milestone in profile.milestones %}
@@ -171,7 +184,7 @@
 
 {% endif %}
 
-<section class="profile-section ai-profile-summary">
+<section class="exercise-panel ai-profile-summary">
     <h2>AI Progress Summary</h2>
 
     {% if ai_summary %}
@@ -197,5 +210,7 @@
         </form>
     {% endif %}
 </section>
+
+</div>
 
 {% endblock %}
