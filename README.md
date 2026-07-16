@@ -7,15 +7,19 @@ AI-assisted Python debugging tutor for novice programmers.
 - user registration and login
 - topic-based debugging exercises
 - automated assertion-based testing
-- correct/incorrect/flawed logic feedback
+- correct, incorrect answer, and execution-error feedback
 - predefined progressive Socratic hints
-- attempt tracking
-- progress/status display
+- AI-generated graduated hints with predefined fallback support
+- hint-usage tracking
+- attempt history and individual attempt details
+- topic progress and exercise status tracking
+- learner Debugging Profile
+- local MCP server and client for retrieving structured debugging-profile data
 
 ## Planned Features
 
-- AI-generated Socratic hints
-- Model Context Protocol (MCP) integration
+- AI-generated learner progress summary using MCP profile data
+- additional MCP tools for personalised learning support
 - user evaluation and usability testing
 
 ## Technology Stack
@@ -113,9 +117,13 @@ CodeGuide/
 │   │   ├── exercise.html
 │   │   ├── topics.html 
 │   │   ├── topic_exercises.html
-│   │   └── attempts.html
-    ├── services/
-        └── ai_hints.py
+│   │   ├── attempts.html
+│   │   ├── attempt_details.html
+│   │   └── debugging_profile.html
+│   ├── services/
+│   │   ├── ai_hints.py
+│   │   ├── debugging_profile.py
+│   │   └── mcp_client.py       
 │   ├── __init__.py
 │   ├── forms.py
 │   ├── models.py

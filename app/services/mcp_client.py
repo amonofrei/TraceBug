@@ -1,0 +1,132 @@
+import asyncio
+import sys
+from pathlib import Path
+from typing import Any
+
+from mcp import ClientSession, StdioServerParameters, types
+from mcp.client.stdio import stdio_client
+
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2] # parents[2] refers to the project root CodeGuide (because CodeGuide/app/services/mcp_client.py)
+MCP_SERVER_PATH = PROJECT_ROOT / "mcp_server.py"
+
+async def _call_mcp_tool(
+        tool_name: str,
+        arguments: dict[str, Any],
+) -> Any:
+    """
+    Start the local MCP server, call one tool, and return its result.
+
+    Args:
+        tool_name: Name of the MCP tool to call.
+        arguments: Input values required by the tool.
+
+    Returns:
+        The structured data or text returned by the requested MCP tool.
+    """
+    if not MCP_SERVER_PATH.exists():
+        raise FileNotFoundError(
+            f'MCP server could not be found at {MCP_SERVER_PATH}'
+        )
+
+    server_params = StdioServerParameters(
+        # use the same Python executable currently running CodeGuide
+        # this should be the Python executable from the active .venv (because I normally run CodeGuide using my virtual environment)
+        command=sys.executable, # above comments refer to this line
+        args=[str(MCP_SERVER_PATH)],
+        cwd=str(PROJECT_ROOT),
+    )
+
+    async with stdio_client(server_params) as (read_stream, write_stream):
+        async with ClientSession(read_stream, write_stream) as session:
+            # complete the MCP client-server connection
+            await session.initialize()
+
+            # ask the server to execute the requested tool
+            result = await session.call_tool(
+                tool_name,
+                arguments=arguments,
+            )
+
+    if result.isError:
+        error_messages = [
+            content.text
+            for content in result.content
+            if isinstance(content, types.TextContent)
+        ]
+
+        message = "\n".join(error_messages) or (
+            f"MCP tool '{tool_name}' returned an error."
+        )
+
+        raise RuntimeError(message)
+
+    # prefer structured .json data when the tool provides it
+    if result.structuredContent is not None:
+        return result.structuredContent
+
+    # allow future MCP tools to return ordinary text instead
+    text_results = [
+        content.text
+        for content in result.content
+        if isinstance(content, types.TextContent)
+    ]
+
+    if len(text_results) == 1:
+        return text_results[0]
+
+    if text_results:
+        return text_results
+
+    raise RuntimeError(
+        f"MCP tool '{tool_name}' returned no supported content."
+    )
+
+def call_mcp_tool(
+        tool_name: str,
+        arguments: dict[str, Any],
+) -> Any:
+    """
+    Call an MCP tool from synchronous Flask code.
+
+    Args:
+        tool_name: Name of the MCP tool to call.
+        arguments: Input values required by the tool.
+
+    Returns:
+        The structured data or text returned by the MCP tool.
+    """
+    return asyncio.run(
+        _call_mcp_tool(
+            tool_name=tool_name,
+            arguments=arguments,
+        )
+    )
+
+def get_debugging_profile_via_mcp(
+        user_id: int,
+) -> dict[str, Any]:
+    """
+    Retrieve a learner's debugging profile through the MCP server.
+
+    Args:
+        user_id: Database ID of the learner whose profile should be retrieved.
+
+    Returns:
+        The learner's structured debugging-profile data.
+
+    Raises: RuntimeError: If the MCP server does not return a dictionary.
+    """
+    profile = call_mcp_tool(
+        tool_name="get_debugging_profile",
+        arguments={"user_id": user_id},
+    )
+
+    if not isinstance(profile, dict):
+        raise RuntimeError(
+            "The MCP server did not return a valid debugging profile."
+        )
+
+    return profile
+
+
