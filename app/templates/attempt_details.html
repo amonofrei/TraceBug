@@ -21,9 +21,7 @@
 </section>
 
 <div class="attempt-detail-actions">
-    <a href="{{ url_for('attempts') }}" class="exercise-button">Back to Attempt History</a>
-
-    <a href="{{ url_for('exercise', exercise_id=attempt.exercise.id) }}" class="exercise-button">Go to Exercise</a>
+    <a href="{{ url_for('exercise', exercise_id=attempt.exercise.id) }}" class="exercise-button">Return to Exercise</a>
 </div>
 
 {% endblock %}

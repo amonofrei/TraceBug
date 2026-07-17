@@ -2,7 +2,7 @@ from urllib.parse import urlsplit
 
 import sqlalchemy as sa
 
-from flask import render_template, redirect, url_for, flash, request, session
+from flask import current_app, render_template, redirect, url_for, flash, request, session
 from flask_login import login_user, current_user, login_required, logout_user
 
 from app import app, db
@@ -10,7 +10,6 @@ from app.models import User, Topic, Exercise, Hint, Attempt
 from app.forms import LoginForm, RegistrationForm, GenerateProfileSummaryForm
 from app.services.ai_hints import generate_ai_hint
 from app.services.ai_profile_summary import generate_ai_profile_summary
-from app.services.debugging_profile import build_debugging_profile
 from app.services.mcp_client import get_debugging_profile_via_mcp
 
 from collections import defaultdict
@@ -241,6 +240,37 @@ def attempt_details(attempt_id):
         attempt=attempt,
         header_title='Attempt Details',
         header_subtitle=""
+    )
+
+
+@app.route("/exercises/<int:exercise_id>/attempts")
+@login_required
+def exercise_attempts(exercise_id: int):
+    exercise = db.get_or_404(Exercise, exercise_id)
+
+    attempts = db.session.scalars(
+        sa.select(Attempt)
+        .where(
+            Attempt.user_id == current_user.id,
+            Attempt.exercise_id == exercise_id,
+        )
+        .order_by(
+            Attempt.timestamp.asc(),
+            Attempt.id.asc(),
+        )
+    ).all()
+
+    # number attempts chronologically
+    for attempt_number, attempt in enumerate(attempts, start=1):
+        attempt.attempt_number = attempt_number
+
+    # display the newest attempt first
+    attempts.reverse()
+
+    return render_template(
+        "exercise_attempts.html",
+        exercise=exercise,
+        attempts=attempts
     )
 
 

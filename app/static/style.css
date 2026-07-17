@@ -979,3 +979,36 @@ hr {
 .debugging-profile-page .profile-summary-content p {
     white-space: pre-line;
 }
+
+/* Site header and back button */
+
+.site-header-main {
+    display: grid;
+    grid-template-columns: 1fr minmax(0, auto) 1fr;
+    align-items: center;
+    width: 100%;
+}
+
+.site-header-left {
+    justify-self: start;
+}
+
+.site-header-text {
+    justify-self: center;
+    text-align: center;
+}
+
+.site-header-right {
+    justify-self: end;
+}
+
+.header-back-button {
+    margin: 0;
+    font-family: inherit;
+    white-space: nowrap;
+}
+
+.header-back-button:hover {
+    color: #c7d2fe;
+    text-decoration: underline;
+}

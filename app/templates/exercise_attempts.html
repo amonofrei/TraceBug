@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="page-header">
+    <h2>
+        Previous Attempts for Exercise
+        {{ exercise.exercise_number }}: {{ exercise.title }}
+    </h2>
+</section>
+
+{% if attempts %}
+        {% for attempt in attempts %}
+            <section class="exercise-panel attempt-history-item">
+                <div class="attempt-summary">
+                    <h3>Attempt {{ attempt.attempt_number }}</h3>
+
+                    <p>
+                        <strong>Status:</strong>
+
+                        {% if attempt.passed %}
+                            <span class="attempt-status passed">
+                                Passed
+                            </span>
+                        {% else %}
+                            <span class="attempt-status failed">
+                                Not passed
+                            </span>
+                        {% endif %}
+                    </p>
+
+                    <p>
+                        <strong>Hints used:</strong>
+                        {{ attempt.hints_used }}
+                    </p>
+
+                    <p>
+                        <strong>Submitted:</strong>
+                        {{ attempt.timestamp.strftime("%d %B %Y at %H:%M") }}
+                    </p>
+                </div>
+
+                <div class="attempt-action">
+                    <a
+                        href="{{ url_for('attempt_details', attempt_id=attempt.id) }}"
+                        class="exercise-button">View Details</a>
+                </div>
+            </section>
+        {% endfor %}
+
+{% else %}
+    <section class="exercise-panel">
+        <p>
+            You have not submitted any attempts for this exercise yet.
+        </p>
+
+        <a
+            href="{{ url_for('exercise', exercise_id=exercise.id) }}"
+            class="exercise-button">Start Exercise</a>
+    </section>
+{% endif %}
+
+{% endblock %}

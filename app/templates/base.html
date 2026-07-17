@@ -13,6 +13,22 @@
 <body>
 
     <header class="site-header">
+
+         <div class="site-header-main">
+
+            <div class="site-header-left">
+                {% if request.endpoint not in ['index', 'login', 'register'] %}
+                    <button
+                        type="button"
+                        class="exercise-button header-back-button"
+                        onclick="window.history.back()"
+                        aria-label="Return to the previous page"
+                    >
+                        &larr; Back
+                </button>
+            {% endif %}
+        </div>
+
         <div class="site-header-text">
             <h1>{{ header_title | default("CodeGuide") }}</h1>
 
@@ -22,11 +38,15 @@
             {% endif %}
         </div>
 
+    <div class="site-header-right">
         <button class="menu-button" type="button" data-bs-toggle="offcanvas" data-bs-target="#rightMenu" aria-controls="rightMenu" aria-label="Open navigation menu">
             <span></span>
             <span></span>
             <span></span>
         </button>
+    </div>
+
+    </div>
 
         {% if topic_progress is defined %}
             <div class="header-progress-section">
@@ -55,8 +75,8 @@
                 <a href="{{ url_for('topics') }}">Topics</a>
 
                 {% if current_user.is_authenticated %}
-                    <a href="{{ url_for('debugging_profile') }}">Your Progress</a>
-                    <a href="{{ url_for('attempts') }}"> Your Attempts</a>
+                    <a href="{{ url_for('debugging_profile') }}">Debugging Profile</a>
+                    <a href="{{ url_for('attempts') }}"> Attempt History</a>
                     <a href="{{ url_for('logout') }}">Logout</a>
                 {% else %}
                     <a href="{{ url_for('login') }}">Login</a>
