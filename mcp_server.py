@@ -4,6 +4,7 @@ from mcp.server.fastmcp import FastMCP
 
 from app import app
 from app.services.debugging_profile import build_debugging_profile
+from app.services.debugging_journey import build_debugging_journey
 
 from mcp.types import ToolAnnotations
 
@@ -64,6 +65,44 @@ def get_debugging_profile(user_id: int) -> dict[str, Any]:
         profile = build_debugging_profile(user_id)
 
     return make_json_safe(profile)
+
+
+@mcp.tool(
+    annotations=ToolAnnotations(
+        title="Get Debugging Journey",
+        readOnlyHint=True,
+        destructiveHint=False,
+        idempotentHint=True,
+        openWorldHint=False,
+    )
+)
+def get_debugging_journey(
+        user_id: int,
+        exercise_id: int,
+) -> dict[str, Any]:
+    """
+    Return the ordered debugging journey for one learner and exercise.
+
+    Args:
+         user_id: ID of the learner whose attempts should be retrieved.
+         exercise_id: ID of the exercise being reviewed.
+
+    Returns:
+        Exercise context and chronologically ordered attempt data.
+    """
+    if user_id <= 0:
+        raise ValueError("user_id must be a positive integer.")
+
+    if exercise_id <= 0:
+        raise ValueError("exercise_id must be a positive integer.")
+
+    with app.app_context():
+        journey = build_debugging_journey(
+            user_id=user_id,
+            exercise_id=exercise_id
+        )
+    return make_json_safe(journey)
+
 
 if __name__ == "__main__":
     ### STDIO is appropriate because CodeGuide and the MCP server run locally

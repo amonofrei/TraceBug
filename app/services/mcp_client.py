@@ -103,6 +103,8 @@ def call_mcp_tool(
         )
     )
 
+
+# client wrapper for debugging profile
 def get_debugging_profile_via_mcp(
         user_id: int,
 ) -> dict[str, Any]:
@@ -128,5 +130,36 @@ def get_debugging_profile_via_mcp(
         )
 
     return profile
+
+
+
+# client wrapper for debugging journey
+def get_debugging_journey_via_mcp(
+        user_id: int,
+        exercise_id: int,
+) -> dict[str, Any]:
+    """
+    Retrieve one learner's exercise journey through MCP.
+    """
+    if user_id <= 0:
+        raise ValueError("user_id must be a positive integer.")
+
+    if exercise_id <= 0:
+        raise ValueError("exercise_id must be a positive integer.")
+
+    result = call_mcp_tool(
+        tool_name="get_debugging_journey",
+        arguments={
+            "user_id": user_id,
+            "exercise_id": exercise_id
+        }
+    )
+
+    if not isinstance(result, dict):
+        raise RuntimeError(
+            "The MCP debugging journey tool returned an invalid result."
+        )
+
+    return result
 
 
