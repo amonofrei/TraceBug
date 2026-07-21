@@ -29,6 +29,8 @@ async def _call_mcp_tool(
             f'MCP server could not be found at {MCP_SERVER_PATH}'
         )
 
+    # this defines how to start the MCP server
+    # use the current Python interpreter, run mcp_server.py locally, communicate with it locally
     server_params = StdioServerParameters(
         # use the same Python executable currently running CodeGuide
         # this should be the Python executable from the active .venv (because I normally run CodeGuide using my virtual environment)
@@ -37,6 +39,8 @@ async def _call_mcp_tool(
         cwd=str(PROJECT_ROOT),
     )
 
+    # the main STDIO connection
+    # launches the MCP server process, opens an input/output channel, gives the client a read stream and a write streams
     async with stdio_client(server_params) as (read_stream, write_stream):
         async with ClientSession(read_stream, write_stream) as session:
             # complete the MCP client-server connection
@@ -161,5 +165,9 @@ def get_debugging_journey_via_mcp(
         )
 
     return result
+
+# tested:
+# python -c “from app.services.mcp_client import get_debugging_profile_via_mcp; print(get_debugging_profile_via_mcp(0)) - for user_id = 0 -> error -> success
+# python -c “from app.services.mcp_client import get_debugging_profile_via_mcp; print(get_debugging_profile_via_mcp(1)) - for user_id = 1 -> returns data -> success
 
 

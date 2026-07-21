@@ -2,6 +2,7 @@ import json
 from typing import Any
 
 from openai import OpenAI
+from flask import current_app
 
 # this design sends only the aggregated profile, not the learner's
 # email, username, password, or submitted code
@@ -34,7 +35,7 @@ def generate_ai_profile_summary(
 
     response = client.responses.create(
         # the same model currently used by the AI hint service is used here
-        model="gpt-5.4-mini",
+        model=current_app.config["OPENAI_MODEL"],
         instructions=(
             "You are the progress-summary component of CodeGuide, "
             "a Python debugging tutor for novice learners. "

@@ -1,6 +1,7 @@
 import os
 from dotenv import load_dotenv
 from openai import OpenAI
+from flask import current_app
 
 load_dotenv()
 
@@ -85,7 +86,7 @@ def generate_ai_hint(exercise, latest_attempt=None, hint_level=1):
     client = get_openai_client()
 
     response = client.responses.create(
-        model="gpt-5.4-mini",
+        model=current_app.config["OPENAI_MODEL"],
         input=prompt,
         temperature=0.4,
         max_output_tokens=120,
