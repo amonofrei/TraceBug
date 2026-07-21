@@ -1012,3 +1012,13 @@ hr {
     color: #c7d2fe;
     text-decoration: underline;
 }
+
+
+/* ################################################# */
+
+/* Debugging journey */
+
+.journey-replay {
+    white-space: pre-line;
+    line-height: 1.7;
+}

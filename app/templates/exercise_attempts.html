@@ -10,10 +10,73 @@
 </section>
 
 {% if attempts %}
+
+    <section class="exercise-panel">
+        <h3>Debugging Journey</h3>
+
+            <div class="journey-summary">
+                <p>
+                    <strong>Attempts:</strong>
+                    {{ journey.attempt_count }}
+                </p>
+
+                <p>
+                    <strong>First solved:</strong>
+
+                    {% if journey.first_successful_attempt_number %}
+                        Attempt
+                        {{ journey.first_successful_attempt_number }}
+                    {% else %}
+                        Not solved yet
+                    {% endif %}
+                </p>
+
+                <p>
+                    <strong>Latest attempt:</strong>
+                    {% if latest_attempt_passed %}
+                        <span class="attempt-status passed">
+                            Passed
+                        </span>
+                    {% else %}
+                        <span class="attempt-status failed">
+                            Not passed
+                        </span>
+                    {% endif %}
+                </p>
+
+                <p>
+                    <strong>Hints used:</strong>
+                    {{ journey.total_hints_used }}
+                </p>
+            </div>
+
+            {% if replay %}
+                <h3>Your Journey Replay</h3>
+
+                <div class="journey-replay">
+                    {{ replay }}
+                </div>
+            {% else %}
+
+                <form method="post" action="{{ url_for('exercise_attempts', exercise_id=exercise.id) }}">
+                    <button type="submit" class="exercise-button">
+                        Generate Debugging Journey
+                    </button>
+                </form>
+
+            {% endif %}
+        </section>
+
+        <section class="page-header">
+            <h3>Previous Attempts</h3>
+        </section>
+
         {% for attempt in attempts %}
             <section class="exercise-panel attempt-history-item">
                 <div class="attempt-summary">
-                    <h3>Attempt {{ attempt.attempt_number }}</h3>
+                    <h3>
+                        Attempt {{ attempt.attempt_number }}
+                    </h3>
 
                     <p>
                         <strong>Status:</strong>

@@ -8,13 +8,19 @@ from flask_login import login_user, current_user, login_required, logout_user
 from app import app, db
 from app.models import User, Topic, Exercise, Hint, Attempt
 from app.forms import LoginForm, RegistrationForm, GenerateProfileSummaryForm
+
 from app.services.ai_hints import generate_ai_hint
+
 from app.services.ai_profile_summary import generate_ai_profile_summary
 from app.services.mcp_client import get_debugging_profile_via_mcp
+
+from app.services.ai_journey_replay import generate_debugging_journey_replay
+from app.services.mcp_client import get_debugging_journey_via_mcp
 
 from collections import defaultdict
 
 from app.services.debugging_profile import build_debugging_profile
+from app.services.debugging_journey import build_debugging_journey
 
 
 # helper function to get topic progress
@@ -243,7 +249,7 @@ def attempt_details(attempt_id):
     )
 
 
-@app.route("/exercises/<int:exercise_id>/attempts")
+@app.route("/exercises/<int:exercise_id>/attempts", methods=["GET", "POST"])
 @login_required
 def exercise_attempts(exercise_id: int):
     exercise = db.get_or_404(Exercise, exercise_id)
@@ -264,13 +270,48 @@ def exercise_attempts(exercise_id: int):
     for attempt_number, attempt in enumerate(attempts, start=1):
         attempt.attempt_number = attempt_number
 
+    # build the factual journey summary without calling AI
+    journey = build_debugging_journey(
+        user_id=current_user.id,
+        exercise_id=exercise_id
+    )
+
+    latest_attempt_passed = (
+        attempts[-1].passed
+        if attempts
+        else None
+    )
+
+    replay = None
+
+    if request.method == "POST":
+        try:
+            # retrieve the journey through MCP for AI analysis
+            mcp_journey = get_debugging_journey_via_mcp(
+                user_id=current_user.id,
+                exercise_id=exercise_id
+            )
+
+            replay = generate_debugging_journey_replay(mcp_journey)
+
+        except Exception:
+            current_app.logger.exception("Could not generate the AI debugging journey replay.")
+
+            flash("The AI debugging journey is currently unavailable."
+                  "Please try again.",
+                  "info"
+                  )
+
     # display the newest attempt first
     attempts.reverse()
 
     return render_template(
         "exercise_attempts.html",
         exercise=exercise,
-        attempts=attempts
+        attempts=attempts,
+        journey=journey,
+        latest_attempt_passed=latest_attempt_passed,
+        replay=replay
     )
 
 
@@ -374,7 +415,7 @@ def debugging_profile():
             )
 
             flash(
-                "The AI progress summary is currently unavailable."
+                "The AI progress summary is currently unavailable. "
                 "Please try again.",
                 "info"
             )

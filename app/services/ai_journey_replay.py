@@ -95,7 +95,9 @@ Rules:
 - Refer to evidence from the attempts and feedback.
 - Use supportive but factual language.
 - Write approximately 250 to 400 words.
-- Use short headings and plain text.
+- Return plain text only.
+- Do not use Markdown symbols such as #, *, -, or backticks.
+- Write headings as normal text followed by a colon.
 """
 
     client = OpenAI(
