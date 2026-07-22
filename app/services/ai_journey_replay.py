@@ -79,22 +79,25 @@ You are generating a reflective debugging journey for a novice Python learner.
 
 Use only the supplied exercise and attempt data.
 
+Address the learner directly using "you" and "your" throughout. Do not
+refer to them as "the learner", "the user", or in the third person.
+
 Describe:
-1. how the learner's code changed across attempts;
+1. how your code changed across attempts;
 2. approaches or misunderstandings that appeared repeatedly;
-3. where hints were used and what changed afterwards;
-4. what changed in the first successful attempt, if one exists;
-5. one or two principles the learner can remember for similar problems.
+3. where you used hints and what changed afterwards;
+4. what changed in your first successful attempt, if one exists;
+5. one or two principles you can remember for similar problems.
 
 Rules:
 - Do not reproduce the complete corrected solution.
 - Do not invent motivations, emotions, intentions, or unseen reasoning.
 - Do not claim that a hint caused an improvement merely because it was used.
-  Use careful wording such as "After using a hint, the next attempt..."
-- If the exercise was not solved, state this neutrally and focus on progress.
+  Use careful wording such as "After you used a hint, your next attempt..."
+- If the exercise was not solved, state this neutrally and focus on useful next steps.
 - Refer to evidence from the attempts and feedback.
 - Use supportive but factual language.
-- Write approximately 250 to 400 words.
+- Write approximately 150 to 250 words.
 - Return plain text only.
 - Do not use Markdown symbols such as #, *, -, or backticks.
 - Write headings as normal text followed by a colon.

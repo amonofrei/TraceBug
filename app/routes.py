@@ -7,7 +7,7 @@ from flask_login import login_user, current_user, login_required, logout_user
 
 from app import app, db
 from app.models import User, Topic, Exercise, Hint, Attempt
-from app.forms import LoginForm, RegistrationForm, GenerateProfileSummaryForm
+from app.forms import LoginForm, RegistrationForm, GenerateProfileSummaryForm, GenerateJourneyReplayForm
 
 from app.services.ai_hints import generate_ai_hint
 
@@ -128,6 +128,7 @@ def exercise(exercise_id):
     feedback = None
     feedback_type = None
     submitted_code = exercise.starter_code
+    hints_used_this_attempt = 0
 
     attempts_key = f'failed_attempts_exercise{exercise.id}'
     displayed_hint_key = f'displayed_hint_exercise{exercise.id}'
@@ -166,7 +167,7 @@ def exercise(exercise_id):
             feedback_type = 'error'
             session[attempts_key] = session.get(attempts_key, 0) + 1
 
-        hints_used = session.get(hint_usage_key, 0)
+        hints_used_this_attempt = session.get(hint_usage_key, 0)
 
         attempt = Attempt(
             user_id=current_user.id,
@@ -175,7 +176,7 @@ def exercise(exercise_id):
             passed=passed,
             feedback=feedback,
             feedback_type=feedback_type,
-            hints_used=hints_used
+            hints_used=hints_used_this_attempt
         )
 
         db.session.add(attempt)
@@ -197,6 +198,7 @@ def exercise(exercise_id):
         failed_attempts=session.get(attempts_key, 0),
         next_hint_level=next_hint_level,
         displayed_hint=displayed_hint,
+        hints_used_this_attempt=hints_used_this_attempt,
         header_title=exercise.topic.name.rsplit(' ', 1)[0],
         header_subtitle=""
     )
@@ -253,6 +255,7 @@ def attempt_details(attempt_id):
 @login_required
 def exercise_attempts(exercise_id: int):
     exercise = db.get_or_404(Exercise, exercise_id)
+    journey_form = GenerateJourneyReplayForm()
 
     attempts = db.session.scalars(
         sa.select(Attempt)
@@ -284,7 +287,7 @@ def exercise_attempts(exercise_id: int):
 
     replay = None
 
-    if request.method == "POST":
+    if journey_form.validate_on_submit():
         try:
             # retrieve the journey through MCP for AI analysis
             mcp_journey = get_debugging_journey_via_mcp(
@@ -311,7 +314,10 @@ def exercise_attempts(exercise_id: int):
         attempts=attempts,
         journey=journey,
         latest_attempt_passed=latest_attempt_passed,
-        replay=replay
+        replay=replay,
+        journey_form=journey_form,
+        header_title=f'Journey and Attempts for Exercise {exercise.exercise_number}: {exercise.title}',
+        header_subtitle=""
     )
 
 

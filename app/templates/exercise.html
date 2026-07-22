@@ -49,7 +49,7 @@
 </section>
 
 {% if feedback_type == "success" and exercise.bug_explanation %}
-    <section class="exercise-panel">
+    <section class="exercise-panel learning-success-panel">
         <h4>What was the bug?</h4>
         <p>{{ exercise.bug_explanation }}</p>
 
@@ -60,7 +60,7 @@
     </section>
 {% endif %}
 
-<section class="exercise-panel">
+<section class="exercise-panel hint-section">
     <div class="hint-title-row">
         <h4>Hints</h4>
 
@@ -85,7 +85,11 @@
             <p>{{ displayed_hint.content }}</p>
 
         {% elif feedback_type == "success" %}
-            <p>You are too good! No hints needed :)</p>
+            {% if hints_used_this_attempt > 0 %}
+                <p>You did it! Congratulations! :)</p>
+            {% else %}
+                <p>You are too good! No hints needed :)</p>
+            {% endif %}
 
         {% elif failed_attempts == 0 %}
             <p>Submit an answer to unlock hints.</p>
@@ -95,7 +99,9 @@
 </section>
 
 <div class="attempt-detail-actions">
-    <a href="{{ url_for('exercise_attempts', exercise_id=exercise.id) }}" class="exercise-button">View Exercise Attempts</a>
+    <a href="{{ url_for('exercise_attempts', exercise_id=exercise.id) }}" class="exercise-button">View Exercise Journey and Attempts</a>
+
+     <a href="{{ url_for('topics') }}" class="exercise-button">Back to Topics</a>
 </div>
 
 {% endblock %}

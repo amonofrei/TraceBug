@@ -2,17 +2,12 @@
 
 {% block content %}
 
-<section class="page-header">
-    <h2>
-        Previous Attempts for Exercise
-        {{ exercise.exercise_number }}: {{ exercise.title }}
-    </h2>
-</section>
-
 {% if attempts %}
 
-    <section class="exercise-panel">
-        <h3>Debugging Journey</h3>
+    <section class="exercise-panel journey-panel">
+        <h3>Debugging Journey for Exercise {{ exercise.exercise_number }}</h3>
+
+        <br>
 
             <div class="journey-summary">
                 <p>
@@ -53,22 +48,34 @@
             {% if replay %}
                 <h3>Your Journey Replay</h3>
 
-                <div class="journey-replay">
-                    {{ replay }}
+                <div class="profile-summary-content">
+                    <p>{{ replay }}</p>
                 </div>
+
+                <div class="attempt-detail-actions">
+                    <a href="{{ url_for('exercise', exercise_id=exercise.id) }}" class="exercise-button">Return to Exercise</a>
+                </div>
+
             {% else %}
 
-                <form method="post" action="{{ url_for('exercise_attempts', exercise_id=exercise.id) }}">
-                    <button type="submit" class="exercise-button">
-                        Generate Debugging Journey
-                    </button>
-                </form>
+                <div class="attempt-detail-actions">
+                    <form
+                        method="post"
+                        action="{{ url_for('exercise_attempts', exercise_id=exercise.id) }}">
+                        {{ journey_form.hidden_tag() }}
+                        {{ journey_form.submit(class="exercise-button") }}
+                    </form>
+
+                    <a href="{{ url_for('exercise', exercise_id=exercise.id) }}" class="exercise-button">Return to Exercise</a>
+
+                </div>
 
             {% endif %}
+
         </section>
 
-        <section class="page-header">
-            <h3>Previous Attempts</h3>
+        <section class="page-second-header">
+            <h3>Previous Attempts for Exercise {{exercise.exercise_number }}</h3>
         </section>
 
         {% for attempt in attempts %}

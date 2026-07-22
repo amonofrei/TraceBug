@@ -56,9 +56,6 @@
                 class="exercise-button">
                 View Details
             </a>
-            <a href="{{ url_for('debugging_profile') }}" class="exercise-button">
-                Debugging Profile
-            </a>
         </div>
         </section>
     {% endfor %}
@@ -67,5 +64,11 @@
         <p>You have no attempts yet.</p>
     </section>
 {% endif %}
+
+<div class="attempt-detail-actions">
+    <a href="{{ url_for('debugging_profile') }}" class="exercise-button">
+        Debugging Profile
+    </a>
+</div>
 
 {% endblock %}

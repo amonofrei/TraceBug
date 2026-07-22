@@ -58,6 +58,40 @@
 </section>
 
 <section class="exercise-panel">
+    <h2>Milestones</h2>
+
+    <div class="milestone-grid">
+        {% for milestone in profile.milestones %}
+            <div class="milestone-card
+                {% if milestone.achieved %}
+                    milestone-card-achieved
+                {% else %}
+                    milestone-card-pending
+                {% endif %}">
+
+                <span class="milestone-name">
+                    {{ milestone.name }}
+                </span>
+
+                <span class="milestone-badge
+                    {% if milestone.achieved %}
+                        milestone-achieved
+                    {% else %}
+                        milestone-pending
+                    {% endif %}">
+
+                    {% if milestone.achieved %}
+                        ✓
+                    {% else %}
+                        ✗
+                    {% endif %}
+                </span>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="exercise-panel skills-panel">
     <h2>Skills Demonstrated</h2>
 
     {% if profile.strengths %}
@@ -98,7 +132,7 @@
     {% endif %}
 </section>
 
-<section class="exercise-panel">
+<section class="exercise-panel practice-panel">
     <h2>Suggested Practice Areas</h2>
 
     {% if profile.areas_to_improve %}
@@ -147,22 +181,6 @@
     {% endif %}
 </section>
 
-<section class="exercise-panel">
-    <h2>Milestones</h2>
-
-    <div class="milestone-grid">
-        {% for milestone in profile.milestones %}
-            <div class="milestone-card {% if milestone.achieved %}milestone-achieved{% else %}milestone-locked{% endif %}">
-                <span>
-                    {% if milestone.achieved %}✓{% else %}○{% endif %}
-                </span>
-
-                {{ milestone.name }}
-            </div>
-        {% endfor %}
-    </div>
-</section>
-
 {% else %}
 
 <section class="exercise-panel">
@@ -197,7 +215,7 @@
         </p>
     {% endif %}
 
-    {% if profile.has_activity %}
+    {% if profile.has_activity and not ai_summary %}
         <form method="POST">
             {{ summary_form.hidden_tag() }}
             {{ summary_form.submit(class="exercise-button") }}
