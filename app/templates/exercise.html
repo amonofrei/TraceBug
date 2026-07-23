@@ -85,7 +85,7 @@
             <p>{{ displayed_hint.content }}</p>
 
         {% elif feedback_type == "success" %}
-            {% if hints_used_this_attempt > 0 %}
+            {% if hints_used_for_solution > 0 %}
                 <p>You did it! Congratulations! :)</p>
             {% else %}
                 <p>You are too good! No hints needed :)</p>

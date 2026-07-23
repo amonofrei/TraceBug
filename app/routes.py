@@ -133,6 +133,7 @@ def exercise(exercise_id):
     feedback_type = None
     submitted_code = exercise.starter_code
     hints_used_this_attempt = 0
+    hints_used_for_solution = 0
 
     attempts_key = f'failed_attempts_exercise{exercise.id}'
     displayed_hint_key = f'displayed_hint_exercise{exercise.id}'
@@ -144,6 +145,9 @@ def exercise(exercise_id):
     if request.method == 'POST':
         submitted_code = request.form.get('submitted_code')
 
+        hints_used_this_attempt = session.get(hint_usage_key, 0)
+
+        # KEY IMPROVEMENT: calls test_solution() instead of running exec() directly inside Flask
         result = test_solution(
             code=submitted_code,
             test_code=exercise.test_code
@@ -153,6 +157,42 @@ def exercise(exercise_id):
         record_attempt = True
 
         if result.status == 'success':
+
+            # finds the learner's previous successful attempt for this exercise
+            previous_success_id = db.session.scalar(
+                sa.select(Attempt.id)
+                .where(
+                    Attempt.user_id == current_user.id,
+                    Attempt.exercise_id == exercise.id,
+                    Attempt.passed.is_(True)
+                )
+                .order_by(Attempt.id.desc())
+                .limit(1)
+            )
+
+            journey_conditions = [
+                Attempt.user_id == current_user.id,
+                Attempt.exercise_id == exercise.id
+            ]
+
+            # only counts attempts made since the previous solution
+            if previous_success_id is not None:
+                journey_conditions.append(
+                    Attempt.id > previous_success_id
+                )
+
+            previous_hints_used = db.session.scalar(
+                sa.select(
+                    sa.func.coalesce(
+                        sa.func.sum(Attempt.hints_used),
+                        0
+                    )
+                )
+                .where(*journey_conditions)
+            ) or 0
+
+            hints_used_for_solution = (previous_hints_used + hints_used_this_attempt)
+
             feedback = "Correct! Well done! :)"
             feedback_type = 'success'
             passed = True
@@ -239,8 +279,6 @@ def exercise(exercise_id):
             # clears the hint displayed before this submission
             session.pop(displayed_hint_key, None)
 
-            hints_used_this_attempt = session.get(hint_usage_key, 0)
-
             attempt = Attempt(
                 user_id=current_user.id,
                 exercise_id=exercise.id,
@@ -273,6 +311,7 @@ def exercise(exercise_id):
         next_hint_level=next_hint_level,
         displayed_hint=displayed_hint,
         hints_used_this_attempt=hints_used_this_attempt,
+        hints_used_for_solution=hints_used_for_solution,
         header_title=exercise.topic.name.rsplit(' ', 1)[0],
         header_subtitle=""
     )
