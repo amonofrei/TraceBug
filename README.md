@@ -115,6 +115,7 @@ CodeGuide/
 │   │   ├── login.html
 │   │   ├── registration.html
 │   │   ├── exercise.html
+│   │   ├── exercise_attempts.html
 │   │   ├── topics.html 
 │   │   ├── topic_exercises.html
 │   │   ├── attempts.html
@@ -122,7 +123,12 @@ CodeGuide/
 │   │   └── debugging_profile.html
 │   ├── services/
 │   │   ├── ai_hints.py
+│   │   ├── ai_journey_replay.py
+│   │   ├── ai_profile_summary.py
+│   │   ├── debugging_journey.py
 │   │   ├── debugging_profile.py
+│   │   ├── code_execution.py
+│   │   ├── execution_worker.py
 │   │   └── mcp_client.py       
 │   ├── __init__.py
 │   ├── forms.py
