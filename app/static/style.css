@@ -1241,3 +1241,149 @@ hr {
 .practice-panel p {
     color: #fde68a;
 }
+
+/* ################################################# */
+
+/* Code execution */
+
+/* ################################################# */
+
+/* Code execution workspace */
+
+.code-workspace {
+    padding: 0;
+    overflow: hidden;
+}
+
+.workspace-section {
+    width: 100%;
+}
+
+.output-section {
+    border-top: 1px solid #475569;
+}
+
+.workspace-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 16px;
+    background-color: #1e293b;
+    border-bottom: 1px solid #475569;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.workspace-file-label {
+    color: #94a3b8;
+    font-size: 0.8rem;
+    font-weight: 400;
+}
+
+.workspace-editor {
+    display: block;
+    width: 100%;
+    min-height: 280px;
+    margin: 0;
+    padding: 18px;
+    border: 0;
+    border-radius: 0;
+    resize: vertical;
+    font-family: "Cascadia Code", "Cascadia Mono", ui-monospace, Consolas, "Courier New", monospace;
+}
+
+.exercise-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 16px;
+    background-color: #293548;
+    border-top: 1px solid #475569;
+}
+
+.execution-console {
+    min-height: 140px;
+    max-height: 300px;
+    overflow-y: auto;
+    padding: 18px;
+    background-color: #0f172a;
+    color: #e5e7eb;
+    font-family: "Cascadia Code", monospace;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    box-sizing: border-box;
+    color-scheme: dark;
+}
+
+.execution-console {
+    scrollbar-color: #312e81 #0f172a;
+    scrollbar-width: thin;
+}
+
+.execution-console::-webkit-scrollbar {
+    width: 10px;
+}
+
+.execution-console::-webkit-scrollbar-track {
+    background: #0f172a;
+}
+
+.execution-console::-webkit-scrollbar-thumb {
+    background: #312e81;
+    border-radius: 6px;
+}
+
+.execution-console pre {
+    margin: 0;
+    color: inherit;
+    font: inherit;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.execution-console p {
+    margin: 0 0 10px;
+    white-space: normal;
+}
+
+.execution-console p:last-child {
+    margin-bottom: 0;
+}
+
+.console-placeholder {
+    color: #94a3b8;
+}
+
+.console-error {
+    color: #fca5a5;
+}
+
+.console-notice {
+    color: #fcd34d;
+}
+
+@media (max-width: 600px) {
+    .exercise-form-actions {
+        flex-direction: column;
+    }
+
+    .exercise-form-actions .exercise-button {
+        width: 100%;
+    }
+}
+
+textarea.workspace-editor {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 280px;
+    max-height: 600px;
+    margin: 0;
+    padding: 18px;
+    border: 0;
+    border-radius: 0;
+    resize: vertical;
+    overflow-y: auto;
+}

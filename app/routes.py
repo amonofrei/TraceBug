@@ -21,7 +21,7 @@ from collections import defaultdict
 
 from app.services.debugging_profile import build_debugging_profile
 from app.services.debugging_journey import build_debugging_journey
-from app.services.code_execution import test_solution
+from app.services.code_execution import run_code, test_solution
 
 
 OUTPUT_PREVIEW_CHARS = 1_000
@@ -143,7 +143,7 @@ def exercise(exercise_id):
         session[attempts_key] = 0
 
     if request.method == 'POST':
-        submitted_code = request.form.get('submitted_code')
+        submitted_code = request.form.get('submitted_code', '')
 
         hints_used_this_attempt = session.get(hint_usage_key, 0)
 
@@ -241,7 +241,7 @@ def exercise(exercise_id):
             feedback = (
                 'Execution stopped because the code produced too '
                 'much console output. Check for a loop that '
-                'repeatedly prints outout.'
+                'repeatedly prints output.'
             )
             feedback_type = 'error'
 
@@ -307,14 +307,76 @@ def exercise(exercise_id):
         submitted_code=submitted_code,
         feedback=feedback,
         feedback_type=feedback_type,
-        failed_attempts=session.get(attempts_key, 0),
+        failed_attempts=failed_attempts,
         next_hint_level=next_hint_level,
         displayed_hint=displayed_hint,
         hints_used_this_attempt=hints_used_this_attempt,
         hints_used_for_solution=hints_used_for_solution,
+        execution_result=None,
+        execution_output='',
+        output_was_shortened=False,
         header_title=exercise.topic.name.rsplit(' ', 1)[0],
         header_subtitle=""
     )
+
+
+@app.route('/exercises/<int:exercise_id>/run', methods=['POST'])
+@login_required
+def run_exercise_code(exercise_id):
+    exercise = db.get_or_404(Exercise, exercise_id)
+
+    submitted_code = request.form.get('submitted_code', '')
+
+    # executes only the code currently visible in the editor
+    execution_result = run_code(submitted_code)
+
+    execution_output = execution_result.stdout
+    output_was_shortened = False
+
+    if execution_result.status == 'output_limit':
+        output_was_shortened = (
+            len(execution_output) > OUTPUT_PREVIEW_CHARS
+        )
+
+        execution_output = execution_output[
+            :OUTPUT_PREVIEW_CHARS
+        ]
+
+    attempts_key = f'failed_attempts_exercise{exercise.id}'
+    displayed_hint_key = f'displayed_hint_exercise{exercise.id}'
+    hint_usage_key = f'hints_used_exercise_{exercise.id}'
+
+    failed_attempts = session.get(attempts_key, 0)
+
+    next_hint_level = (
+        min(failed_attempts, 3)
+        if failed_attempts >= 1
+        else None
+    )
+
+    displayed_hint = session.get(displayed_hint_key)
+
+    return render_template(
+        'exercise.html',
+        exercise=exercise,
+        submitted_code=submitted_code,
+        feedback=None,
+        feedback_type=None,
+        failed_attempts=failed_attempts,
+        next_hint_level=next_hint_level,
+        displayed_hint=displayed_hint,
+        hints_used_this_attempt=session.get(
+            hint_usage_key,
+            0
+        ),
+        hints_used_for_solution=0,
+        execution_result=execution_result,
+        execution_output=execution_output,
+        output_was_shortened=output_was_shortened,
+        header_title=exercise.topic.name.rsplit(' ', 1)[0],
+        header_subtitle=''
+    )
+
 
 
 @app.route('/attempts')
