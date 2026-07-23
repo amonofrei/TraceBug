@@ -21,6 +21,10 @@ from collections import defaultdict
 
 from app.services.debugging_profile import build_debugging_profile
 from app.services.debugging_journey import build_debugging_journey
+from app.services.code_execution import test_solution
+
+
+OUTPUT_PREVIEW_CHARS = 1_000
 
 
 # helper function to get topic progress
@@ -140,53 +144,123 @@ def exercise(exercise_id):
     if request.method == 'POST':
         submitted_code = request.form.get('submitted_code')
 
-        ### this clears the previous displayed hint after a new answer is submitted
-        session.pop(displayed_hint_key, None)
+        result = test_solution(
+            code=submitted_code,
+            test_code=exercise.test_code
+        )
 
         passed = False
+        record_attempt = True
 
-        try:
-            namespace = {}
-
-            exec(submitted_code, namespace)
-            exec(exercise.test_code, namespace)
-
+        if result.status == 'success':
             feedback = "Correct! Well done! :)"
             feedback_type = 'success'
             passed = True
 
             session[attempts_key] = 0 ### reset failed attempts after a correct answer
 
-        except AssertionError:
+        elif result.status == 'incorrect_solution':
             feedback = "Your code runs but the logic is wrong :(. Try again!"
             feedback_type = 'warning'
             session[attempts_key] = session.get(attempts_key, 0) + 1
 
-        except Exception as error:
-            feedback = f'Your code produced an error: {error}. Try again!'
+        elif result.status == 'learner_error':
+            error_type = result.error_type or 'Error'
+            error_message = (
+                result.error_message
+                or 'The code could not be executed.'
+            )
+            feedback = (
+                f'Your code produced an error: '
+                f'{error_type}: {error_message}. Try again!'
+            )
             feedback_type = 'error'
+
             session[attempts_key] = session.get(attempts_key, 0) + 1
 
-        hints_used_this_attempt = session.get(hint_usage_key, 0)
+        elif result.status =='input_not_supported':
+            feedback = (
+                'Interactive input is not supported. '
+                'Replace input() temporarily with a test value.'
+            )
+            feedback_type = 'error'
 
-        attempt = Attempt(
-            user_id=current_user.id,
-            exercise_id=exercise.id,
-            submitted_code=submitted_code,
-            passed=passed,
-            feedback=feedback,
-            feedback_type=feedback_type,
-            hints_used=hints_used_this_attempt
-        )
+            session[attempts_key] = session.get(attempts_key, 0) + 1
 
-        db.session.add(attempt)
-        db.session.commit()
+        elif result.status == "timeout":
+            feedback = (
+                'Execution stopped because the code exceeded the '
+                'time limit. Check for an infinite loop or code '
+                'that does not finish.'
+            )
+            feedback_type = 'error'
 
-        ### begin counting again for the next submission
-        session.pop(hint_usage_key, None)
+            session[attempts_key] = session.get(attempts_key, 0) + 1
+
+        elif result.status == 'output_limit':
+            feedback = (
+                'Execution stopped because the code produced too '
+                'much console output. Check for a loop that '
+                'repeatedly prints outout.'
+            )
+            feedback_type = 'error'
+
+            session[attempts_key] = session.get(attempts_key, 0) + 1
+
+        elif result.status == 'test_error':
+            feedback = (
+                'CodeGuide could not complete the exercise tests. '
+                'Please try again.'
+            )
+            feedback_type = 'error'
+
+            # an exercise test problem should not count against the learner
+            record_attempt = False
+
+        elif result.status == 'internal_error':
+            feedback = (
+                'CodeGuide could not complete the code check. '
+                'Please try again.'
+            )
+            feedback_type = 'error'
+
+            # an execution service problem should not count as an attempt
+            record_attempt = False
+
+        else:
+            feedback = (
+                'CodeGuide received an unexpected execution result. '
+                'Please try again or report the issue.'
+            )
+            feedback_type = 'error'
+            record_attempt = False
+
+        if record_attempt:
+            # clears the hint displayed before this submission
+            session.pop(displayed_hint_key, None)
+
+            hints_used_this_attempt = session.get(hint_usage_key, 0)
+
+            attempt = Attempt(
+                user_id=current_user.id,
+                exercise_id=exercise.id,
+                submitted_code=submitted_code,
+                passed=passed,
+                feedback=feedback,
+                feedback_type=feedback_type,
+                hints_used=hints_used_this_attempt
+            )
+
+            db.session.add(attempt)
+            db.session.commit()
+
+            ### begin counting again for the next submission
+            session.pop(hint_usage_key, None)
 
     failed_attempts = session.get(attempts_key, 0)
+
     next_hint_level = min(failed_attempts, 3) if failed_attempts >= 1 else None
+
     displayed_hint = session.get(displayed_hint_key)
 
     return render_template(
