@@ -108,6 +108,30 @@
                         <strong>Submitted:</strong>
                         {{ attempt.timestamp.strftime("%d %B %Y at %H:%M") }}
                     </p>
+
+                    <hr>
+
+                    {% if attempt.previous_attempt_number %}
+                        <div class="attempt-diff">
+                            <h4>
+                                Changes from Attempt
+                                {{ attempt.previous_attempt_number }}
+                            </h4>
+
+                            {% if attempt.code_diff %}
+                                 <pre class="diff-view">{% for line in attempt.code_diff -%}<span class="diff-line diff-{{ line.type }}">{{ line.content }}</span>
+{%- endfor %}</pre>
+                            {% else %}
+                                <p class="no-code-changes">
+                                    No code changes were made since the previous attempt.
+                                </p>
+                            {% endif %}
+                        </div>
+                    {% else %}
+                        <p class="first-attempt-note">
+                            This was the first submitted attempt.
+                        </p>
+                    {% endif %}
                 </div>
 
                 <div class="attempt-action">

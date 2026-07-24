@@ -1,9 +1,42 @@
 from typing import Any
+from collections import defaultdict
 
 import sqlalchemy as sa
 
 from app import db
 from app.models import Attempt, Exercise
+
+from difflib import unified_diff
+
+
+# helper function for inline visual comparison between attempts
+def build_code_diff(previous_code: str, current_code: str) -> list[dict]:
+    diff_lines = unified_diff(
+        previous_code.splitlines(),
+        current_code.splitlines(),
+        lineterm=''
+    )
+
+    formatted_lines = []
+
+    for line in diff_lines:
+        if line.startswith(('---', '+++', '@@')):
+            continue
+
+        if line.startswith('+'):
+            line_type = 'added'
+        elif line.startswith('-'):
+            line_type = 'removed'
+        else:
+            line_type = 'context'
+
+        formatted_lines.append({
+            'type': line_type,
+            'content': line
+        })
+
+    return formatted_lines
+
 
 def build_debugging_journey(
         user_id: int,

@@ -20,7 +20,7 @@ from app.services.mcp_client import get_debugging_journey_via_mcp
 from collections import defaultdict
 
 from app.services.debugging_profile import build_debugging_profile
-from app.services.debugging_journey import build_debugging_journey
+from app.services.debugging_journey import build_debugging_journey, build_code_diff
 from app.services.code_execution import run_code, test_solution
 
 
@@ -461,9 +461,26 @@ def exercise_attempts(exercise_id: int):
         )
     ).all()
 
-    # number attempts chronologically
+    previous_attempt = None
+
+    # number attempts chronologically and compare each one with the submission immediately before it
     for attempt_number, attempt in enumerate(attempts, start=1):
         attempt.attempt_number = attempt_number
+
+        if previous_attempt is None:
+            attempt.previous_attempt_number = None
+            attempt.code_diff = []
+        else:
+            attempt.previous_attempt_number = (
+                previous_attempt.attempt_number
+            )
+
+            attempt.code_diff = build_code_diff(
+                previous_code=previous_attempt.submitted_code,
+                current_code=attempt.submitted_code
+            )
+
+        previous_attempt = attempt
 
     # build the factual journey summary without calling AI
     journey = build_debugging_journey(

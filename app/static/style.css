@@ -1246,10 +1246,6 @@ hr {
 
 /* Code execution */
 
-/* ################################################# */
-
-/* Code execution workspace */
-
 .code-workspace {
     padding: 0;
     overflow: hidden;
@@ -1386,4 +1382,35 @@ textarea.workspace-editor {
     border-radius: 0;
     resize: vertical;
     overflow-y: auto;
+}
+
+/* ################################################# */
+
+/* Difference between attempts */
+
+.diff-line {
+    display: block;
+    margin: 0;
+    padding: 0 8px;
+    line-height: 1.35;
+}
+
+.diff-added {
+    background-color: rgba(34, 197, 94, 0.18);
+    color: #bbf7d0;
+}
+
+.diff-removed {
+    background-color: rgba(239, 68, 68, 0.18);
+    color: #fecaca;
+}
+
+.diff-context {
+    color: #cbd5e1;
+}
+
+.diff-view {
+    margin: 0;
+    line-height: 1.35;
+    white-space: pre-wrap;
 }
