@@ -435,10 +435,51 @@ def attempt_details(attempt_id):
             Attempt.user_id == current_user.id
         )
     )
+
+    # retrieve this exercise's attempts chronologically so the selected
+    #attempts can be compared with the submission immediately before it
+    exercise_attempts = db.session.scalars(
+        sa.select(Attempt)
+        .where(
+            Attempt.user_id == current_user.id,
+            Attempt.exercise_id == attempt.exercise_id
+        )
+        .order_by(
+            Attempt.timestamp.asc(),
+            Attempt.id.asc()
+        )
+    ).all()
+
+    for attempt_number, exercise_attempt in enumerate(
+        exercise_attempts,
+        start=1
+    ):
+        if exercise_attempt.id != attempt.id:
+            continue
+
+        attempt.attempt_number = attempt_number
+
+        if attempt_number == 1:
+            attempt.previous_attempt_number = None
+            attempt.code_diff = []
+        else:
+            previous_attempt = exercise_attempts[
+                attempt_number - 2
+            ]
+
+            attempt.previous_attempt_number = attempt_number - 1
+
+            attempt.code_diff = build_code_diff(
+                previous_code=previous_attempt.submitted_code,
+                current_code=attempt.submitted_code
+            )
+
+        break
+
     return render_template(
         'attempt_details.html',
         attempt=attempt,
-        header_title='Attempt Details',
+        header_title=f'Attempt {attempt.attempt_number}',
         header_subtitle=""
     )
 

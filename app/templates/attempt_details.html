@@ -20,6 +20,32 @@
     {% endif %}
 </section>
 
+<section class="exercise-panel">
+    {% if attempt.previous_attempt_number %}
+        <h4>
+            Changes from Attempt
+            {{ attempt.previous_attempt_number }}
+        </h4>
+
+        {% if attempt.code_diff %}
+            <pre class="diff-view">{% for line in attempt.code_diff -%}
+<span class="diff-line diff-{{ line.type }}">{{ line.content }}</span>
+{%- endfor %}</pre>
+        {% else %}
+            <p>
+                No code changes were made since the previous attempt.
+            </p>
+        {% endif %}
+
+    {% else %}
+        <h4>Changes from Previous Attempt</h4>
+
+        <p>
+            This was the first submitted attempt.
+        </p>
+    {% endif %}
+</section>
+
 <div class="attempt-detail-actions">
     <a href="{{ url_for('exercise', exercise_id=attempt.exercise.id) }}" class="exercise-button">Return to Exercise</a>
 
