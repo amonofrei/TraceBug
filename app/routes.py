@@ -7,7 +7,7 @@ from flask_login import login_user, current_user, login_required, logout_user
 
 from app import app, db
 from app.models import User, Topic, Exercise, Hint, Attempt
-from app.forms import LoginForm, RegistrationForm, GenerateProfileSummaryForm, GenerateJourneyReplayForm
+from app.forms import LoginForm, RegistrationForm, GenerateProfileSummaryForm, GenerateJourneyReplayForm, ExerciseCodeForm
 
 from app.services.ai_hints import generate_ai_hint
 
@@ -129,6 +129,8 @@ def topic_exercises(topic_id):
 def exercise(exercise_id):
     exercise = db.get_or_404(Exercise, exercise_id)
 
+    form = ExerciseCodeForm()
+
     feedback = None
     feedback_type = None
     submitted_code = exercise.starter_code
@@ -142,8 +144,15 @@ def exercise(exercise_id):
     if attempts_key not in session:
         session[attempts_key] = 0
 
-    if request.method == 'POST':
-        submitted_code = request.form.get('submitted_code', '')
+    # load the starter code when the page is first opened
+    if request.method == 'GET':
+        form.submitted_code.data = exercise.starter_code
+
+    # on POST, this contains the code submitted through the form
+    submitted_code = form.submitted_code.data or ''
+
+    if form.validate_on_submit():
+        submitted_code = form.submitted_code.data
 
         hints_used_this_attempt = session.get(hint_usage_key, 0)
 
@@ -303,6 +312,7 @@ def exercise(exercise_id):
 
     return render_template(
         'exercise.html',
+        form=form,
         exercise=exercise,
         submitted_code=submitted_code,
         feedback=feedback,
@@ -325,7 +335,14 @@ def exercise(exercise_id):
 def run_exercise_code(exercise_id):
     exercise = db.get_or_404(Exercise, exercise_id)
 
-    submitted_code = request.form.get('submitted_code', '')
+    form = ExerciseCodeForm()
+
+    if not form.validate_on_submit():
+        flash('The code could not be submitted. Please try again.', 'error')#
+
+        return redirect(url_for('exercise', exercise_id=exercise.id))
+
+    submitted_code = form.submitted_code.data
 
     # executes only the code currently visible in the editor
     execution_result = run_code(submitted_code)
@@ -358,6 +375,7 @@ def run_exercise_code(exercise_id):
 
     return render_template(
         'exercise.html',
+        form=form,
         exercise=exercise,
         submitted_code=submitted_code,
         feedback=None,
@@ -376,7 +394,6 @@ def run_exercise_code(exercise_id):
         header_title=exercise.topic.name.rsplit(' ', 1)[0],
         header_subtitle=''
     )
-
 
 
 @app.route('/attempts')

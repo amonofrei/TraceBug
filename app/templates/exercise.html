@@ -37,14 +37,15 @@
 
     <form method="POST" action="{{ url_for('exercise', exercise_id=exercise.id) }}">
 
+    {{ form.hidden_tag() }}
+
     <div class="workspace-section">
         <div class="workspace-header">
             <span>Editor</span>
             <span class="workspace-file-label">Python</span>
         </div>
 
-        <textarea name="submitted_code" class="code-input workspace-editor">{{ submitted_code }}</textarea>
-
+        {{ form.submitted_code(class="code-input workspace-editor") }}
 </div>
 
 <div class="workspace-section output-section">
@@ -128,19 +129,10 @@
     </div>
 </div>
 
-     <div class="exercise-form-actions">
-            <button
-                type="submit"
-                formaction="{{ url_for('run_exercise_code', exercise_id=exercise.id) }}"
-                class="exercise-button run-code-button">
-                Run Code
-            </button>
+        <div class="exercise-form-actions">
+            {{ form.run_code(class_="exercise-button run-code-button", formaction=url_for('run_exercise_code', exercise_id=exercise.id)) }}
 
-            <button
-                type="submit"
-                class="exercise-button">
-                    Submit Solution
-            </button>
+            {{ form.submit_solution(class="exercise-button") }}
         </div>
     </form>
 </section>

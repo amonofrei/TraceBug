@@ -1,5 +1,5 @@
 from flask_wtf import FlaskForm
-from wtforms import StringField, SubmitField, PasswordField, BooleanField, SelectField
+from wtforms import StringField, SubmitField, PasswordField, BooleanField, TextAreaField
 from wtforms.validators import DataRequired, Email, EqualTo, ValidationError
 
 from app.models import User
@@ -39,3 +39,9 @@ class GenerateProfileSummaryForm(FlaskForm):
 
 class GenerateJourneyReplayForm(FlaskForm):
     submit = SubmitField("See Your Debugging Journey")
+
+
+class ExerciseCodeForm(FlaskForm):
+    submitted_code = TextAreaField("Python code", validators=[DataRequired()])
+    run_code = SubmitField("Run Code")
+    submit_solution = SubmitField("Submit Solution")
