@@ -8,3 +8,4 @@ python-dotenv
 email-validator
 openai
 mcp[cli]==1.28.1
+pytest==9.1.1
