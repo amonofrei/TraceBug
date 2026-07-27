@@ -137,9 +137,10 @@ def exercise(exercise_id):
     hints_used_this_attempt = 0
     hints_used_for_solution = 0
 
-    attempts_key = f'failed_attempts_exercise{exercise.id}'
-    displayed_hint_key = f'displayed_hint_exercise{exercise.id}'
-    hint_usage_key = f'hints_used_exercise_{exercise.id}'
+    attempts_key = f'failed_attempts_user_{current_user.id}_exercise_{exercise.id}'
+    displayed_hint_key = f'displayed_hint_user_{current_user.id}_exercise_{exercise.id}'
+    hint_usage_key = f'hints_used_user_{current_user.id}_exercise_{exercise.id}'
+    run_code_usage_key = f'run_code_uses_user_{current_user.id}_exercise_{exercise.id}'
 
     if attempts_key not in session:
         session[attempts_key] = 0
@@ -155,6 +156,8 @@ def exercise(exercise_id):
         submitted_code = form.submitted_code.data
 
         hints_used_this_attempt = session.get(hint_usage_key, 0)
+
+        run_code_uses_this_attempt = session.get(run_code_usage_key, 0)
 
         # KEY IMPROVEMENT: calls test_solution() instead of running exec() directly inside Flask
         result = test_solution(
@@ -295,7 +298,8 @@ def exercise(exercise_id):
                 passed=passed,
                 feedback=feedback,
                 feedback_type=feedback_type,
-                hints_used=hints_used_this_attempt
+                hints_used=hints_used_this_attempt,
+                run_code_uses=run_code_uses_this_attempt
             )
 
             db.session.add(attempt)
@@ -303,6 +307,7 @@ def exercise(exercise_id):
 
             ### begin counting again for the next submission
             session.pop(hint_usage_key, None)
+            session.pop(run_code_usage_key, None)
 
     failed_attempts = session.get(attempts_key, 0)
 
@@ -344,7 +349,12 @@ def run_exercise_code(exercise_id):
 
     submitted_code = form.submitted_code.data
 
-    # executes only the code currently visible in the editor
+    run_code_usage_key = f'run_code_uses_user_{current_user.id}_exercise_{exercise.id}'
+
+    # run_code_usage counted before execution, so every click is recorded, regardless of the outcome
+    session[run_code_usage_key] = session.get(run_code_usage_key, 0) + 1
+
+    # executes only the code currently visible in the editor, calls run_code()
     execution_result = run_code(submitted_code)
 
     execution_output = execution_result.stdout
@@ -359,9 +369,9 @@ def run_exercise_code(exercise_id):
             :OUTPUT_PREVIEW_CHARS
         ]
 
-    attempts_key = f'failed_attempts_exercise{exercise.id}'
-    displayed_hint_key = f'displayed_hint_exercise{exercise.id}'
-    hint_usage_key = f'hints_used_exercise_{exercise.id}'
+    attempts_key = f'failed_attempts_user_{current_user.id}_exercise_{exercise.id}'
+    displayed_hint_key = f'displayed_hint_user_{current_user.id}_exercise_{exercise.id}'
+    hint_usage_key = f'hints_used_user_{current_user.id}_exercise_{exercise.id}'
 
     failed_attempts = session.get(attempts_key, 0)
 
@@ -479,7 +489,7 @@ def attempt_details(attempt_id):
     return render_template(
         'attempt_details.html',
         attempt=attempt,
-        header_title=f'Attempt {attempt.attempt_number}',
+        header_title=f'Details for Attempt {attempt.attempt_number}',
         header_subtitle=""
     )
 
@@ -576,9 +586,9 @@ def exercise_attempts(exercise_id: int):
 def ai_hint(exercise_id):
     exercise = db.get_or_404(Exercise, exercise_id)
 
-    attempts_key = f'failed_attempts_exercise{exercise.id}'
-    displayed_hint_key = f'displayed_hint_exercise{exercise.id}'
-    hint_usage_key = f'hints_used_exercise_{exercise.id}'
+    attempts_key = f'failed_attempts_user_{current_user.id}_exercise_{exercise.id}'
+    displayed_hint_key = f'displayed_hint_user_{current_user.id}_exercise_{exercise.id}'
+    hint_usage_key = f'hints_used_user_{current_user.id}_exercise_{exercise.id}'
 
     failed_attempts = session.get(attempts_key, 0)
 

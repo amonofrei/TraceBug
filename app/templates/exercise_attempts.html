@@ -11,7 +11,7 @@
 
             <div class="journey-summary">
                 <p>
-                    <strong>Attempts:</strong>
+                    <strong>Total attempts:</strong>
                     {{ journey.attempt_count }}
                 </p>
 
@@ -22,7 +22,7 @@
                         Attempt
                         {{ journey.first_successful_attempt_number }}
                     {% else %}
-                        Not solved yet
+                        not solved yet
                     {% endif %}
                 </p>
 
@@ -34,13 +34,18 @@
                         </span>
                     {% else %}
                         <span class="attempt-status failed">
-                            Not passed
+                            not passed
                         </span>
                     {% endif %}
                 </p>
 
                 <p>
-                    <strong>Hints used:</strong>
+                    <strong>Total Run Code uses:</strong>
+                    {{ journey.total_run_code_uses }}
+                </p>
+
+                <p>
+                    <strong>Total hints used:</strong>
                     {{ journey.total_hints_used }}
                 </p>
             </div>
@@ -85,6 +90,8 @@
                         Attempt {{ attempt.attempt_number }}
                     </h3>
 
+    <hr>
+
                     <p>
                         <strong>Status:</strong>
 
@@ -100,8 +107,17 @@
                     </p>
 
                     <p>
-                        <strong>Hints used:</strong>
-                        {{ attempt.hints_used }}
+                        <strong>Hint used:</strong>
+                        {% if attempt.hints_used %}
+                            Yes
+                        {% else %}
+                            No
+                        {% endif %}
+                    </p>
+
+                    <p>
+                        <strong>Run Code uses:</strong>
+                        {{ attempt.run_code_uses }}
                     </p>
 
                     <p>

@@ -71,6 +71,11 @@ def build_debugging_journey(
         )
     ).all()
 
+    total_run_code_uses = sum(
+        attempt.run_code_uses or 0
+        for attempt in attempts
+    )
+
     structured_attempts: list[dict[str, Any]] = []
     first_successful_attempt_number: int | None = None
 
@@ -89,6 +94,7 @@ def build_debugging_journey(
                 # this is the number of hints requested before this submission (previously named "hints_used")
                 # renamed to prevent AI from incorrectly claiming that hints were used after or during an attempt
                 "hints_used_before_submission": attempt.hints_used or 0,
+                "run_code_uses_before_submission": attempt.run_code_uses or 0,
                 "submitted_at": (
                     attempt.timestamp.isoformat(timespec="seconds")
                     if attempt.timestamp
@@ -115,6 +121,7 @@ def build_debugging_journey(
             attempt["hints_used_before_submission"]
             for attempt in structured_attempts
         ),
+        "total_run_code_uses": total_run_code_uses,
         "exercise": {
             "exercise_number": exercise.exercise_number,
             "title": exercise.title,

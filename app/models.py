@@ -45,6 +45,7 @@ class Attempt(db.Model):
     feedback: so.Mapped[Optional[str]] = so.mapped_column(sa.Text())
     feedback_type: so.Mapped[Optional[str]] = so.mapped_column(sa.String(20))
     hints_used: so.Mapped[int] = so.mapped_column(default=0)
+    run_code_uses: so.Mapped[int] = so.mapped_column(default=0, nullable=False)
     timestamp: so.Mapped[datetime] = so.mapped_column(index=True, default=lambda:datetime.now(timezone.utc))
 
     user: so.Mapped['User'] = so.relationship(back_populates='attempts')
