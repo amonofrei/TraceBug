@@ -149,6 +149,27 @@
     </section>
 {% endif %}
 
+{% if exercise_status == "passed" %}
+    <section class="exercise-panel similar-problem-panel">
+        <h4>Try a Similar Problem</h4>
+
+        <p>
+            Generate a new exercise that uses the same debugging
+            concept in a different scenario.
+        </p>
+
+        <form
+            method="POST"
+            action="{{ url_for('transfer_exercise', exercise_id=exercise.id) }}">
+            {{ transfer_form.hidden_tag() }}
+
+            {{ transfer_form.submit(
+                class="exercise-button"
+            ) }}
+        </form>
+    </section>
+{% endif %}
+
 <section class="exercise-panel hint-section">
     <div class="hint-title-row">
         <h4>Hints</h4>

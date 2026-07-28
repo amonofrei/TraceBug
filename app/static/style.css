@@ -1414,3 +1414,46 @@ textarea.workspace-editor {
     line-height: 1.35;
     white-space: pre-wrap;
 }
+
+/* ################################################# */
+
+/* Similar exercise suggestion - section */
+
+@property --border-angle {
+    syntax: "<angle>";
+    initial-value: 0deg;
+    inherits: false;
+}
+
+.similar-problem-panel {
+    --border-angle: 0deg;
+
+    border: 3px solid transparent;
+    border-radius: 12px;
+
+    background:
+        linear-gradient(#1e293b, #1e293b) padding-box,
+        conic-gradient(
+            from var(--border-angle),
+            #6366f1,
+            #c4b5fd,
+            #8b5cf6,
+            #6366f1
+        ) border-box;
+
+    box-shadow: 0 0 14px rgba(129, 140, 248, 0.3);
+
+    animation: similar-problem-border 3s linear infinite;
+}
+
+@keyframes similar-problem-border {
+    to {
+        --border-angle: 360deg;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .similar-problem-panel {
+        animation: none;
+    }
+}

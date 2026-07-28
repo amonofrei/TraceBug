@@ -7,7 +7,7 @@ from flask_login import login_user, current_user, login_required, logout_user
 
 from app import app, db
 from app.models import User, Topic, Exercise, Hint, Attempt
-from app.forms import LoginForm, RegistrationForm, GenerateProfileSummaryForm, GenerateJourneyReplayForm, ExerciseCodeForm
+from app.forms import LoginForm, RegistrationForm, GenerateProfileSummaryForm, GenerateJourneyReplayForm, ExerciseCodeForm, GenerateTransferExerciseForm
 
 from app.services.ai_hints import generate_ai_hint
 
@@ -22,6 +22,8 @@ from collections import defaultdict
 from app.services.debugging_profile import build_debugging_profile
 from app.services.debugging_journey import build_debugging_journey, build_code_diff
 from app.services.code_execution import run_code, test_solution
+from app.services.ai_transfer_exercise import generate_transfer_exercise
+from app.services.mcp_client import get_transfer_exercise_context_via_mcp
 
 
 OUTPUT_PREVIEW_CHARS = 1_000
@@ -130,6 +132,7 @@ def exercise(exercise_id):
     exercise = db.get_or_404(Exercise, exercise_id)
 
     form = ExerciseCodeForm()
+    transfer_form = GenerateTransferExerciseForm()
 
     feedback = None
     feedback_type = None
@@ -318,6 +321,7 @@ def exercise(exercise_id):
     return render_template(
         'exercise.html',
         form=form,
+        transfer_form=transfer_form,
         exercise=exercise,
         submitted_code=submitted_code,
         feedback=feedback,
@@ -341,6 +345,7 @@ def run_exercise_code(exercise_id):
     exercise = db.get_or_404(Exercise, exercise_id)
 
     form = ExerciseCodeForm()
+    transfer_form = GenerateTransferExerciseForm()
 
     if not form.validate_on_submit():
         flash('The code could not be submitted. Please try again.', 'error')#
@@ -386,6 +391,7 @@ def run_exercise_code(exercise_id):
     return render_template(
         'exercise.html',
         form=form,
+        transfer_form=transfer_form,
         exercise=exercise,
         submitted_code=submitted_code,
         feedback=None,
@@ -678,7 +684,7 @@ def debugging_profile():
         except Exception:
             current_app.logger.exception(
                 "Unable to generate the AI debugging-profile summary."
-            )
+            ) # records the full traceback properly (this replaced print())
 
             flash(
                 "The AI progress summary is currently unavailable. "
@@ -693,6 +699,73 @@ def debugging_profile():
         header_subtitle="",
         summary_form=summary_form,
         ai_summary=ai_summary
+    )
+
+
+@app.route(
+    "/exercises/<int:exercise_id>/transfer-exercise",
+    methods=["POST"]
+)
+@login_required
+def transfer_exercise(exercise_id):
+    source_exercise = db.get_or_404(
+        Exercise,
+        exercise_id
+    )
+
+    form = GenerateTransferExerciseForm()
+
+    if not form.validate_on_submit():
+        flash(
+            "The transfer exercise could not be requested. "
+            "Please try again.",
+            "error"
+        )
+
+        return redirect(
+            url_for(
+                "exercise",
+                exercise_id=exercise_id
+            )
+        )
+
+    try:
+        context = get_transfer_exercise_context_via_mcp(
+            user_id=current_user.id,
+            exercise_id=exercise_id
+        )
+
+        generated_exercise = generate_transfer_exercise(
+            context
+        )
+
+    except Exception:
+        current_app.logger.exception(
+            "Could not generate transfer exercise."
+        )
+
+        flash(
+            "The similar exercise is currently unavailable. "
+            "Please try again.",
+            "info"
+        )
+
+        return redirect(
+            url_for(
+                "exercise",
+                exercise_id=exercise_id
+            )
+        )
+
+    regenerate_form = GenerateTransferExerciseForm()
+
+    return render_template(
+        "transfer_exercise.html",
+        source_exercise=source_exercise,
+        generated_exercise=generated_exercise,
+        transfer_form=regenerate_form,
+        header_title="Similar Practice Exercise",
+        header_subtitle=""
     )
 
 

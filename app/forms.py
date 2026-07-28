@@ -45,3 +45,7 @@ class ExerciseCodeForm(FlaskForm):
     submitted_code = TextAreaField("Python code", validators=[DataRequired()])
     run_code = SubmitField("Run Code")
     submit_solution = SubmitField("Submit Solution")
+
+
+class GenerateTransferExerciseForm(FlaskForm):
+    submit = SubmitField("Generate Exercise")
