@@ -1,3 +1,4 @@
+import json
 import asyncio
 import sys
 from pathlib import Path
@@ -5,6 +6,26 @@ from typing import Any
 
 from mcp import ClientSession, StdioServerParameters, types
 from mcp.client.stdio import stdio_client
+
+
+def _validate_dict_result(
+    result: Any,
+    tool_description: str
+) -> dict[str, Any]:
+    if isinstance(result, str):
+        try:
+            result = json.loads(result)
+        except json.JSONDecodeError as error:
+            raise RuntimeError(
+                f"The MCP {tool_description} tool returned invalid JSON."
+            ) from error
+
+    if not isinstance(result, dict):
+        raise RuntimeError(
+            f"The MCP {tool_description} tool returned an invalid result."
+        )
+
+    return result
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2] # parents[2] refers to the project root CodeGuide (because CodeGuide/app/services/mcp_client.py)
@@ -114,27 +135,19 @@ def get_debugging_profile_via_mcp(
 ) -> dict[str, Any]:
     """
     Retrieve a learner's debugging profile through the MCP server.
-
-    Args:
-        user_id: Database ID of the learner whose profile should be retrieved.
-
-    Returns:
-        The learner's structured debugging-profile data.
-
-    Raises: RuntimeError: If the MCP server does not return a dictionary.
     """
-    profile = call_mcp_tool(
+    if user_id <= 0:
+        raise ValueError("user_id must be a positive integer.")
+
+    result = call_mcp_tool(
         tool_name="get_debugging_profile",
         arguments={"user_id": user_id},
     )
 
-    if not isinstance(profile, dict):
-        raise RuntimeError(
-            "The MCP server did not return a valid debugging profile."
-        )
-
-    return profile
-
+    return _validate_dict_result(
+        result=result,
+        tool_description="debugging profile"
+    )
 
 
 # client wrapper for debugging journey
@@ -159,12 +172,38 @@ def get_debugging_journey_via_mcp(
         }
     )
 
-    if not isinstance(result, dict):
-        raise RuntimeError(
-            "The MCP debugging journey tool returned an invalid result."
-        )
+    return _validate_dict_result(
+        result=result,
+        tool_description="debugging journey"
+    )
 
-    return result
+
+# client wrapper for transfer exercise context
+def get_transfer_exercise_context_via_mcp(
+        user_id: int,
+        exercise_id: int
+) -> dict[str, Any]:
+    """
+    Retrieve the source exercise context for transfer practice through MCP.
+    """
+    if user_id <= 0:
+        raise ValueError("user_id must be a positive integer.")
+
+    if exercise_id <= 0:
+        raise ValueError("exercise_id must be a positive integer.")
+
+    result = call_mcp_tool(
+        tool_name="get_transfer_exercise_context",
+        arguments={
+            "user_id": user_id,
+            "exercise_id": exercise_id
+        }
+    )
+
+    return _validate_dict_result(
+        result=result,
+        tool_description="transfer exercise context"
+    )
 
 # tested:
 # python -c “from app.services.mcp_client import get_debugging_profile_via_mcp; print(get_debugging_profile_via_mcp(0)) - for user_id = 0 -> error -> success
