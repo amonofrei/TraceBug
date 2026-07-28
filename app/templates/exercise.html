@@ -4,6 +4,24 @@
 
 <section class="page-header">
     <div class="exercise-title-row">
+
+        {% if exercise_status == "passed" %}
+        <span
+            class="exercise-status status-passed"
+            title="Completed"
+            aria-label="Completed">
+            ✓
+        </span>
+
+        {% elif exercise_status == "failed" %}
+        <span
+            class="exercise-status status-failed"
+            title="Not completed"
+            aria-label="Not completed">
+            ✕
+        </span>
+        {% endif %}
+
         <h3>
             Exercise {{ exercise.exercise_number }}: {{ exercise.title }}
         </h3>
@@ -13,6 +31,7 @@
                 {{ exercise.difficulty }}
             </span>
             {% endif %}
+
     </div>
 
 </section>

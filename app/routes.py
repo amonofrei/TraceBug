@@ -318,11 +318,27 @@ def exercise(exercise_id):
 
     displayed_hint = session.get(displayed_hint_key)
 
+    attempt_results = db.session.scalars(
+        sa.select(Attempt.passed)
+        .where(
+            Attempt.user_id == current_user.id,
+            Attempt.exercise_id == exercise.id
+        )
+    ).all()
+
+    if any(attempt_results):
+        exercise_status = "passed"
+    elif attempt_results:
+        exercise_status = "failed"
+    else:
+        exercise_status = None
+
     return render_template(
         'exercise.html',
         form=form,
         transfer_form=transfer_form,
         exercise=exercise,
+        exercise_status=exercise_status,
         submitted_code=submitted_code,
         feedback=feedback,
         feedback_type=feedback_type,
@@ -386,6 +402,21 @@ def run_exercise_code(exercise_id):
         else None
     )
 
+    attempt_results = db.session.scalars(
+        sa.select(Attempt.passed)
+        .where(
+            Attempt.user_id == current_user.id,
+            Attempt.exercise_id == exercise.id
+        )
+    ).all()
+
+    if any(attempt_results):
+        exercise_status = "passed"
+    elif attempt_results:
+        exercise_status = "failed"
+    else:
+        exercise_status = None
+
     displayed_hint = session.get(displayed_hint_key)
 
     return render_template(
@@ -393,6 +424,7 @@ def run_exercise_code(exercise_id):
         form=form,
         transfer_form=transfer_form,
         exercise=exercise,
+        exercise_status=exercise_status,
         submitted_code=submitted_code,
         feedback=None,
         feedback_type=None,
