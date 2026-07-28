@@ -40,8 +40,10 @@ def get_topic_progress(user_id):
     for topic in topics:
         total_exercises = db.session.scalar(
             sa.select(sa.func.count(Exercise.id))
-            .where(Exercise.topic_id == topic.id)
-        ) or 0
+            .where(Exercise.topic_id == topic.id,
+                   Exercise.exercise_type == "standard"
+                   )
+        ) or 0 # counts only the standard exercises (to be differentiated from transfer exercises)
 
         completed = db.session.scalar(
             sa.select(sa.func.count(sa.distinct(Attempt.exercise_id)))
@@ -49,9 +51,10 @@ def get_topic_progress(user_id):
             .where(
                 Attempt.user_id == user_id,
                 Attempt.passed.is_(True),
-                Exercise.topic_id == topic.id
+                Exercise.topic_id == topic.id,
+                Exercise.exercise_type == "standard"
             )
-        ) or 0
+        ) or 0 # counts only the standard exercises (to be differentiated from transfer exercises)
 
         percent = int((completed / total_exercises) * 100) if total_exercises > 0 else 0
 
@@ -75,8 +78,7 @@ def get_accessible_exercise_or_404(exercise_id: int) -> Exercise:
         if metadata is None or metadata.owner_user_id != current_user.id:
             abort(404)
 
-        return exercise
-
+    return exercise
 
 
 @app.route('/')
@@ -106,7 +108,7 @@ def topics():
 def topic_exercises(topic_id):
     topic = db.session.get(Topic, topic_id)
 
-    exercises = db.session.scalars(sa.select(Exercise).where(Exercise.topic_id == topic_id).order_by(Exercise.exercise_number)).all()
+    exercises = db.session.scalars(sa.select(Exercise).where(Exercise.topic_id == topic_id, Exercise.exercise_type == "standard").order_by(Exercise.exercise_number)).all()
 
     exercise_ids = [exercise.id for exercise in exercises]
 
