@@ -46,7 +46,7 @@ class Attempt(db.Model):
     feedback_type: so.Mapped[Optional[str]] = so.mapped_column(sa.String(20))
     hints_used: so.Mapped[int] = so.mapped_column(default=0)
     run_code_uses: so.Mapped[int] = so.mapped_column(default=0, nullable=False)
-    timestamp: so.Mapped[datetime] = so.mapped_column(index=True, default=lambda:datetime.now(timezone.utc))
+    timestamp: so.Mapped[datetime] = so.mapped_column(sa.DateTime(timezone=True), index=True, nullable=False, default=lambda:datetime.now(timezone.utc))
 
     user: so.Mapped['User'] = so.relationship(back_populates='attempts')
     exercise: so.Mapped['Exercise'] = so.relationship(back_populates='attempts')
@@ -71,8 +71,10 @@ class Topic(db.Model):
 class Exercise(db.Model):
     __tablename__ = 'exercises'
 
+    __table_args__ = (sa.CheckConstraint("exercise_type IN ('standard', 'transfer')", name="ck_exercise_type"),) # ck = check constraint
+
     id: so.Mapped[int] = so.mapped_column(primary_key=True)
-    exercise_number: so.Mapped[int] = so.mapped_column()
+    exercise_number: so.Mapped[Optional[int]] = so.mapped_column(nullable=True) # thus transfer exercises can have exercise_number = None
     title: so.Mapped[str] = so.mapped_column(sa.String(150))
     description: so.Mapped[Optional[str]] = so.mapped_column(sa.Text())
     expected_behaviour: so.Mapped[str] = so.mapped_column(sa.Text())
@@ -86,14 +88,41 @@ class Exercise(db.Model):
     common_misconception: so.Mapped[str] = so.mapped_column(sa.Text())
     bug_explanation: so.Mapped[str] = so.mapped_column(sa.Text())
 
+    # distinguishes predefined and generated (transfer) exercises
+    exercise_type: so.Mapped[str] = so.mapped_column(sa.String(20), nullable=False, default="standard", server_default="standard")
+
     topic_id: so.Mapped[int] = so.mapped_column(sa.ForeignKey('topics.id'), index=True)
     topic: so.Mapped['Topic'] = so.relationship(back_populates='exercises')
 
     attempts: so.Mapped[list['Attempt']] = so.relationship(back_populates='exercise')
     hints: so.Mapped[list['Hint']] = so.relationship(back_populates='exercise')
 
+    transfer_metadata:so.Mapped[Optional["TransferExerciseMetadata"]] = so.relationship(foreign_keys="TransferExerciseMetadata.exercise_id", back_populates="exercise", uselist=False, cascade="all, delete-orphan", single_parent=True)
+
+    @property
+    def is_standard(self) -> bool:
+        return self.exercise_type == "standard"
+
+    @property
+    def is_transfer(self) -> bool:
+        return self.exercise_type == "transfer"
+
     def __repr__(self):
         return f'<Exercise {self.title}>'
+
+
+class TransferExerciseMetadata(db.Model):
+    __table_name__ = 'transfer_exercise_metadata'
+
+    exercise_id: so.Mapped[int] = so.mapped_column(sa.ForeignKey("exercises.id", ondelete="CASCADE"), primary_key=True)
+    owner_user_id: so.Mapped[int] = so.mapped_column(sa.ForeignKey("users.id"), nullable=False, index=True)
+    source_exercise_id: so.Mapped[int] = so.mapped_column(sa.ForeignKey("exercises.id"), nullable=False, index=True)
+    generated_at: so.Mapped[datetime] = so.mapped_column(sa.DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc))
+    generation_model: so.Mapped[str | None] = so.mapped_column(sa.String(100), nullable=True)
+
+    exercise: so.Mapped["Exercise"] = so.relationship(foreign_keys=[exercise_id], back_populates="transfer_metadata")
+    source_exercise: so.Mapped["Exercise"] = so.relationship(foreign_keys=[source_exercise_id])
+    owner: so.Mapped["User"] = so.relationship(foreign_keys=[owner_user_id])
 
 
 class Hint(db.Model):
