@@ -2,7 +2,7 @@ from urllib.parse import urlsplit
 
 import sqlalchemy as sa
 
-from flask import current_app, render_template, redirect, url_for, flash, request, session
+from flask import current_app, render_template, redirect, url_for, flash, request, session, abort
 from flask_login import login_user, current_user, login_required, logout_user
 
 from app import app, db
@@ -62,6 +62,21 @@ def get_topic_progress(user_id):
         }
 
     return progress
+
+
+# helper function - loads an exercise and checks whether the current learner is allowed to access it
+# because transfer exercises belong to one learner; standard exercises remain available to all authenticated learners
+def get_accessible_exercise_or_404(exercise_id: int) -> Exercise:
+    exercise = db.get_or_404(Exercise, exercise_id)
+
+    if exercise.is_transfer:
+        metadata = exercise.transfer_metadata
+
+        if metadata is None or metadata.owner_user_id != current_user.id:
+            abort(404)
+
+        return exercise
+
 
 
 @app.route('/')
@@ -129,7 +144,7 @@ def topic_exercises(topic_id):
 @app.route('/exercises/<int:exercise_id>', methods=['GET', 'POST'])
 @login_required
 def exercise(exercise_id):
-    exercise = db.get_or_404(Exercise, exercise_id)
+    exercise = get_accessible_exercise_or_404(exercise_id)
 
     form = ExerciseCodeForm()
     transfer_form = GenerateTransferExerciseForm()
@@ -358,7 +373,7 @@ def exercise(exercise_id):
 @app.route('/exercises/<int:exercise_id>/run', methods=['POST'])
 @login_required
 def run_exercise_code(exercise_id):
-    exercise = db.get_or_404(Exercise, exercise_id)
+    exercise = get_accessible_exercise_or_404(exercise_id)
 
     form = ExerciseCodeForm()
     transfer_form = GenerateTransferExerciseForm()
@@ -535,7 +550,7 @@ def attempt_details(attempt_id):
 @app.route("/exercises/<int:exercise_id>/attempts", methods=["GET", "POST"])
 @login_required
 def exercise_attempts(exercise_id: int):
-    exercise = db.get_or_404(Exercise, exercise_id)
+    exercise = get_accessible_exercise_or_404(exercise_id)
     journey_form = GenerateJourneyReplayForm()
 
     attempts = db.session.scalars(
@@ -622,7 +637,7 @@ def exercise_attempts(exercise_id: int):
 @app.route("/exercises/<int:exercise_id>/ai-hint", methods=["POST"])
 @login_required
 def ai_hint(exercise_id):
-    exercise = db.get_or_404(Exercise, exercise_id)
+    exercise = get_accessible_exercise_or_404(exercise_id)
 
     attempts_key = f'failed_attempts_user_{current_user.id}_exercise_{exercise.id}'
     displayed_hint_key = f'displayed_hint_user_{current_user.id}_exercise_{exercise.id}'
