@@ -161,17 +161,27 @@ BUG_TYPE_TO_AREA = {
 
 ### returns progress stats, strengths, improvement areas and milestones
 def build_debugging_profile(user_id: int) -> dict:
+    # keep existing profile statistics to core exercises
     attempts = db.session.scalars(
         sa.select(Attempt)
-        .where(Attempt.user_id == user_id)
+        .join(
+            Exercise,
+            Exercise.id == Attempt.exercise_id
+        )
+        .where(
+            Attempt.user_id == user_id,
+            Exercise.exercise_type == "standard"
+        )
         .order_by(
             Attempt.timestamp.asc(),
             Attempt.id.asc()
         )
     ).all()
 
+    # exclude generated exercises from curriculum completion requirements
     exercises = db.session.scalars(
         sa.select(Exercise)
+        .where(Exercise.exercise_type == "standard")
     ).all()
 
     exercises_by_id = {
