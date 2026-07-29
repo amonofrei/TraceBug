@@ -84,6 +84,21 @@ def get_accessible_exercise_or_404(exercise_id: int) -> Exercise:
     return exercise
 
 
+# helper function
+def get_exercise_session_keys(
+        user_id: int,
+        exercise_id: int
+) -> dict[str, str]:
+    prefix = f"user_{user_id}_exercise_{exercise_id}"
+
+    return {
+        "failed_attempts": f"failed_attempts_{prefix}",
+        "displayed_hint": f"displayed_hint_{prefix}",
+        "hints_used": f"hints_used_{prefix}",
+        "run_code_uses": f"run_code_uses_{prefix}"
+    }
+
+
 @app.route('/')
 def index():
     return render_template('index.html')
@@ -109,7 +124,7 @@ def topics():
 @app.route('/topics/<int:topic_id>/exercises')
 @login_required
 def topic_exercises(topic_id):
-    topic = db.session.get(Topic, topic_id)
+    topic = db.get_or_404(Topic, topic_id)
 
     exercises = db.session.scalars(sa.select(Exercise).where(Exercise.topic_id == topic_id, Exercise.exercise_type == "standard").order_by(Exercise.exercise_number)).all()
 
@@ -160,17 +175,24 @@ def exercise(exercise_id):
     hints_used_this_attempt = 0
     hints_used_for_solution = 0
 
-    attempts_key = f'failed_attempts_user_{current_user.id}_exercise_{exercise.id}'
-    displayed_hint_key = f'displayed_hint_user_{current_user.id}_exercise_{exercise.id}'
-    hint_usage_key = f'hints_used_user_{current_user.id}_exercise_{exercise.id}'
-    run_code_usage_key = f'run_code_uses_user_{current_user.id}_exercise_{exercise.id}'
+    keys = get_exercise_session_keys(
+        current_user.id,
+        exercise.id
+    )
 
-    if attempts_key not in session:
-        session[attempts_key] = 0
+    failed_attempts_key = keys["failed_attempts"]
+    displayed_hint_key = keys["displayed_hint"]
+    hint_usage_key = keys["hints_used"]
+    run_code_usage_key = keys["run_code_uses"]
+
+    if failed_attempts_key not in session:
+        session[failed_attempts_key] = 0
 
     # load the starter code when the page is first opened
     if request.method == 'GET':
         form.submitted_code.data = exercise.starter_code
+
+        hints_used_this_attempt = session.get(hint_usage_key, 0)
 
     # on POST, this contains the code submitted through the form
     submitted_code = form.submitted_code.data or ''
@@ -232,12 +254,12 @@ def exercise(exercise_id):
             feedback_type = 'success'
             passed = True
 
-            session[attempts_key] = 0 ### reset failed attempts after a correct answer
+            session[failed_attempts_key] = 0 ### reset failed attempts after a correct answer
 
         elif result.status == 'incorrect_solution':
             feedback = "Your code runs but the logic is wrong :(. Try again!"
             feedback_type = 'warning'
-            session[attempts_key] = session.get(attempts_key, 0) + 1
+            session[failed_attempts_key] = session.get(failed_attempts_key, 0) + 1
 
         elif result.status == 'learner_error':
             error_type = result.error_type or 'Error'
@@ -251,7 +273,7 @@ def exercise(exercise_id):
             )
             feedback_type = 'error'
 
-            session[attempts_key] = session.get(attempts_key, 0) + 1
+            session[failed_attempts_key] = session.get(failed_attempts_key, 0) + 1
 
         elif result.status =='input_not_supported':
             feedback = (
@@ -260,7 +282,7 @@ def exercise(exercise_id):
             )
             feedback_type = 'error'
 
-            session[attempts_key] = session.get(attempts_key, 0) + 1
+            session[failed_attempts_key] = session.get(failed_attempts_key, 0) + 1
 
         elif result.status == "timeout":
             feedback = (
@@ -270,7 +292,7 @@ def exercise(exercise_id):
             )
             feedback_type = 'error'
 
-            session[attempts_key] = session.get(attempts_key, 0) + 1
+            session[failed_attempts_key] = session.get(failed_attempts_key, 0) + 1
 
         elif result.status == 'output_limit':
             feedback = (
@@ -280,7 +302,7 @@ def exercise(exercise_id):
             )
             feedback_type = 'error'
 
-            session[attempts_key] = session.get(attempts_key, 0) + 1
+            session[failed_attempts_key] = session.get(failed_attempts_key, 0) + 1
 
         elif result.status == 'test_error':
             feedback = (
@@ -332,7 +354,7 @@ def exercise(exercise_id):
             session.pop(hint_usage_key, None)
             session.pop(run_code_usage_key, None)
 
-    failed_attempts = session.get(attempts_key, 0)
+    failed_attempts = session.get(failed_attempts_key, 0)
 
     next_hint_level = min(failed_attempts, 3) if failed_attempts >= 1 else None
 
@@ -380,17 +402,27 @@ def exercise(exercise_id):
 def run_exercise_code(exercise_id):
     exercise = get_accessible_exercise_or_404(exercise_id)
 
+    keys = get_exercise_session_keys(
+        current_user.id,
+        exercise.id
+    )
+
+    failed_attempts_key = keys["failed_attempts"]
+    displayed_hint_key = keys["displayed_hint"]
+    hint_usage_key = keys["hints_used"]
+    run_code_usage_key = keys["run_code_uses"]
+
+    failed_attempts = session.get(failed_attempts_key, 0)
+
     form = ExerciseCodeForm()
     transfer_form = GenerateTransferExerciseForm()
 
     if not form.validate_on_submit():
-        flash('The code could not be submitted. Please try again.', 'error')#
+        flash('The code could not be submitted. Please try again.', 'error')
 
         return redirect(url_for('exercise', exercise_id=exercise.id))
 
     submitted_code = form.submitted_code.data
-
-    run_code_usage_key = f'run_code_uses_user_{current_user.id}_exercise_{exercise.id}'
 
     # run_code_usage counted before execution, so every click is recorded, regardless of the outcome
     session[run_code_usage_key] = session.get(run_code_usage_key, 0) + 1
@@ -409,12 +441,6 @@ def run_exercise_code(exercise_id):
         execution_output = execution_output[
             :OUTPUT_PREVIEW_CHARS
         ]
-
-    attempts_key = f'failed_attempts_user_{current_user.id}_exercise_{exercise.id}'
-    displayed_hint_key = f'displayed_hint_user_{current_user.id}_exercise_{exercise.id}'
-    hint_usage_key = f'hints_used_user_{current_user.id}_exercise_{exercise.id}'
-
-    failed_attempts = session.get(attempts_key, 0)
 
     next_hint_level = (
         min(failed_attempts, 3)
@@ -626,6 +652,15 @@ def exercise_attempts(exercise_id: int):
     # display the newest attempt first
     attempts.reverse()
 
+    if exercise.is_transfer:
+        attempts_header_title = f"Journey and Attempts for {exercise.title} (Generated Exercise)"
+
+    else:
+        attempts_header_title = (
+            f"Journey and Attempts for Exercise "
+            f"{exercise.exercise_number}: {exercise.title}"
+        )
+
     return render_template(
         "exercise_attempts.html",
         exercise=exercise,
@@ -634,7 +669,7 @@ def exercise_attempts(exercise_id: int):
         latest_attempt_passed=latest_attempt_passed,
         replay=replay,
         journey_form=journey_form,
-        header_title=f'Journey and Attempts for Exercise {exercise.exercise_number}: {exercise.title}',
+        header_title=attempts_header_title,
         header_subtitle=""
     )
 
@@ -644,11 +679,16 @@ def exercise_attempts(exercise_id: int):
 def ai_hint(exercise_id):
     exercise = get_accessible_exercise_or_404(exercise_id)
 
-    attempts_key = f'failed_attempts_user_{current_user.id}_exercise_{exercise.id}'
-    displayed_hint_key = f'displayed_hint_user_{current_user.id}_exercise_{exercise.id}'
-    hint_usage_key = f'hints_used_user_{current_user.id}_exercise_{exercise.id}'
+    keys = get_exercise_session_keys(
+        current_user.id,
+        exercise.id
+    )
 
-    failed_attempts = session.get(attempts_key, 0)
+    failed_attempts_key = keys["failed_attempts"]
+    displayed_hint_key = keys["displayed_hint"]
+    hint_usage_key = keys["hints_used"]
+
+    failed_attempts = session.get(failed_attempts_key, 0)
 
     if failed_attempts <1:
         flash("Submit an answer to unlock hints.", "info")
@@ -684,7 +724,10 @@ def ai_hint(exercise_id):
         hint_provided = True
 
     except Exception as error:
-        print("AI hint error:", error) # for testing -> to delete later
+        current_app.logger.exception(
+            "AI hint generation failed for exercise %s.",
+            exercise.id
+        )
 
         fallback_hint = db.session.scalar(
             sa.select(Hint)
@@ -819,7 +862,7 @@ def transfer_exercise(exercise_id):
     return redirect(
         url_for(
             "exercise",
-        exercise_id=transfer.id
+            exercise_id=transfer.id
         )
     )
 
