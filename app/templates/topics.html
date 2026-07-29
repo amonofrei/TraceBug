@@ -2,10 +2,6 @@
 
 {% block content %}
 
-<!--<section class="page-header">-->
-<!--    <h4>Choose a Topic</h4>-->
-<!--</section>-->
-
 <div class="topic-grid">
     {% for topic in topics %}
     <div class="topic-card">
@@ -17,10 +13,6 @@
 
 
         {% set progress = topic_progress_by_id[topic.id] %}
-
-<!--        <p class="topic-progress-text">-->
-<!--            {{ progress.completed }} out of {{ progress.total }} exercises completed-->
-<!--        </p>-->
 
         <div class="progress-bar-container">
             <div class="progress-bar-fill" style="width: {{ progress.percent }}%;">

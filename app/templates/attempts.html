@@ -7,9 +7,20 @@
         <section class="exercise-panel attempt-history-item">
             <div class="attempt-summary">
             <div class="exercise-title-row">
-                <h3>
-                    Exercise {{ attempt.exercise.exercise_number }}: {{ attempt.exercise.title }}
-                </h3>
+
+    {% if attempt.exercise.is_transfer %}
+        <h3 class="generated-exercise-title">
+            {{ attempt.exercise.title }}
+            <span class="generated-exercise-label">
+            Transfer Practice
+            </span>
+        </h3>
+    {% else %}
+        <h3>
+            Exercise {{ attempt.exercise.exercise_number }}:
+            {{ attempt.exercise.title }}
+        </h3>
+    {% endif %}
 
                 {% if attempt.exercise.difficulty %}
                     <span class="difficulty-badge difficulty-{{ attempt.exercise.difficulty|lower }}">
