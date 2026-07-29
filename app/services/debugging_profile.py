@@ -5,7 +5,7 @@ from collections import defaultdict
 import sqlalchemy as sa
 
 from app import db
-from app.models import Attempt, Exercise
+from app.models import Attempt, Exercise, TransferExerciseMetadata
 
 
 # skills per area -> changed from skills per type of bug
@@ -158,10 +158,146 @@ BUG_TYPE_TO_AREA = {
     for bug_type in bug_types
 }
 
+def build_transfer_practice_profile(
+    user_id: int
+) -> dict:
+    """
+    Build separate metrics for transfer practice owned by one learner.
+    """
+
+    transfer_exercises = db.session.scalars(
+        sa.select(Exercise)
+        .join(
+            TransferExerciseMetadata,
+            TransferExerciseMetadata.exercise_id
+            == Exercise.id
+        )
+        .where(
+            Exercise.exercise_type == "transfer",
+            TransferExerciseMetadata.owner_user_id
+            == user_id
+        )
+        .order_by(
+            TransferExerciseMetadata.generated_at.asc(),
+            Exercise.id.asc()
+        )
+    ).all()
+
+    transfer_attempts = db.session.scalars(
+        sa.select(Attempt)
+        .join(
+            Exercise,
+            Exercise.id == Attempt.exercise_id
+        )
+        .join(
+            TransferExerciseMetadata,
+            TransferExerciseMetadata.exercise_id
+            == Exercise.id
+        )
+        .where(
+            Attempt.user_id == user_id,
+            Exercise.exercise_type == "transfer",
+            TransferExerciseMetadata.owner_user_id
+            == user_id
+        )
+        .order_by(
+            Attempt.timestamp.asc(),
+            Attempt.id.asc()
+        )
+    ).all()
+
+    transfer_attempts_by_exercise = defaultdict(list)
+
+    for attempt in transfer_attempts:
+        transfer_attempts_by_exercise[
+            attempt.exercise_id
+        ].append(attempt)
+
+    generated_count = len(transfer_exercises)
+
+    attempted_count = len(
+        transfer_attempts_by_exercise
+    )
+
+    completed_count = 0
+    first_attempt_solves = 0
+    completed_without_hints = 0
+
+    for attempts_for_exercise in (
+        transfer_attempts_by_exercise.values()
+    ):
+        first_success_index = next(
+            (
+                index
+                for index, attempt
+                in enumerate(attempts_for_exercise)
+                if attempt.passed
+            ),
+            None
+        )
+
+        if first_success_index is None:
+            continue
+
+        completed_count += 1
+
+        if first_success_index == 0:
+            first_attempt_solves += 1
+
+        attempts_to_first_success = (
+            attempts_for_exercise[
+                :first_success_index + 1
+            ]
+        )
+
+        hints_before_first_success = sum(
+            attempt.hints_used or 0
+            for attempt in attempts_to_first_success
+        )
+
+        if hints_before_first_success == 0:
+            completed_without_hints += 1
+
+    completion_rate = (
+        round(
+            completed_count
+            / attempted_count
+            * 100
+        )
+        if attempted_count
+        else 0
+    )
+
+    milestones = [
+        {
+            "name": "First transfer activity completed",
+            "achieved": completed_count >= 1
+        },
+        {
+            "name": "First transfer activity completed without hints",
+            "achieved": completed_without_hints >= 1
+        },
+        {
+            "name": "Three transfer activities completed",
+            "achieved": completed_count >= 3
+        }
+    ]
+
+    return {
+        "has_activity": generated_count > 0,
+        "generated": generated_count,
+        "attempted": attempted_count,
+        "completed": completed_count,
+        "completion_rate": completion_rate,
+        "first_attempt_solves": first_attempt_solves,
+        "completed_without_hints":
+            completed_without_hints,
+        "milestones": milestones
+    }
 
 ### returns progress stats, strengths, improvement areas and milestones
 def build_debugging_profile(user_id: int) -> dict:
-    # keep existing profile statistics to core exercises
+    # keep existing profile statistics limited to core exercises
     attempts = db.session.scalars(
         sa.select(Attempt)
         .join(
@@ -430,8 +566,15 @@ def build_debugging_profile(user_id: int) -> dict:
         }
     ]
 
+    transfer_practice = build_transfer_practice_profile(user_id)
+
     return {
-        "has_activity": bool(attempts),
+        "has_activity": bool(attempts) or transfer_practice["has_activity"],
+        "has_core_activity": bool(attempts),
+        "has_attempt_activity": (
+            bool(attempts)
+            or transfer_practice["attempted"] > 0
+        ),
         "total_attempts": len(attempts),
         "total_solved": total_solved,
         "topics_completed": len(completed_topic_ids),
@@ -448,5 +591,7 @@ def build_debugging_profile(user_id: int) -> dict:
         },
         "strengths": strengths,
         "areas_to_improve": areas_to_improve,
-        "milestones": milestones
+        "milestones": milestones,
+
+        "transfer_practice": transfer_practice
     }

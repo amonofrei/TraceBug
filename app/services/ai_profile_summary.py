@@ -4,11 +4,10 @@ from typing import Any
 from openai import OpenAI
 from flask import current_app
 
-# this design sends only the aggregated profile, not the learner's
-# email, username, password, or submitted code
-# (this level of control avoids some security concerns)
+# send only structured profile data, such as aggregate metrics,
+# skill areas, exercise titles, and milestone states. Do not send
+# the learner's account details, passwords, or submitted code.
 
-client = OpenAI()
 
 def generate_ai_profile_summary(
         profile: dict[str, Any],
@@ -25,13 +24,36 @@ def generate_ai_profile_summary(
     Raises:
         RuntimeError: If no summary is returned by the API.
     """
-    if not profile.get("has_activity"):
+    if not profile.get("has_attempt_activity"):
         return (
             "Complete some debugging attempts before generating"
             "a personalised progress summary."
         )
 
     profile_data = json.dumps(profile, indent=2)
+
+    transfer_practice = profile.get(
+        "transfer_practice",
+        {}
+    )
+
+    has_attempt_activity = (
+            profile.get("has_core_activity", False)
+            or transfer_practice.get("attempted", 0) > 0
+    )
+
+    if not has_attempt_activity:
+        return (
+            "Complete some debugging attempts before generating "
+            "a personalised progress summary."
+        )
+
+    profile_data = json.dumps(
+        profile,
+        indent=2
+    )
+
+    client = OpenAI()
 
     response = client.responses.create(
         # the same model currently used by the AI hint service is used here
@@ -42,24 +64,44 @@ def generate_ai_profile_summary(
             "Write an accurate, supportive, and concise progress summary. "
             "Use only the supplied debugging-profile data. "
             "Do not invent achievements, difficulties, or recommendations. "
+            
             "Use the supplied learner-facing debugging skill areas when describing "
             "strengths and suggested practice areas. "
             "Do not repeat internal field names verbatim. "
             "Translate bug types into clear, learner-friendly descriptions of broader "
             "debugging skills. "
+            
             "For an area to improve where solved is 0, do not reveal the precise bug "
             "diagnosis; provide only broad practice guidance. "
             "Do not overstate evidence from only one attempted exercise. "
+            "If there is not enough evidence to identify a "
+            "demonstrated strength, state that more completed "
+            "exercises are needed rather than inventing one. "
+            
             "Treat success_rate as the percentage of attempted exercises "
             "eventually solved, not the percentage of individual attempts passed. "
-            "Include three short sections: overall progress, demonstrated "
-            "strengths, and the most useful next focus. "
-            "Use plain text without Markdown symbols."
+            
+            "Treat the existing overall progress, skill, difficulty, and "
+            "curriculum milestone fields as standard core-exercise data. "
+            "Treat transfer_practice as a separate category of generated "
+            "additional practice. Do not combine transfer-practice counts "
+            "with core exercise totals, topic completion, strengths, or "
+            "suggested practice areas. "
+            "Only claim milestones whose achieved value is true. "
+
+            "Organise the summary into three short plain-text sections: "
+            "Overall progress, Demonstrated strengths, and Next focus. "
+            "When transfer-practice activity exists, add a separate "
+            "section between Demonstrated strengths and Next focus "
+            "called Transfer practice. "
+
+            "Use plain text without Markdown symbols. "
         ),
         input=(
             "Generate a progress summary from this debugging-profile data:\n\n"
             f"{profile_data}"
         ),
+        store=False
     )
 
     summary = response.output_text.strip()

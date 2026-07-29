@@ -1491,3 +1491,25 @@ textarea.workspace-editor {
     text-align: center;
     line-height: 1.5;
 }
+
+/* ################################################# */
+
+/* Transfer practice profile */
+
+.transfer-practice-panel {
+    background-color: rgba(168, 85, 247, 0.12);
+    border-color: #8b5cf6;
+}
+
+.transfer-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+@media (max-width: 700px) {
+    .transfer-summary-grid {
+        grid-template-columns: 1fr;
+    }
+}

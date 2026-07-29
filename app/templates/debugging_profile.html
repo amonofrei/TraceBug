@@ -4,7 +4,16 @@
 
 <div class="debugging-profile-page">
 
-{% if profile.has_activity %}
+{% if profile.has_core_activity %}
+    <section class="exercise-panel-special">
+    <p>
+        Core exercise progress and transfer practice are shown
+        separately. Curriculum progress, strengths, and areas to
+        improve are calculated from core topic exercises, while
+        generated activities are summarised in the Transfer Practice
+        section below.
+    </p>
+</section>
 
 <section class="profile-summary-grid">
     <div class="exercise-panel profile-summary-card">
@@ -185,8 +194,8 @@
 
 <section class="exercise-panel">
     <p>
-        Complete some debugging exercises to begin building your
-        debugging profile.
+        Complete some core topic exercises to begin building your
+        core debugging profile.
     </p>
 
     <a href="{{ url_for('topics') }}" class="exercise-button">
@@ -196,6 +205,105 @@
 
 {% endif %}
 
+{% if profile.transfer_practice.has_activity %}
+    <section class="exercise-panel transfer-practice-panel">
+        <h2>Transfer Practice</h2>
+
+        <p>
+            These generated activities provide additional practice
+            and are shown separately from your core topic progress.
+        </p>
+
+        <div class="transfer-summary-grid">
+            <div class="profile-summary-card">
+                <h3>
+                    {{ profile.transfer_practice.generated }}
+                </h3>
+                <p>Activities generated</p>
+            </div>
+
+            <div class="profile-summary-card">
+                <h3>
+                    {{ profile.transfer_practice.attempted }}
+                </h3>
+                <p>Activities attempted</p>
+            </div>
+
+            <div class="profile-summary-card">
+                <h3>
+                    {{ profile.transfer_practice.completed }}
+                </h3>
+                <p>Activities completed</p>
+            </div>
+
+            <div class="profile-summary-card">
+                <h3>
+                    {{ profile.transfer_practice.completion_rate }}%
+                </h3>
+                <p>Completion rate of attempted activities</p>
+            </div>
+
+            <div class="profile-summary-card">
+                <h3>
+                    {{
+                        profile.transfer_practice
+                        .first_attempt_solves
+                    }}
+                </h3>
+                <p>Completed on the first attempt</p>
+            </div>
+
+            <div class="profile-summary-card">
+                <h3>
+                    {{
+                        profile.transfer_practice
+                        .completed_without_hints
+                    }}
+                </h3>
+                <p>Completed without hints</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="exercise-panel">
+        <h2>Transfer Practice Milestones</h2>
+
+        <div class="milestone-grid">
+            {% for milestone in
+                profile.transfer_practice.milestones
+            %}
+                <div class="milestone-card
+                    {% if milestone.achieved %}
+                        milestone-card-achieved
+                    {% else %}
+                        milestone-card-pending
+                    {% endif %}
+                ">
+
+                    <span class="milestone-name">
+                        {{ milestone.name }}
+                    </span>
+
+                    <span class="milestone-badge
+                        {% if milestone.achieved %}
+                            milestone-achieved
+                        {% else %}
+                            milestone-pending
+                        {% endif %}
+                    ">
+
+                        {% if milestone.achieved %}
+                            ✓
+                        {% else %}
+                            ✗
+                        {% endif %}
+                    </span>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+{% endif %}
+
 <section class="exercise-panel ai-profile-summary">
     <h2>AI Progress Summary</h2>
 
@@ -203,19 +311,19 @@
         <div class="profile-summary-content">
             <p>{{ ai_summary }}</p>
         </div>
-    {% elif profile.has_activity %}
+    {% elif profile.has_attempt_activity %}
         <p>
             Generate a personalised summary of your current progress,
             strengths, and suggested next focus.
         </p>
     {% else %}
         <p>
-            Complete some debugging exercises to unlock a personalised
+            Complete some exercises to unlock a personalised
             progress summary.
         </p>
     {% endif %}
 
-    {% if profile.has_activity and not ai_summary %}
+    {% if profile.has_attempt_activity and not ai_summary %}
         <form method="POST">
             {{ summary_form.hidden_tag() }}
             {{ summary_form.submit(class="exercise-button") }}
