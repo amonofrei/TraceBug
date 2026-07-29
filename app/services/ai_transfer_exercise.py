@@ -59,8 +59,28 @@ learning goal in a clearly different scenario.
 Requirements:
 - Use beginner-level Python.
 - Keep approximately the same difficulty as the source exercise.
-- Use the same bug type and learning goal as the source exercise.
-- Create a different scenario, title, function or class names, and values.
+- Preserve the same underlying bug type, learning goal, and common
+  misconception as the source exercise.
+- Create a genuinely different debugging task rather than a renamed
+  version of the source exercise.
+- Changing only the scenario, identifiers, function name, or literal
+  values is not sufficient.
+- The generated starter code must differ from the source starter code
+  in at least two meaningful ways, chosen from:
+  - function signature or input structure;
+  - return value or output representation;
+  - control-flow structure;
+  - number or arrangement of conditions;
+  - use of a collection or other data representation;
+  - surrounding logic in which the bug appears.
+- Keep the same category of bug, but place that bug within a different
+  code structure or decision-making context.
+- Do not reproduce the same sequence of statements and operators with
+  only renamed identifiers or changed values.
+- For a boundary-condition exercise, vary how the boundary is expressed.
+  It may appear within a range, multiple branches, a combined condition,
+  or a category decision. Do not simply replace one threshold and
+  variable name with another.
 - Include exactly one intentional bug.
 - The bug must relate to the supplied bug type and learning goal.
 - The faulty starter code must be syntactically valid unless the source concept
@@ -84,6 +104,10 @@ Requirements:
   corrected solution.
 - Replace every example value in the required structure with actual
   exercise content. Do not return the placeholder text.
+- Before returning the result, compare the generated starter code with
+  the source starter code. If the exercise could be converted back into
+  the source exercise by only renaming identifiers or changing literal
+  values, redesign it before returning the JSON.
 
 Return only a valid JSON object with exactly this structure:
 

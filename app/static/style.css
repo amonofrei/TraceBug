@@ -407,6 +407,16 @@ nav {
     color: #f8fafc;
 }
 
+.exercise-panel-special {
+    max-width: 600px;
+    margin: 1.5rem auto;
+    background-color: rgba(168, 85, 247, 0.18);
+    border: 1px solid #475569;
+    border-radius: 10px;
+    padding: 1rem;
+    color: #f8fafc;
+}
+
 /* Exercise title */
 .exercise-title-row {
     display: flex;

@@ -6,7 +6,7 @@ from flask import current_app, render_template, redirect, url_for, flash, reques
 from flask_login import login_user, current_user, login_required, logout_user
 
 from app import app, db
-from app.models import User, Topic, Exercise, Hint, Attempt
+from app.models import User, Topic, Exercise, Hint, Attempt, TransferExerciseMetadata
 from app.forms import LoginForm, RegistrationForm, GenerateProfileSummaryForm, GenerateJourneyReplayForm, ExerciseCodeForm, GenerateTransferExerciseForm
 
 from app.services.ai_hints import generate_ai_hint
@@ -99,6 +99,30 @@ def get_exercise_session_keys(
     }
 
 
+# helper function
+def get_generated_exercises_for_source(
+        user_id: int,
+        source_exercise_id: int
+) -> list[Exercise]:
+    return db.session.scalars(
+        sa.select(Exercise)
+        .join(
+            TransferExerciseMetadata,
+            TransferExerciseMetadata.exercise_id
+            == Exercise.id
+        )
+        .where(
+            TransferExerciseMetadata.owner_user_id
+            == user_id,
+            TransferExerciseMetadata.source_exercise_id
+            == source_exercise_id
+        )
+        .order_by(
+            TransferExerciseMetadata.generated_at.desc()
+        )
+    ).all()
+
+
 @app.route('/')
 def index():
     return render_template('index.html')
@@ -165,6 +189,16 @@ def topic_exercises(topic_id):
 @login_required
 def exercise(exercise_id):
     exercise = get_accessible_exercise_or_404(exercise_id)
+
+    generated_exercises = []
+
+    if exercise.is_standard:
+        generated_exercises = (
+            get_generated_exercises_for_source(
+                user_id=current_user.id,
+                source_exercise_id=exercise.id
+            )
+        )
 
     form = ExerciseCodeForm()
     transfer_form = GenerateTransferExerciseForm()
@@ -380,6 +414,7 @@ def exercise(exercise_id):
         form=form,
         transfer_form=transfer_form,
         exercise=exercise,
+        generated_exercises=generated_exercises,
         exercise_status=exercise_status,
         submitted_code=submitted_code,
         feedback=feedback,
@@ -401,6 +436,16 @@ def exercise(exercise_id):
 @login_required
 def run_exercise_code(exercise_id):
     exercise = get_accessible_exercise_or_404(exercise_id)
+
+    generated_exercises = []
+
+    if exercise.is_standard:
+        generated_exercises = (
+            get_generated_exercises_for_source(
+                user_id=current_user.id,
+                source_exercise_id=exercise.id
+            )
+        )
 
     keys = get_exercise_session_keys(
         current_user.id,
@@ -470,6 +515,7 @@ def run_exercise_code(exercise_id):
         form=form,
         transfer_form=transfer_form,
         exercise=exercise,
+        generated_exercises=generated_exercises,
         exercise_status=exercise_status,
         submitted_code=submitted_code,
         feedback=None,
@@ -794,9 +840,15 @@ def debugging_profile():
 )
 @login_required
 def transfer_exercise(exercise_id):
-    source_exercise = get_accessible_exercise_or_404(
+    current_exercise = get_accessible_exercise_or_404(
         exercise_id
     )
+
+    if current_exercise.is_transfer:
+        source_exercise = current_exercise.transfer_metadata.source_exercise
+
+    else:
+        source_exercise = current_exercise
 
     form = GenerateTransferExerciseForm()
 
@@ -807,12 +859,7 @@ def transfer_exercise(exercise_id):
             "error"
         )
 
-        return redirect(
-            url_for(
-                "exercise",
-                exercise_id=source_exercise.id
-            )
-        )
+        return redirect(url_for("exercise", exercise_id=current_exercise.id))
 
     try:
         context = get_transfer_exercise_context_via_mcp(
@@ -843,19 +890,9 @@ def transfer_exercise(exercise_id):
             "error"
         )
 
-        return redirect(
-            url_for(
-                "exercise",
-                exercise_id=source_exercise.id
-            )
-        )
+        return redirect(url_for("exercise", exercise_id=current_exercise.id))
 
-    return redirect(
-        url_for(
-            "exercise",
-            exercise_id=transfer.id
-        )
-    )
+    return redirect(url_for("exercise", exercise_id=transfer.id))
 
 
 @app.route('/login', methods=['GET', 'POST'])
