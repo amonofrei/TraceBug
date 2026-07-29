@@ -1457,3 +1457,27 @@ textarea.workspace-editor {
         animation: none;
     }
 }
+
+/* ################################################# */
+
+/* Generated exercise title and label */
+
+.generated-exercise-label {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 4px 9px;
+    border: 1px solid #818cf8;
+    border-radius: 999px;
+    background-color: rgba(168, 85, 247, 0.18);
+    color: #e9d5ff;
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.generated-exercise-title {
+    text-align: center;
+    line-height: 1.5;
+}

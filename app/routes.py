@@ -652,15 +652,6 @@ def exercise_attempts(exercise_id: int):
     # display the newest attempt first
     attempts.reverse()
 
-    if exercise.is_transfer:
-        attempts_header_title = f"Journey and Attempts for {exercise.title} (Generated Exercise)"
-
-    else:
-        attempts_header_title = (
-            f"Journey and Attempts for Exercise "
-            f"{exercise.exercise_number}: {exercise.title}"
-        )
-
     return render_template(
         "exercise_attempts.html",
         exercise=exercise,
@@ -669,7 +660,7 @@ def exercise_attempts(exercise_id: int):
         latest_attempt_passed=latest_attempt_passed,
         replay=replay,
         journey_form=journey_form,
-        header_title=attempts_header_title,
+        header_title="Exercise Journey and Attempts",
         header_subtitle=""
     )
 

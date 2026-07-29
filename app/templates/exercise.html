@@ -22,15 +22,24 @@
         </span>
         {% endif %}
 
-        <h3>
-            Exercise {{ exercise.exercise_number }}: {{ exercise.title }}
-        </h3>
+        {% if exercise.is_transfer %}
+            <h3 class="generated-exercise-title">
+                <span class="generated-exercise-label">
+                Generated Exercise
+                </span>
+                {{ exercise.title }}
+            </h3>
+        {% else %}
+            <h3>
+                Exercise {{ exercise.exercise_number }}: {{ exercise.title }}
+            </h3>
+        {% endif %}
 
-            {% if exercise.difficulty %}
-            <span class="difficulty-badge difficulty-{{ exercise.difficulty|lower }}">
-                {{ exercise.difficulty }}
-            </span>
-            {% endif %}
+        {% if exercise.difficulty %}
+        <span class="difficulty-badge difficulty-{{ exercise.difficulty|lower }}">
+            {{ exercise.difficulty }}
+        </span>
+        {% endif %}
 
     </div>
 
