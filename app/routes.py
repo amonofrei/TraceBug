@@ -25,6 +25,9 @@ from app.services.code_execution import run_code, test_solution
 from app.services.ai_transfer_exercise import generate_transfer_exercise
 from app.services.mcp_client import get_transfer_exercise_context_via_mcp
 
+from app.services.transfer_exercise_validation import validate_transfer_exercise
+from app.services.transfer_exercise_creation import create_transfer_exercise
+
 
 OUTPUT_PREVIEW_CHARS = 1_000
 
@@ -757,8 +760,7 @@ def debugging_profile():
 )
 @login_required
 def transfer_exercise(exercise_id):
-    source_exercise = db.get_or_404(
-        Exercise,
+    source_exercise = get_accessible_exercise_or_404(
         exercise_id
     )
 
@@ -774,47 +776,51 @@ def transfer_exercise(exercise_id):
         return redirect(
             url_for(
                 "exercise",
-                exercise_id=exercise_id
+                exercise_id=source_exercise.id
             )
         )
 
     try:
         context = get_transfer_exercise_context_via_mcp(
             user_id=current_user.id,
-            exercise_id=exercise_id
+            exercise_id=source_exercise.id
         )
 
-        generated_exercise = generate_transfer_exercise(
-            context
+        generated = generate_transfer_exercise(context)
+
+        validate_transfer_exercise(generated)
+
+        transfer = create_transfer_exercise(
+            owner_user_id=current_user.id,
+            source_exercise=source_exercise,
+            generated=generated
         )
 
     except Exception:
+        db.session.rollback()
+
         current_app.logger.exception(
-            "Could not generate transfer exercise."
+            "Transfer exercise generation failed."
         )
 
         flash(
-            "The similar exercise is currently unavailable. "
+            "The similar exercise could not be generated. "
             "Please try again.",
-            "info"
+            "error"
         )
 
         return redirect(
             url_for(
                 "exercise",
-                exercise_id=exercise_id
+                exercise_id=source_exercise.id
             )
         )
 
-    regenerate_form = GenerateTransferExerciseForm()
-
-    return render_template(
-        "transfer_exercise.html",
-        source_exercise=source_exercise,
-        generated_exercise=generated_exercise,
-        transfer_form=regenerate_form,
-        header_title="Similar Practice Exercise",
-        header_subtitle=""
+    return redirect(
+        url_for(
+            "exercise",
+        exercise_id=transfer.id
+        )
     )
 
 
