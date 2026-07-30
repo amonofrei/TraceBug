@@ -106,6 +106,18 @@ def build_debugging_journey(
         # since they could reveal the intended correction, particularly when the learner
         # has not solved the exercise
 
+    source_exercise_data = None
+
+    if exercise.is_transfer and exercise.transfer_metadata is not None:
+        source_exercise = exercise.transfer_metadata.source_exercise
+
+        if source_exercise is not None:
+            source_exercise_data = {
+                "id": source_exercise.id,
+                "exercise_number": source_exercise.exercise_number,
+                "title": source_exercise.title
+            }
+
     return {
         "user_id": user_id,
         "exercise_id": exercise_id,
@@ -131,6 +143,9 @@ def build_debugging_journey(
             "difficulty": exercise.difficulty,
             "bug_type": exercise.bug_type,
             "learning_goal": exercise.learning_goal,
+            "exercise_type": exercise.exercise_type,
+            "is_transfer": exercise.is_transfer,
+            "source_exercise": source_exercise_data
         },
         "attempts": structured_attempts
     }

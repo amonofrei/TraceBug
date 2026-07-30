@@ -7,7 +7,7 @@
     <section class="exercise-panel journey-panel">
         {% if exercise.is_transfer %}
             <h3 class="generated-exercise-title">
-                Debugging Journey for: {{ exercise.title }}<span class="generated-exercise-label">
+                Debugging Journey for Exercise: {{ exercise.title }}<span class="generated-exercise-label">
                     Transfer Practice</span>
             </h3>
         {% else %}
@@ -17,7 +17,16 @@
             </h3>
         {% endif %}
 
-        <br>
+        <hr>
+
+        {% if journey.exercise.is_transfer and journey.exercise.source_exercise %}
+            <p class="profile-exercise-links">
+                <strong>Based on Exercise:</strong>
+                <a href="{{ url_for('exercise', exercise_id=journey.exercise.source_exercise.id) }}">
+                    {{ journey.exercise.source_exercise.title }}
+                </a>
+            </p>
+        {% endif %}
 
             <div class="journey-summary">
                 <p>
@@ -87,10 +96,18 @@
 
             {% endif %}
 
-        </section>
+    </section>
 
         <section class="page-second-header">
-            <h3>Previous Attempts for Exercise {{exercise.exercise_number }}</h3>
+            <h3 class="generated-exercise-title">
+                {% if exercise.is_transfer %}
+                    Previous Attempts for Exercise: {{ exercise.title }}<span class="generated-exercise-label">
+                    Transfer Practice</span>
+
+                {% else %}
+                    Previous Attempts for Exercise: {{exercise.exercise_number }}
+                {% endif %}
+            </h3>
         </section>
 
         {% for attempt in attempts %}
