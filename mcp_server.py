@@ -6,6 +6,7 @@ from app import app
 from app.services.debugging_profile import build_debugging_profile
 from app.services.debugging_journey import build_debugging_journey
 from app.services.transfer_exercise_context import build_transfer_exercise_context
+from app.services.daily_challenge_context import build_daily_challenge_context
 
 from mcp.types import ToolAnnotations
 
@@ -127,6 +128,26 @@ def get_transfer_exercise_context(
         )
 
 
+@mcp.tool(
+    annotations=ToolAnnotations(
+        title="Get Daily Challenge Context",
+        readOnlyHint=True,
+        destructiveHint=False,
+        idempotentHint=True,
+        openWorldHint=False,
+    )
+)
+def get_daily_challenge_context(user_id: int) -> dict:
+    """
+    Return structured context for one learner's daily challenge.
+    """
+
+    with app.app_context():
+        return build_daily_challenge_context(user_id)
+
+
+
+
 if __name__ == "__main__":
-    ### STDIO is appropriate because CodeGuide and the MCP server run locally
+    # STDIO is appropriate because CodeGuide and the MCP server run locally
     mcp.run(transport="stdio")

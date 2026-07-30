@@ -205,6 +205,44 @@ def get_transfer_exercise_context_via_mcp(
         tool_description="transfer exercise context"
     )
 
+
+# client wrapper for daily challenge
+def get_daily_challenge_context_via_mcp(user_id: int) -> dict:
+    result = call_mcp_tool(
+        "get_daily_challenge_context",
+        {
+            "user_id": user_id
+        }
+    )
+
+    # validation
+    if not isinstance(result, dict):
+        raise ValueError("The daily challenge context must be an object.")
+
+    challenge_focus = result.get("challenge_focus")
+
+    if not isinstance(challenge_focus, dict):
+        raise ValueError("No suitable daily challenge focus was returned.")
+
+    required_fields = {
+        "topic_id",
+        "bug_type",
+        "learning_goal",
+        "skill_area",
+        "target_difficulty"
+    }
+
+    missing_fields = required_fields - challenge_focus.keys()
+
+    if missing_fields:
+        raise ValueError(
+            "The daily challenge focus is missing: "
+            + ", ".join(sorted(missing_fields))
+        )
+
+    return result
+
+
 # tested:
 # python -c “from app.services.mcp_client import get_debugging_profile_via_mcp; print(get_debugging_profile_via_mcp(0)) - for user_id = 0 -> error -> success
 # python -c “from app.services.mcp_client import get_debugging_profile_via_mcp; print(get_debugging_profile_via_mcp(1)) - for user_id = 1 -> returns data -> success
