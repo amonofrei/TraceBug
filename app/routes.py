@@ -71,7 +71,8 @@ def get_topic_progress(user_id):
 
 
 # helper function - loads an exercise and checks whether the current learner is allowed to access it
-# because transfer exercises belong to one learner; standard exercises remain available to all authenticated learners
+# because transfer exercises belong to one learner but core exercises remain available to all authenticated learners
+# challenge exercises are available only 1 a day to each user
 def get_accessible_exercise_or_404(exercise_id: int) -> Exercise:
     exercise = db.get_or_404(Exercise, exercise_id)
 
@@ -79,6 +80,12 @@ def get_accessible_exercise_or_404(exercise_id: int) -> Exercise:
         metadata = exercise.transfer_metadata
 
         if metadata is None or metadata.owner_user_id != current_user.id:
+            abort(404)
+
+    if exercise.is_challenge:
+        metadata = exercise.daily_challenge_metadata
+
+        if metadata is None or metadata.owner_use_id != current_user.id:
             abort(404)
 
     return exercise
