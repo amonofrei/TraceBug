@@ -3,7 +3,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 import sqlalchemy.orm as so
 import sqlalchemy as sa
 from typing import Optional
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from flask_login import UserMixin
 
 
@@ -71,10 +71,11 @@ class Topic(db.Model):
 class Exercise(db.Model):
     __tablename__ = 'exercises'
 
-    __table_args__ = (sa.CheckConstraint("exercise_type IN ('standard', 'transfer')", name="ck_exercise_type"),) # ck = check constraint
+    __table_args__ = (sa.CheckConstraint("exercise_type IN ('standard', 'transfer', 'challenge')", name="ck_exercise_type"),) # ck = check constraint
 
     id: so.Mapped[int] = so.mapped_column(primary_key=True)
-    exercise_number: so.Mapped[Optional[int]] = so.mapped_column(nullable=True) # thus transfer exercises can have exercise_number = None
+    # generated transfer exercises and daily challenges do not use core exercise numbers
+    exercise_number: so.Mapped[Optional[int]] = so.mapped_column(nullable=True)
     title: so.Mapped[str] = so.mapped_column(sa.String(150))
     description: so.Mapped[Optional[str]] = so.mapped_column(sa.Text())
     expected_behaviour: so.Mapped[str] = so.mapped_column(sa.Text())
@@ -88,7 +89,7 @@ class Exercise(db.Model):
     common_misconception: so.Mapped[str] = so.mapped_column(sa.Text())
     bug_explanation: so.Mapped[str] = so.mapped_column(sa.Text())
 
-    # distinguishes predefined and generated (transfer) exercises
+    # distinguishes core, transfer and daily challenge exercises
     exercise_type: so.Mapped[str] = so.mapped_column(sa.String(20), nullable=False, default="standard", server_default="standard")
 
     topic_id: so.Mapped[int] = so.mapped_column(sa.ForeignKey('topics.id'), index=True)
@@ -97,7 +98,9 @@ class Exercise(db.Model):
     attempts: so.Mapped[list['Attempt']] = so.relationship(back_populates='exercise')
     hints: so.Mapped[list['Hint']] = so.relationship(back_populates='exercise')
 
-    transfer_metadata:so.Mapped[Optional["TransferExerciseMetadata"]] = so.relationship(foreign_keys="TransferExerciseMetadata.exercise_id", back_populates="exercise", uselist=False, cascade="all, delete-orphan", single_parent=True)
+    transfer_metadata:so.Mapped[Optional["TransferExerciseMetadata"]] = so.relationship(foreign_keys="TransferExerciseMetadata.exercise_id", back_populates="exercise", uselist=False, cascade="all, delete-orphan", single_parent=True) # one-to-one relationship
+
+    daily_challenge_metadata: so.Mapped[Optional["DailyChallengeMetadata"]] = so.relationship(foreign_keys="DailyChallengeMetadata.exercise_id", back_populates="exercise", uselist=False, cascade="all, delete-orphan", single_parent=True) # one-to-one relationship
 
     @property
     def is_standard(self) -> bool:
@@ -107,12 +110,16 @@ class Exercise(db.Model):
     def is_transfer(self) -> bool:
         return self.exercise_type == "transfer"
 
+    @property
+    def is_challenge(self) -> bool:
+        return self.exercise_type == "challenge"
+
     def __repr__(self):
         return f'<Exercise {self.title}>'
 
 
 class TransferExerciseMetadata(db.Model):
-    __table_name__ = 'transfer_exercise_metadata'
+    __tablename__ = 'transfer_exercise_metadata'
 
     exercise_id: so.Mapped[int] = so.mapped_column(sa.ForeignKey("exercises.id", ondelete="CASCADE"), primary_key=True)
     owner_user_id: so.Mapped[int] = so.mapped_column(sa.ForeignKey("users.id"), nullable=False, index=True)
@@ -122,6 +129,21 @@ class TransferExerciseMetadata(db.Model):
 
     exercise: so.Mapped["Exercise"] = so.relationship(foreign_keys=[exercise_id], back_populates="transfer_metadata")
     source_exercise: so.Mapped["Exercise"] = so.relationship(foreign_keys=[source_exercise_id])
+    owner: so.Mapped["User"] = so.relationship(foreign_keys=[owner_user_id])
+
+
+class DailyChallengeMetadata(db.Model):
+    __tablename__ = "daily_challenge_metadata"
+
+    __table_args__ = (sa.UniqueConstraint("owner_user_id", "challenge_date", name="uq_daily_challenge_owner_date"),) # uq = unique constraint
+
+    exercise_id: so.Mapped[int] = so.mapped_column(sa.ForeignKey("exercises.id", ondelete="CASCADE"), primary_key=True)
+    owner_user_id: so.Mapped[int] = so.mapped_column(sa.ForeignKey("users.id"), nullable=False, index=True)
+    challenge_date: so.Mapped[date] = so.mapped_column(sa.Date, nullable=False, index=True)
+    generated_at: so.Mapped[datetime] = so.mapped_column(sa.DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc))
+    generation_model: so.Mapped[Optional[str]] = so.mapped_column(sa.String(100), nullable=True)
+
+    exercise: so.Mapped["Exercise"] = so.relationship(foreign_keys=[exercise_id], back_populates="daily_challenge_metadata")
     owner: so.Mapped["User"] = so.relationship(foreign_keys=[owner_user_id])
 
 
