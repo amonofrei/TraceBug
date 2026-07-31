@@ -49,3 +49,11 @@ class ExerciseCodeForm(FlaskForm):
 
 class GenerateTransferExerciseForm(FlaskForm):
     submit = SubmitField("Generate Exercise")
+
+
+class GenerateDailyChallengeForm(FlaskForm):
+    submit = SubmitField("Generate Today's Challenge")
+
+
+class RevealChallengeClueForm(FlaskForm):
+    submit = SubmitField("Show Clue")
