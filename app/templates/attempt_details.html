@@ -2,6 +2,33 @@
 
 {% block content %}
 
+<section class="exercise-panel attempt-exercise-heading">
+    {% if attempt.exercise.is_challenge %}
+        <div class="daily-challenge-title-row">
+            <h3>{{ attempt.exercise.title }}</h3>
+
+            <span class="daily-challenge-label">
+                Daily Challenge
+            </span>
+        </div>
+
+    {% elif attempt.exercise.is_transfer %}
+        <div class="exercise-title-row">
+            <h3>{{ attempt.exercise.title }}</h3>
+
+            <span class="generated-exercise-label">
+                Transfer Practice
+            </span>
+        </div>
+
+    {% else %}
+        <h3>
+            Exercise {{ attempt.exercise.exercise_number }}:
+            {{ attempt.exercise.title }}
+        </h3>
+    {% endif %}
+</section>
+
 <section class="exercise-panel">
     <h4>Submitted Code</h4>
 
@@ -47,10 +74,13 @@
 </section>
 
 <div class="attempt-detail-actions">
-    <a href="{{ url_for('exercise', exercise_id=attempt.exercise.id) }}" class="exercise-button">Return to Exercise</a>
+    {% if attempt.exercise.is_challenge %}
+        <a href="{{ url_for('daily_challenge_exercise', exercise_id=attempt.exercise.id) }}" class="exercise-button">Return to Daily Challenge</a>
+    {% else %}
+        <a href="{{ url_for('exercise', exercise_id=attempt.exercise.id) }}" class="exercise-button">Return to Exercise</a>
+    {% endif %}
 
-    <a href="{{ url_for('exercise_attempts', exercise_id=attempt.exercise_id) }}" class="exercise-button">View Exercise Journey and Attempts</a>
-
+        <a href="{{ url_for('exercise_attempts', exercise_id=attempt.exercise_id) }}" class="exercise-button">View Exercise Journey and Attempts</a>
 </div>
 
 {% endblock %}

@@ -39,6 +39,20 @@
         </div>
 
     <div class="site-header-right">
+        {% if current_user.is_authenticated %}
+            <div class="header-user-summary">
+                <a href="{{ url_for('debugging_profile') }}" class="header-username">{{ current_user.username }}</a>
+
+                {% if daily_challenge_header_progress and daily_challenge_header_progress.badge %}
+                    <a href="{{ url_for('daily_challenge') }}" class="header-challenge-badge
+                        challenge-badge-{{ daily_challenge_header_progress.badge.slug }}"
+                        title="{{ daily_challenge_header_progress.completed }} daily challenges completed">
+                        {{ daily_challenge_header_progress.badge.name }}
+                    </a>
+                {% endif %}
+            </div>
+        {% endif %}
+
         <button class="menu-button" type="button" data-bs-toggle="offcanvas" data-bs-target="#rightMenu" aria-controls="rightMenu" aria-label="Open navigation menu">
             <span></span>
             <span></span>
@@ -77,6 +91,7 @@
                 {% if current_user.is_authenticated %}
                     <a href="{{ url_for('debugging_profile') }}">Debugging Profile</a>
                     <a href="{{ url_for('attempts') }}"> Attempt History</a>
+                    <a href="{{ url_for('daily_challenge') }}">Daily Challenge</a>
                     <a href="{{ url_for('logout') }}">Logout</a>
                 {% else %}
                     <a href="{{ url_for('login') }}">Login</a>

@@ -64,9 +64,21 @@ def validate_daily_challenge(generated: dict[str, Any]) -> None:
             continue
 
         else:
+            # include the rejected assertion and execution error in the log
+            error_details = " ".join(
+                part
+                for part in (
+                    starter_result.error_type,
+                    starter_result.error_message
+                )
+                if part
+            )
+
             raise ValueError(
-                "The starter program produced an execution "
-                "error instead of a logic failure."
+                "The starter program produced "
+                f"{starter_result.status} for this test: "
+                f"{assertion}. "
+                f"{error_details or 'No execution details were returned.'}"
             )
 
     if failing_assertions < MIN_FAILING_ASSERTIONS:

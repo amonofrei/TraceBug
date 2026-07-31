@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="exercise-panel daily-challenge-intro">
+    <div class="daily-challenge-title-row">
+        <h2>Daily Debugging Case</h2>
+
+        <span class="daily-challenge-label">
+            One per day
+        </span>
+    </div>
+
+    <p>
+        Debug a larger Python program containing one root-cause
+        logic bug that affects several tested behaviours.
+    </p>
+
+    <p>
+        You can run the visible code as often as needed. A broad
+        clue becomes available after two failed submissions.
+    </p>
+</section>
+
+<section class="exercise-panel">
+    <h2>Your Challenge Progress</h2>
+
+    <div class="challenge-progress-grid">
+        <div class="profile-summary-card">
+            <h3>{{ challenge_progress.completed }}</h3>
+            <p>Challenges completed</p>
+        </div>
+
+        <div class="profile-summary-card">
+            {% if challenge_progress.badge %}
+                <span class="challenge-badge
+                    challenge-badge-{{
+                        challenge_progress.badge.slug
+                    }}">
+                    {{ challenge_progress.badge.name }}
+                </span>
+
+                <p>Current badge</p>
+            {% else %}
+                <h3>—</h3>
+                <p>No badge earned yet</p>
+            {% endif %}
+        </div>
+
+        <div class="profile-summary-card">
+            {% if challenge_progress.next_badge %}
+                <h3>
+                    {{ challenge_progress.next_badge.remaining }}
+                </h3>
+
+                <p>
+                    More to reach
+                    {{ challenge_progress.next_badge.name }}
+                </p>
+            {% else %}
+                <span class="challenge-badge challenge-badge-diamond">
+                    Diamond
+                </span>
+
+                <p>Highest badge earned</p>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<section class="exercise-panel">
+    <h2>Today’s Challenge</h2>
+
+    <p>
+        Generate your challenge when you are ready. Refreshing the
+        page will not create another challenge for the same day.
+    </p>
+
+    <form
+        method="post"
+        action="{{ url_for('generate_daily_challenge_route') }}">
+        {{ generate_form.hidden_tag() }}
+
+        {{ generate_form.submit(
+            class="exercise-button"
+        ) }}
+    </form>
+</section>
+
+{% endblock %}

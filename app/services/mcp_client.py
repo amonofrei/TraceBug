@@ -207,7 +207,14 @@ def get_transfer_exercise_context_via_mcp(
 
 
 # client wrapper for daily challenge
-def get_daily_challenge_context_via_mcp(user_id: int) -> dict:
+def get_daily_challenge_context_via_mcp(user_id: int) -> dict[str, Any]:
+    """
+    Retrieve the learner context used to generate a daily challenge.
+    """
+
+    if user_id <= 0:
+        raise ValueError("user_id must be a positive integer.")
+
     result = call_mcp_tool(
         "get_daily_challenge_context",
         {
@@ -215,14 +222,15 @@ def get_daily_challenge_context_via_mcp(user_id: int) -> dict:
         }
     )
 
-    # validation
-    if not isinstance(result, dict):
-        raise ValueError("The daily challenge context must be an object.")
+    context = _validate_dict_result(
+        result=result,
+        tool_description="daily challenge context"
+    )
 
-    challenge_focus = result.get("challenge_focus")
+    challenge_focus = context.get("challenge_focus")
 
     if not isinstance(challenge_focus, dict):
-        raise ValueError("No suitable daily challenge focus was returned.")
+        raise ValueError("The daily challenge context must include a challenge_focus object.")
 
     required_fields = {
         "topic_id",
@@ -240,7 +248,7 @@ def get_daily_challenge_context_via_mcp(user_id: int) -> dict:
             + ", ".join(sorted(missing_fields))
         )
 
-    return result
+    return context
 
 
 # tested:

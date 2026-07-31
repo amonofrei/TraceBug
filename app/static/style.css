@@ -1,3 +1,154 @@
+/* ################################################# */
+
+/* Site header */
+
+.site-header {
+    position: relative;
+    width: 100%;
+    padding: 15px 50px;
+    box-sizing: border-box;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    background-color: #1e1b4b;
+    border-bottom: 1px solid #8b5cf6;
+}
+
+.site-header-main {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1rem;
+    width: 100%;
+}
+
+.site-header-left {
+    min-width: max-content;
+}
+
+.site-header-right {
+    min-width: max-content;
+
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem;
+}
+
+.site-header-text {
+    min-width: 0;
+    justify-self: stretch;
+    text-align: center;
+}
+
+.site-header-text h1 {
+    margin: 0;
+    color: #f8fafc;
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    font-size: clamp(1.5rem, 3vw, 2.125rem);
+    overflow-wrap: anywhere;
+}
+
+.site-header-text p {
+    margin: 6px 0 0;
+    color: #cbd5e1;
+    font-size: 17px;
+}
+
+.site-header .progress-bar-container {
+    background-color: #334155;
+}
+
+
+/* Header learner details */
+
+.header-user-summary {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-width: 0;
+}
+
+.header-username {
+    max-width: 140px;
+    overflow: hidden;
+
+    color: #e5e7eb;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.header-username:hover {
+    color: #ffffff;
+    text-decoration: underline;
+}
+
+.header-challenge-badge {
+    flex-shrink: 0;
+    margin: 0;
+}
+
+.site-header-right .menu-button {
+    flex-shrink: 0;
+}
+
+
+/* Responsive header */
+
+@media (max-width: 600px) {
+    .site-header {
+        padding: 12px 16px;
+    }
+
+    .site-header-main {
+        grid-template-columns: auto minmax(0, 1fr);
+        grid-template-areas:
+            "back menu"
+            "title title";
+        row-gap: 0.75rem;
+    }
+
+    .site-header-left {
+        grid-area: back;
+        justify-self: start;
+    }
+
+    .site-header-right {
+        grid-area: menu;
+        justify-self: end;
+        gap: 0.45rem;
+        min-width: 0;
+    }
+
+    .site-header-text {
+        grid-area: title;
+        justify-self: stretch;
+    }
+
+    .site-header-text h1 {
+        font-size: 1.5rem;
+    }
+
+    .site-header-text p {
+        font-size: 0.95rem;
+    }
+
+    .header-user-summary {
+        gap: 0.4rem;
+        min-width: 0;
+    }
+
+    .header-username {
+        max-width: 75px;
+        font-size: 0.85rem;
+    }
+}
+
 /* Body */
 
 body {
@@ -533,32 +684,6 @@ hr {
 /* ################################################# */
 
 /* Menu navigation and buttons */
-.site-header {
-    width: 100%;
-    position: relative;
-    background-color: #1e1b4b;
-    border-bottom: 1px solid #8b5cf6;
-    padding: 15px 50px;
-    box-sizing: border-box;
-
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-
-}
-
-.site-header-text h1 {
-    margin: 0;
-    color: #f8fafc;
-    font-size: 34px;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-}
-
-.site-header-text p {
-    margin: 6px 0 0;
-    color: #cbd5e1;
-    font-size: 17px;
-}
 
 .menu-button {
     width: 46px;
@@ -689,11 +814,6 @@ hr {
     max-width: none;
     background-color: #334155;
 }
-
-.site-header .progress-bar-container {
-    background-color: #334155;
-}
-
 
 .topic-card .progress-bar-container {
     margin-top: auto;
@@ -1074,34 +1194,6 @@ hr {
     white-space: pre-line;
 }
 
-/* Site header and back button */
-
-/* Responsive main header */
-
-.site-header-main {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 1rem;
-    width: 100%;
-}
-
-.site-header-left,
-.site-header-right {
-    min-width: max-content;
-}
-
-.site-header-text {
-    min-width: 0;
-    justify-self: stretch;
-    text-align: center;
-}
-
-.site-header-text h1 {
-    font-size: clamp(1.5rem, 3vw, 2.125rem);
-    overflow-wrap: anywhere;
-}
-
 /* Keep the hamburger button inside the grid */
 .menu-button {
     position: static;
@@ -1153,47 +1245,6 @@ hr {
     background:
         linear-gradient(#4338ca, #4338ca) padding-box,
         linear-gradient(135deg, #a78bfa, #38bdf8) border-box;
-}
-
-/* ################################################# */
-
-/* For narrow screens - place buttons above title */
-
-@media (max-width: 600px) {
-    .site-header {
-        padding: 12px 16px;
-    }
-
-    .site-header-main {
-        grid-template-columns: auto auto;
-        grid-template-areas:
-            "back menu"
-            "title title";
-        row-gap: 0.75rem;
-    }
-
-    .site-header-left {
-        grid-area: back;
-        justify-self: start;
-    }
-
-    .site-header-right {
-        grid-area: menu;
-        justify-self: end;
-    }
-
-    .site-header-text {
-        grid-area: title;
-        justify-self: stretch;
-    }
-
-    .site-header-text h1 {
-        font-size: 1.5rem;
-    }
-
-    .site-header-text p {
-        font-size: 0.95rem;
-    }
 }
 
 /* ################################################# */
@@ -1323,19 +1374,24 @@ hr {
     color-scheme: dark;
 }
 
+.workspace-editor,
 .execution-console {
     scrollbar-color: #312e81 #0f172a;
     scrollbar-width: thin;
 }
 
+.workspace-editor::-webkit-scrollbar,
 .execution-console::-webkit-scrollbar {
     width: 10px;
+    height: 10px;
 }
 
+.workspace-editor::-webkit-scrollbar-track,
 .execution-console::-webkit-scrollbar-track {
     background: #0f172a;
 }
 
+.workspace-editor::-webkit-scrollbar-thumb,
 .execution-console::-webkit-scrollbar-thumb {
     background: #312e81;
     border-radius: 6px;
@@ -1511,5 +1567,242 @@ textarea.workspace-editor {
 @media (max-width: 700px) {
     .transfer-summary-grid {
         grid-template-columns: 1fr;
+    }
+}
+
+/* ################################################# */
+
+/* Daily challenge */
+
+.daily-challenge-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+}
+
+.daily-challenge-title-row h2,
+.daily-challenge-title-row h3 {
+    margin: 0;
+}
+
+.daily-challenge-label {
+    display: inline-block;
+    padding: 4px 9px;
+    border: 1px solid #f59e0b;
+    border-radius: 999px;
+    background-color: rgba(245, 158, 11, 0.14);
+    color: #fde68a;
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.challenge-date {
+    margin-top: 0.75rem;
+    text-align: center;
+    opacity: 0.8;
+}
+
+.daily-challenge-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1rem;
+}
+
+.challenge-progress-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.challenge-progress-grid .profile-summary-card {
+    text-align: center;
+}
+
+.challenge-clue-panel {
+    border-color: #f59e0b;
+    background-color: rgba(245, 158, 11, 0.08);
+}
+
+.challenge-complete-panel {
+    border-color: #22c55e;
+    background-color: rgba(34, 197, 94, 0.09);
+    text-align: center;
+}
+
+/* Daily challenge achievement badges */
+
+.challenge-badge,
+.header-challenge-badge {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    overflow: hidden;
+    isolation: isolate;
+
+    padding: 0.42rem 0.75rem;
+    border: 1px solid;
+    border-radius: 999px;
+
+    font-size: 0.76rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: 0.045em;
+    text-decoration: none;
+    text-transform: uppercase;
+    white-space: nowrap;
+
+    box-shadow:
+        0 4px 12px rgba(0, 0, 0, 0.25),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+
+    transition:
+        transform 0.18s ease,
+        box-shadow 0.18s ease,
+        filter 0.18s ease;
+}
+
+/* Achievement symbol */
+
+.challenge-badge::before,
+.header-challenge-badge::before {
+    content: "◆";
+    flex-shrink: 0;
+    font-size: 0.68rem;
+    filter: drop-shadow(0 0 4px currentColor);
+}
+
+/* Subtle shine */
+
+.challenge-badge::after,
+.header-challenge-badge::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+
+    background: linear-gradient(
+        120deg,
+        transparent 20%,
+        rgba(255, 255, 255, 0.22) 45%,
+        transparent 70%
+    );
+
+    transform: translateX(-110%);
+    transition: transform 0.45s ease;
+}
+
+.challenge-badge:hover,
+.header-challenge-badge:hover {
+    color: inherit;
+    text-decoration: none;
+    transform: translateY(-1px);
+    filter: brightness(1.08);
+}
+
+.challenge-badge:hover::after,
+.header-challenge-badge:hover::after {
+    transform: translateX(110%);
+}
+
+.header-challenge-badge:focus-visible {
+    outline: 2px solid #c4b5fd;
+    outline-offset: 3px;
+}
+
+
+/* Bronze */
+
+.challenge-badge-bronze {
+    border-color: #d97706;
+    background: linear-gradient(
+        135deg,
+        #78350f,
+        #b45309
+    );
+    color: #ffedd5;
+
+    box-shadow:
+        0 0 12px rgba(217, 119, 6, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+
+/* Silver */
+
+.challenge-badge-silver {
+    border-color: #cbd5e1;
+    background: linear-gradient(
+        135deg,
+        #475569,
+        #94a3b8
+    );
+    color: #f8fafc;
+
+    box-shadow:
+        0 0 12px rgba(203, 213, 225, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+
+/* Gold */
+
+.challenge-badge-gold {
+    border-color: #facc15;
+    background: linear-gradient(
+        135deg,
+        #854d0e,
+        #ca8a04
+    );
+    color: #fef9c3;
+
+    box-shadow:
+        0 0 14px rgba(250, 204, 21, 0.38),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+
+/* Diamond */
+
+.challenge-badge-diamond {
+    border-color: #67e8f9;
+    background: linear-gradient(
+        135deg,
+        #164e63,
+        #2563eb,
+        #7c3aed
+    );
+    color: #ecfeff;
+
+    box-shadow:
+        0 0 16px rgba(103, 232, 249, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.challenge-badge-diamond::before {
+    content: "✦";
+    font-size: 0.78rem;
+}
+
+@media (max-width: 700px) {
+    .challenge-progress-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .daily-challenge-actions .exercise-button {
+        width: 100%;
+    }
+
+    .header-challenge-badge {
+        gap: 0.3rem;
+        padding: 0.34rem 0.58rem;
+        font-size: 0.68rem;
     }
 }

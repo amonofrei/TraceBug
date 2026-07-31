@@ -8,7 +8,16 @@
             <div class="attempt-summary">
             <div class="exercise-title-row">
 
-    {% if attempt.exercise.is_transfer %}
+    {% if attempt.exercise.is_challenge %}
+        <h3 class="daily-challenge-title-row">
+            {{ attempt.exercise.title }}
+
+            <span class="daily-challenge-label">
+                Daily Challenge
+            </span>
+        </h3>
+
+    {% elif attempt.exercise.is_transfer %}
         <h3 class="generated-exercise-title">
             {{ attempt.exercise.title }}
             <span class="generated-exercise-label">

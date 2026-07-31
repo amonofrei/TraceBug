@@ -1,5 +1,7 @@
 from urllib.parse import urlsplit
 
+from datetime import date
+
 import sqlalchemy as sa
 
 from flask import current_app, render_template, redirect, url_for, flash, request, session, abort
@@ -7,7 +9,7 @@ from flask_login import login_user, current_user, login_required, logout_user
 
 from app import app, db
 from app.models import User, Topic, Exercise, Hint, Attempt, TransferExerciseMetadata
-from app.forms import LoginForm, RegistrationForm, GenerateProfileSummaryForm, GenerateJourneyReplayForm, ExerciseCodeForm, GenerateTransferExerciseForm
+from app.forms import LoginForm, RegistrationForm, GenerateProfileSummaryForm, GenerateJourneyReplayForm, ExerciseCodeForm, GenerateTransferExerciseForm, GenerateDailyChallengeForm, RevealChallengeClueForm
 
 from app.services.ai_hints import generate_ai_hint
 
@@ -15,6 +17,7 @@ from app.services.ai_profile_summary import generate_ai_profile_summary
 from app.services.mcp_client import get_debugging_profile_via_mcp
 
 from app.services.ai_journey_replay import generate_debugging_journey_replay
+
 from app.services.mcp_client import get_debugging_journey_via_mcp
 
 from collections import defaultdict
@@ -28,8 +31,21 @@ from app.services.mcp_client import get_transfer_exercise_context_via_mcp
 from app.services.transfer_exercise_validation import validate_transfer_exercise
 from app.services.transfer_exercise_creation import create_transfer_exercise
 
+from app.services.ai_daily_challenge import generate_daily_challenge
+from app.services.daily_challenge_creation import create_daily_challenge
+from app.services.daily_challenge_progress import build_daily_challenge_progress, get_daily_challenge_for_date
+from app.services.daily_challenge_validation import validate_daily_challenge
+from app.services.mcp_client import get_daily_challenge_context_via_mcp
+
 
 OUTPUT_PREVIEW_CHARS = 1_000
+
+
+NO_CONSOLE_OUTPUT_MESSAGE = (
+    "Code ran successfully, but nothing was printed to the console.\n\n"
+    "A function can return a value without displaying it. To inspect "
+    "a result, add a temporary function call using print()."
+)
 
 
 # helper function to get topic progress
@@ -70,9 +86,8 @@ def get_topic_progress(user_id):
     return progress
 
 
-# helper function - loads an exercise and checks whether the current learner is allowed to access it
-# because transfer exercises belong to one learner but core exercises remain available to all authenticated learners
-# challenge exercises are available only 1 a day to each user
+# loads an exercise and checks whether the current learner can access it
+# core exercises are shared, while transfer exercises and daily challenges belong to an individual learner
 def get_accessible_exercise_or_404(exercise_id: int) -> Exercise:
     exercise = db.get_or_404(Exercise, exercise_id)
 
@@ -85,7 +100,7 @@ def get_accessible_exercise_or_404(exercise_id: int) -> Exercise:
     if exercise.is_challenge:
         metadata = exercise.daily_challenge_metadata
 
-        if metadata is None or metadata.owner_use_id != current_user.id:
+        if metadata is None or metadata.owner_user_id != current_user.id:
             abort(404)
 
     return exercise
@@ -128,6 +143,152 @@ def get_generated_exercises_for_source(
             TransferExerciseMetadata.generated_at.desc()
         )
     ).all()
+
+
+# helper function
+def prepare_run_code_output(execution_result) -> tuple[str, bool]:
+    """
+    Prepare a learner-facing preview from a Run Code result.
+    """
+    if execution_result.status == "success":
+        execution_output = (
+            execution_result.stdout
+            if execution_result.stdout.strip()
+            else NO_CONSOLE_OUTPUT_MESSAGE
+        )
+
+    elif execution_result.status == "learner_error":
+        error_type = (
+            execution_result.error_type
+            or "Error"
+        )
+        error_message = (
+            execution_result.error_message
+            or "The code could not be executed."
+        )
+        error_output = (
+            f"{error_type}: {error_message}"
+        )
+        if execution_result.stdout:
+            execution_output = (
+                execution_result.stdout.rstrip()
+                + "\n"
+                + error_output
+            )
+        else:
+            execution_output = error_output
+
+    elif execution_result.status == "timeout":
+        execution_output = (
+            "Execution exceeded the time limit. "
+            "Check for a loop that does not finish."
+        )
+
+    elif execution_result.status == "output_limit":
+        execution_output = (
+            execution_result.stdout.rstrip()
+            + "\n\n"
+            if execution_result.stdout
+            else ""
+        )
+
+        execution_output += (
+            "Execution stopped because the code produced "
+            "too much console output."
+        )
+    else:
+        execution_output = (
+            "CodeGuide could not run the code because of "
+            "a technical problem. Please try again."
+        )
+
+    output_was_shortened = (
+        len(execution_output)
+        > OUTPUT_PREVIEW_CHARS
+    )
+
+    if output_was_shortened:
+        execution_output = (
+            execution_output[
+                :OUTPUT_PREVIEW_CHARS
+            ]
+        )
+
+    return execution_output, output_was_shortened
+
+
+# helper function
+def render_daily_challenge_page(
+    challenge: Exercise,
+    *,
+    form: ExerciseCodeForm,
+    submitted_code: str,
+    execution_result=None,
+    execution_output: str = "",
+    output_was_shortened: bool = False,
+    feedback: str | None = None,
+    feedback_type: str | None = None
+):
+    challenge_attempts = db.session.scalars(
+        sa.select(Attempt)
+        .where(
+            Attempt.user_id == current_user.id,
+            Attempt.exercise_id == challenge.id
+        )
+        .order_by(
+            Attempt.timestamp.asc(),
+            Attempt.id.asc()
+        )
+    ).all()
+
+    challenge_completed = any(
+        attempt.passed
+        for attempt in challenge_attempts
+    )
+
+    failed_attempts = sum(
+        1
+        for attempt in challenge_attempts
+        if not attempt.passed
+    )
+
+    clue_unlocked = (
+        failed_attempts >= 2
+        and not challenge_completed
+    )
+
+    session_keys = get_exercise_session_keys(
+        current_user.id,
+        challenge.id
+    )
+
+    displayed_clue = session.get(
+        session_keys["displayed_hint"]
+    )
+
+    return render_template(
+        "daily_challenge.html",
+        challenge=challenge,
+        form=form,
+        clue_form=RevealChallengeClueForm(),
+        submitted_code=submitted_code,
+        feedback=feedback,
+        feedback_type=feedback_type,
+        execution_result=execution_result,
+        execution_output=execution_output,
+        output_was_shortened=output_was_shortened,
+        challenge_completed=challenge_completed,
+        failed_attempts=failed_attempts,
+        clue_unlocked=clue_unlocked,
+        displayed_clue=displayed_clue,
+        challenge_progress=(
+            build_daily_challenge_progress(
+                current_user.id
+            )
+        ),
+        header_title="Daily Challenge",
+        header_subtitle=""
+    )
 
 
 @app.route('/')
@@ -196,6 +357,9 @@ def topic_exercises(topic_id):
 @login_required
 def exercise(exercise_id):
     exercise = get_accessible_exercise_or_404(exercise_id)
+
+    if exercise.is_challenge:
+        return redirect(url_for("daily_challenge_exercise"), exercise_id=exercise.id)
 
     generated_exercises = []
 
@@ -444,6 +608,9 @@ def exercise(exercise_id):
 def run_exercise_code(exercise_id):
     exercise = get_accessible_exercise_or_404(exercise_id)
 
+    if exercise.is_challenge:
+        abort(404)
+
     generated_exercises = []
 
     if exercise.is_standard:
@@ -482,17 +649,7 @@ def run_exercise_code(exercise_id):
     # executes only the code currently visible in the editor, calls run_code()
     execution_result = run_code(submitted_code)
 
-    execution_output = execution_result.stdout
-    output_was_shortened = False
-
-    if execution_result.status == 'output_limit':
-        output_was_shortened = (
-            len(execution_output) > OUTPUT_PREVIEW_CHARS
-        )
-
-        execution_output = execution_output[
-            :OUTPUT_PREVIEW_CHARS
-        ]
+    execution_output, output_was_shortened = prepare_run_code_output(execution_result)
 
     next_hint_level = (
         min(failed_attempts, 3)
@@ -723,6 +880,9 @@ def exercise_attempts(exercise_id: int):
 def ai_hint(exercise_id):
     exercise = get_accessible_exercise_or_404(exercise_id)
 
+    if exercise.is_challenge:
+        abort(404)
+
     keys = get_exercise_session_keys(
         current_user.id,
         exercise.id
@@ -847,9 +1007,10 @@ def debugging_profile():
 )
 @login_required
 def transfer_exercise(exercise_id):
-    current_exercise = get_accessible_exercise_or_404(
-        exercise_id
-    )
+    current_exercise = get_accessible_exercise_or_404(exercise_id)
+
+    if current_exercise.is_challenge:
+        abort(404)
 
     if current_exercise.is_transfer:
         source_exercise = current_exercise.transfer_metadata.source_exercise
@@ -902,6 +1063,524 @@ def transfer_exercise(exercise_id):
     return redirect(url_for("exercise", exercise_id=transfer.id))
 
 
+@app.route("/daily-challenge/<int:exercise_id>", methods=["GET", "POST"])
+@login_required
+def daily_challenge_exercise(exercise_id: int):
+    challenge = get_accessible_exercise_or_404(exercise_id)
+
+    if not challenge.is_challenge:
+        abort(404)
+
+    form = ExerciseCodeForm()
+
+    feedback = None
+    feedback_type = None
+
+    session_keys = get_exercise_session_keys(current_user.id, challenge.id)
+
+    displayed_hint_key = session_keys["displayed_hint"]
+
+    hint_usage_key = session_keys["hints_used"]
+
+    run_code_usage_key = session_keys["run_code_uses"]
+
+    if request.method == "GET":
+        form.submitted_code.data = challenge.starter_code
+
+    submitted_code = form.submitted_code.data or challenge.starter_code
+
+    if request.method == "POST":
+        if not form.validate_on_submit():
+            flash(
+                "The challenge could not be submitted. "
+                "Please check your code and try again.",
+                "error"
+            )
+
+            return render_daily_challenge_page(
+                challenge,
+                form=form,
+                submitted_code=submitted_code
+            )
+        submitted_code = form.submitted_code.data or ""
+
+        hints_used_this_attempt = session.get(hint_usage_key, 0)
+
+        run_code_uses_this_attempt = session.get(run_code_usage_key, 0)
+
+        result = test_solution(
+            code=submitted_code,
+            test_code=challenge.test_code
+        )
+
+        passed = False
+        record_attempt = True
+        progress_before = None
+
+        if result.status == "success":
+            # capture the badge state before saving the newly completed challenge
+            progress_before = build_daily_challenge_progress(current_user.id)
+
+            feedback = "Challenge completed! Well done! :)"
+
+            feedback_type = "success"
+            passed = True
+
+        elif result.status == "incorrect_solution":
+            feedback = (
+                "The program still fails one or more "
+                "tested behaviours. Keep tracing the "
+                "shared logic and try again."
+            )
+            feedback_type = "warning"
+
+        elif result.status == "learner_error":
+            error_type = result.error_type or "Error"
+
+            error_message = result.error_message or "The code could not be executed."
+
+            feedback = (
+                f"Your code produced an error: "
+                f"{error_type}: {error_message}. "
+                "Try again!"
+            )
+            feedback_type = "error"
+
+        elif result.status == "input_not_supported":
+            feedback = (
+                "Interactive input is not supported. "
+                "Replace input() temporarily with a "
+                "test value."
+            )
+            feedback_type = "error"
+
+        elif result.status == "timeout":
+            feedback = (
+                "Execution stopped because the code "
+                "exceeded the time limit. Check for an "
+                "infinite loop or code that does not finish."
+            )
+            feedback_type = "error"
+
+        elif result.status == "output_limit":
+            feedback = (
+                "Execution stopped because the code "
+                "produced too much console output. "
+                "Check for a loop that repeatedly prints."
+            )
+            feedback_type = "error"
+
+        elif result.status == "test_error":
+            feedback = (
+                "CodeGuide could not complete the "
+                "challenge tests. Please try again."
+            )
+            feedback_type = "error"
+
+            # a problem with the generated tests should not count against the learner
+            record_attempt = False
+
+        elif result.status == "internal_error":
+            feedback = (
+                "CodeGuide could not complete the code "
+                "check. Please try again."
+            )
+            feedback_type = "error"
+
+            # a technical execution problem should not count as an attempt
+            record_attempt = False
+
+        else:
+            feedback = (
+                "CodeGuide received an unexpected "
+                "execution result. Please try again."
+            )
+            feedback_type = "error"
+            record_attempt = False
+
+        if record_attempt:
+            attempt = Attempt(
+                user_id=current_user.id,
+                exercise_id=challenge.id,
+                submitted_code=submitted_code,
+                passed=passed,
+                feedback=feedback,
+                feedback_type=feedback_type,
+                hints_used=hints_used_this_attempt,
+                run_code_uses=run_code_uses_this_attempt
+            )
+
+            db.session.add(attempt)
+            db.session.commit()
+
+            # the clue and Run Code counts belonged to the attempt that has just been submitted
+            session.pop(displayed_hint_key, None)
+            session.pop(hint_usage_key, None)
+            session.pop(run_code_usage_key, None)
+
+            if passed and progress_before is not None:
+                progress_after = (
+                    build_daily_challenge_progress(
+                        current_user.id
+                    )
+                )
+
+                previous_badge = (
+                    progress_before["badge"]["name"]
+                    if progress_before["badge"]
+                    else None
+                )
+
+                new_badge = (
+                    progress_after["badge"]["name"]
+                    if progress_after["badge"]
+                    else None
+                )
+
+                if new_badge is not None and new_badge != previous_badge:
+                    flash(f"You earned the {new_badge} Daily Challenge badge!", "success")
+
+    return render_daily_challenge_page(
+        challenge,
+        form=form,
+        submitted_code=submitted_code,
+        feedback=feedback,
+        feedback_type=feedback_type
+    )
+
+
+@app.route("/daily-challenge")
+@login_required
+def daily_challenge():
+    today = date.today()
+
+    existing_challenge = (
+        get_daily_challenge_for_date(
+            current_user.id,
+            today
+        )
+    )
+
+    if existing_challenge is not None:
+        return redirect(
+            url_for(
+                "daily_challenge_exercise",
+                exercise_id=existing_challenge.id
+            )
+        )
+
+    return render_template(
+        "daily_challenge_landing.html",
+        generate_form=GenerateDailyChallengeForm(),
+        challenge_progress=(
+            build_daily_challenge_progress(
+                current_user.id
+            )
+        ),
+        header_title="Daily Challenge",
+        header_subtitle=""
+    )
+
+
+@app.route("/daily-challenge/generate", methods=["POST"])
+@login_required
+def generate_daily_challenge_route():
+    form = GenerateDailyChallengeForm()
+
+    if not form.validate_on_submit():
+        flash(
+            "The daily challenge could not be requested.",
+            "error"
+        )
+
+        return redirect(
+            url_for("daily_challenge")
+        )
+
+    today = date.today()
+
+    existing_challenge = (
+        get_daily_challenge_for_date(
+            current_user.id,
+            today
+        )
+    )
+
+    if existing_challenge is not None:
+        return redirect(
+            url_for(
+                "daily_challenge_exercise",
+                exercise_id=existing_challenge.id
+            )
+        )
+
+    try:
+        context = (
+            get_daily_challenge_context_via_mcp(
+                current_user.id
+            )
+        )
+
+        generated = generate_daily_challenge(
+            context
+        )
+
+        validate_daily_challenge(
+            generated
+        )
+
+        challenge = create_daily_challenge(
+            owner_user_id=current_user.id,
+            challenge_date=today,
+            challenge_focus=context[
+                "challenge_focus"
+            ],
+            generated=generated
+        )
+
+    except Exception:
+        db.session.rollback()
+
+        current_app.logger.exception(
+            "Daily challenge generation failed "
+            "for learner %s.",
+            current_user.id
+        )
+
+        flash(
+            "Today's challenge could not be generated. "
+            "Please try again.",
+            "error"
+        )
+
+        return redirect(
+            url_for("daily_challenge")
+        )
+
+    return redirect(
+        url_for(
+            "daily_challenge_exercise",
+            exercise_id=challenge.id
+        )
+    )
+
+
+@app.route("/daily-challenge/<int:exercise_id>/run", methods=["POST"])
+@login_required
+def run_daily_challenge_code(
+    exercise_id: int
+):
+    challenge = get_accessible_exercise_or_404(
+        exercise_id
+    )
+
+    if not challenge.is_challenge:
+        abort(404)
+
+    form = ExerciseCodeForm()
+
+    if not form.validate_on_submit():
+        flash(
+            "The code could not be run. "
+            "Please check the editor and try again.",
+            "error"
+        )
+
+        return redirect(
+            url_for(
+                "daily_challenge_exercise",
+                exercise_id=challenge.id
+            )
+        )
+
+    submitted_code = (
+        form.submitted_code.data
+        or ""
+    )
+
+    session_keys = get_exercise_session_keys(
+        current_user.id,
+        challenge.id
+    )
+
+    run_code_uses_key = session_keys[
+        "run_code_uses"
+    ]
+
+    session[run_code_uses_key] = (
+        session.get(
+            run_code_uses_key,
+            0
+        )
+        + 1
+    )
+
+    execution_result = run_code(
+        submitted_code
+    )
+
+    (
+        execution_output,
+        output_was_shortened
+    ) = prepare_run_code_output(
+        execution_result
+    )
+
+    return render_daily_challenge_page(
+        challenge,
+        form=form,
+        submitted_code=submitted_code,
+        execution_result=execution_result,
+        execution_output=execution_output,
+        output_was_shortened=output_was_shortened
+    )
+
+
+@app.route(
+    "/daily-challenge/<int:exercise_id>/clue",
+    methods=["POST"]
+)
+@login_required
+def reveal_daily_challenge_clue(
+    exercise_id: int
+):
+    challenge = get_accessible_exercise_or_404(
+        exercise_id
+    )
+
+    if not challenge.is_challenge:
+        abort(404)
+
+    form = RevealChallengeClueForm()
+
+    if not form.validate_on_submit():
+        flash(
+            "The challenge clue could not be requested.",
+            "error"
+        )
+
+        return redirect(
+            url_for(
+                "daily_challenge_exercise",
+                exercise_id=challenge.id
+            )
+        )
+
+    challenge_attempts = db.session.scalars(
+        sa.select(Attempt)
+        .where(
+            Attempt.user_id == current_user.id,
+            Attempt.exercise_id == challenge.id
+        )
+        .order_by(
+            Attempt.timestamp.asc(),
+            Attempt.id.asc()
+        )
+    ).all()
+
+    challenge_completed = any(
+        attempt.passed
+        for attempt in challenge_attempts
+    )
+
+    if challenge_completed:
+        flash(
+            "This challenge has already been completed.",
+            "info"
+        )
+
+        return redirect(
+            url_for(
+                "daily_challenge_exercise",
+                exercise_id=challenge.id
+            )
+        )
+
+    failed_attempts = sum(
+        1
+        for attempt in challenge_attempts
+        if not attempt.passed
+    )
+
+    if failed_attempts < 2:
+        flash(
+            "The challenge clue unlocks after "
+            "two failed submissions.",
+            "info"
+        )
+
+        return redirect(
+            url_for(
+                "daily_challenge_exercise",
+                exercise_id=challenge.id
+            )
+        )
+
+    clue = db.session.scalar(
+        sa.select(Hint)
+        .where(
+            Hint.exercise_id == challenge.id,
+            Hint.level == 1
+        )
+    )
+
+    if clue is None:
+        flash(
+            "The challenge clue is currently unavailable.",
+            "error"
+        )
+
+        return redirect(
+            url_for(
+                "daily_challenge_exercise",
+                exercise_id=challenge.id
+            )
+        )
+
+    session_keys = get_exercise_session_keys(
+        current_user.id,
+        challenge.id
+    )
+
+    displayed_hint_key = session_keys[
+        "displayed_hint"
+    ]
+    hint_usage_key = session_keys[
+        "hints_used"
+    ]
+
+    existing_clue = session.get(
+        displayed_hint_key
+    )
+
+    # Count the clue once unless a later submission clears it.
+    if not (
+        isinstance(existing_clue, dict)
+        and existing_clue.get("source")
+        == "challenge"
+    ):
+        session[hint_usage_key] = (
+            session.get(
+                hint_usage_key,
+                0
+            )
+            + 1
+        )
+
+    session[displayed_hint_key] = {
+        "level": 1,
+        "content": clue.content,
+        "source": "challenge"
+    }
+
+    return redirect(
+        url_for(
+            "daily_challenge_exercise",
+            exercise_id=challenge.id
+        )
+    )
+
+
 @app.route('/login', methods=['GET', 'POST'])
 def login():
     if current_user.is_authenticated:
@@ -952,3 +1631,17 @@ def register():
         'registration.html',
         form=form
     )
+
+@app.context_processor
+def inject_daily_challenge_header_progress():
+    if not current_user.is_authenticated:
+        return {
+            "daily_challenge_header_progress": None
+        }
+
+    return {
+        "daily_challenge_header_progress":
+            build_daily_challenge_progress(
+                current_user.id
+            )
+    }
