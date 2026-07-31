@@ -5,6 +5,7 @@ Flask-WTF
 WTForms
 Flask-Login
 python-dotenv
+Werkzeug
 email-validator
 openai
 mcp[cli]==1.28.1
