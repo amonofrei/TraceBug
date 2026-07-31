@@ -359,7 +359,7 @@ def exercise(exercise_id):
     exercise = get_accessible_exercise_or_404(exercise_id)
 
     if exercise.is_challenge:
-        return redirect(url_for("daily_challenge_exercise"), exercise_id=exercise.id)
+        return redirect(url_for("daily_challenge_exercise", exercise_id=exercise.id))
 
     generated_exercises = []
 
@@ -723,7 +723,7 @@ def attempts():
 
     return render_template(
         'attempts.html',
-        header_title='Your Attempt History',
+        header_title='Your Last 10 Attempts',
         attempts=latest_attempts,
         header_subtitle=""
     )

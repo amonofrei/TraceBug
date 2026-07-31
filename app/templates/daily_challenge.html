@@ -4,11 +4,10 @@
 
 <section class="page-header">
     <div class="daily-challenge-title-row">
-        <h3>{{ challenge.title }}</h3>
-
         <span class="daily-challenge-label">
             Daily Challenge
         </span>
+        <h3>{{ challenge.title }}</h3>
 
         {% if challenge.difficulty %}
             <span class="difficulty-badge
@@ -70,7 +69,7 @@
 
         <div class="workspace-section">
             <div class="workspace-header">
-                <span>Python Editor</span>
+                <span>Editor</span>
 
                 <span class="workspace-file-label">
                     Python
@@ -118,10 +117,6 @@
     <div class="workspace-section output-section">
         <div class="workspace-header">
             <span>Console</span>
-
-            <span class="workspace-file-label">
-                Run Code output
-            </span>
         </div>
 
         <div class="execution-console">
