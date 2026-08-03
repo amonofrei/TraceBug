@@ -1,18 +1,17 @@
 {% extends "base.html" %}
 
-{% block title %}Welcome to CodeGuide{% endblock %}
+{% block title %}Welcome to TraceBug{% endblock %}
 
 {% block content %}
 
 <section class="home-hero">
     <div class="home-text">
-        <h2>Debugging does not have to feel overwhelming.</h2>
+        <h2>Debug with purpose</h2>
         <p>
-            Learning to code can feel exciting at first, but debugging is often where things become frustrating.
-            When code does not work as expected, it can be difficult to know where to start, what to check, or why the error is happening.
+            Work with faulty Python programs, test your idea, and use graduated guidance when needed.
         </p>
         <p>
-            CodeGuide makes this process less overwhelming by helping learners practise debugging step by step, with feedback and guidance along the way.
+            After completing each exercise, review the underlying bug and understand the reasoning behind the fix.
         </p>
     </div>
 
@@ -24,14 +23,12 @@
 
 <section class="home-section reverse">
     <div class="home-text">
-        <h2>Debugging is more than fixing errors.</h2>
+        <h2>Understand your debugging process</h2>
         <p>
-            Each bug is a chance to understand how your code really works. By practising debugging,
-            learners can build problem-solving skills, improve logical thinking, and become more confident
-            when reading, testing, and correcting code.
+            TraceBug records your attempts, code changes, and hint use to show how your solution developed.
         </p>
         <p>
-            Instead of feeling stuck, you can learn how to break the problem down, follow the code step by step, and find your way to the solution.
+            Your debugging profile highlights progress, strengths, and recurring difficulties across different topics and bug types.
         </p>
     </div>
 
@@ -43,16 +40,15 @@
 
 <section class="home-section">
     <div class="home-text">
-        <h2>Start building your debugging skills today.</h2>
+        <h2>Apply your skills in new contexts</h2>
         <p>
-            CodeGuide gives you a space to practise Python debugging at your own pace, with exercises,
-            feedback, and hints designed to guide you rather than simply give you the answer.
+            Strengthen your debugging skills through core exercises, personalised transfer practice,
+            and larger daily challenges.
         </p>
         <p>
-            It is free, now and always.
+            Each activity helps you apply previous learning, investigate unfamiliar problems,
+            and build confidence in solving Python bugs independently.
         </p>
-
-        <a href="{{ url_for('topics') }}" class="btn start-btn">Start Practising</a>
     </div>
 
     <div class="home-image">
@@ -61,4 +57,8 @@
     </div>
 
 </section>
+
+<div class="start-button-container">
+    <a href="{{ url_for('topics') }}" class="btn start-btn">Start Debugging</a>
+</div>
 {% endblock %}

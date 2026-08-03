@@ -286,7 +286,7 @@ def render_daily_challenge_page(
                 current_user.id
             )
         ),
-        header_title="Daily Challenge",
+        header_title="Your Daily Challenge",
         header_subtitle=""
     )
 
@@ -995,7 +995,7 @@ def debugging_profile():
         'debugging_profile.html',
         profile=profile,
         header_title='Your Debugging Profile',
-        header_subtitle="",
+        header_subtitle="Review your progress, strengths, and recurring difficulties.",
         summary_form=summary_form,
         ai_summary=ai_summary
     )
@@ -1277,7 +1277,7 @@ def daily_challenge():
                 current_user.id
             )
         ),
-        header_title="Daily Challenge",
+        header_title="Your Daily Challenge",
         header_subtitle=""
     )
 

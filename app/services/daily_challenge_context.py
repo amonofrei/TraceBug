@@ -27,6 +27,12 @@ MAX_RECENT_CHALLENGES = 5
 def build_daily_challenge_context(user_id: int) -> dict[str, Any]:
     profile = build_debugging_profile(user_id)
 
+    target_difficulty = (
+        "Medium"
+        if profile["has_core_activity"]
+        else "Easy"
+    )
+
     candidate_ids: list[int] = []
 
     # prioritise exercises from the learner's identified practice areas
@@ -43,12 +49,15 @@ def build_daily_challenge_context(user_id: int) -> dict[str, Any]:
         if len(candidate_ids) >= MAX_FOCUS_EXERCISES:
             break
 
-    # fall back to core exercises when there is not enough profile evidence to identify improvement areas
+    # fallback to core exercises when there is not enough profile evidence to identify improvement areas
     if len(candidate_ids) < MAX_FOCUS_EXERCISES:
         fallback_exercises = db.session.scalars(
             sa.select(Exercise)
             .where(
-                Exercise.exercise_type == "standard"
+                Exercise.exercise_type == "standard",
+                Exercise.topic_id.is_not(None),
+                Exercise.bug_type.is_not(None),
+                Exercise.learning_goal.is_not(None)
             )
             .order_by(
                 Exercise.id.asc()
@@ -145,7 +154,7 @@ def build_daily_challenge_context(user_id: int) -> dict[str, Any]:
                 "bug_type": selected_exercise.bug_type,
                 "learning_goal": selected_exercise.learning_goal,
                 "skill_area": selected_skill_area,
-                "target_difficulty": "Medium"
+                "target_difficulty": target_difficulty
         },
         "recent_challenges": [
             {

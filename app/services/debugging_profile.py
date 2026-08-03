@@ -278,6 +278,10 @@ def build_transfer_practice_profile(
             "achieved": completed_without_hints >= 1
         },
         {
+            "name": "First transfer activity completed on the first attempt.",
+            "achieved": first_attempt_solves >= 1
+        },
+        {
             "name": "Three transfer activities completed",
             "achieved": completed_count >= 3
         }
@@ -580,6 +584,7 @@ def build_debugging_profile(user_id: int) -> dict:
         "topics_completed": len(completed_topic_ids),
         "first_attempt_solves": first_attempt_solves,
         "independent_solves": independent_solves,
+        "solved_after_failure": solved_after_failure,
         "total_hints_used": sum(
             attempt.hints_used or 0
             for attempt in attempts

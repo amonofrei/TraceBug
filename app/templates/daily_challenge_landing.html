@@ -11,6 +11,8 @@
         </span>
     </div>
 
+    <hr>
+
     <p>
         Debug a larger Python program containing one root-cause
         logic bug that affects several tested behaviours.
@@ -24,6 +26,8 @@
 
 <section class="exercise-panel">
     <h2>Your Challenge Progress</h2>
+
+    <hr>
 
     <div class="challenge-progress-grid">
         <div class="profile-summary-card">
@@ -71,12 +75,15 @@
 <section class="exercise-panel">
     <h2>Today’s Challenge</h2>
 
+    <hr>
+
     <p>
         Generate your challenge when you are ready. Refreshing the
         page will not create another challenge for the same day.
     </p>
 
     <form
+        class="daily-challenge-generate-form"
         method="post"
         action="{{ url_for('generate_daily_challenge_route') }}">
         {{ generate_form.hidden_tag() }}

@@ -62,7 +62,7 @@
     </p>
 
     <p class="profile-exercise-links">
-        Based on Exercise:
+        <strong>Based on Exercise:</strong>
             <a href="{{ url_for('exercise', exercise_id=exercise.transfer_metadata.source_exercise_id) }}">
                 {{ exercise.transfer_metadata.source_exercise.title }}
             </a>
@@ -71,12 +71,18 @@
 {% endif %}
 
 <section class="exercise-panel">
-    <h4>Expected Behaviour:</h4>
+    <h4>Expected Behaviour</h4>
+
+    <hr>
+
     <p>{{ exercise.expected_behaviour }}</p>
 </section>
 
 <section class="exercise-panel">
     <h4>Code to Debug</h4>
+
+    <hr>
+
     <pre class="starter-code"><code>{{ exercise.starter_code }}</code></pre>
 </section>
 
@@ -206,6 +212,8 @@
             {% endif %}
         </h4>
 
+        <hr>
+
         <p>
             Generate a new exercise that uses the same debugging
             concept in a different scenario.
@@ -229,6 +237,8 @@
             Your Generated Exercises
             ({{ generated_exercises|length }})
         </h4>
+
+        <hr>
 
         <p>
             Revisit any similar exercises previously generated

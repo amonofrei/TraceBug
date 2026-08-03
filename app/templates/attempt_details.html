@@ -32,6 +32,8 @@
 <section class="exercise-panel">
     <h4>Submitted Code</h4>
 
+    <hr>
+
     <pre class="starter-code"><code>{{ attempt.submitted_code }}</code></pre>
 </section>
 
@@ -53,6 +55,8 @@
             Changes from Attempt
             {{ attempt.previous_attempt_number }}
         </h4>
+
+        <hr>
 
         {% if attempt.code_diff %}
             <pre class="diff-view">{% for line in attempt.code_diff -%}

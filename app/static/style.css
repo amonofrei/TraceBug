@@ -211,10 +211,6 @@ nav a:hover {
     text-decoration: underline;
 }
 
-hr {
-    border-color: #374151;
-}
-
 nav {
     background-color: #334155;
     padding: 12px 16px;
@@ -314,6 +310,10 @@ nav {
         linear-gradient(#312e81, #312e81) padding-box,
         linear-gradient(135deg, #a78bfa, #38bdf8) border-box;
     color: #cbd5e1;
+}
+
+.start-button-container {
+    text-align: center;
 }
 
 .hint-button {
@@ -581,13 +581,14 @@ nav {
 }
 
 .exercise-panel-special {
-    max-width: 600px;
+    max-width: 900px;
     margin: 1.5rem auto;
     background-color: rgba(168, 85, 247, 0.18);
     border: 1px solid #475569;
     border-radius: 10px;
     padding: 1rem;
     color: #f8fafc;
+    text-align: center;
 }
 
 /* Exercise title */
@@ -664,11 +665,13 @@ nav {
 
 /* Separator */
 hr {
-    border: none;
-    height: 1px;
-    background-color: #8b5cf6;
-    margin: 1rem auto;
-    max-width: 900px;
+    width: 100%;
+    height: 0;
+    margin: 1rem 0;
+    border: 0;
+    border-top: 1px solid rgba(139, 92, 246, 0.7);
+    background: none;
+    opacity: 1;
 }
 
 /* ################################################# */
@@ -928,17 +931,29 @@ hr {
 /* Hint box - heading and hint button on the same row */
 
 .hint-title-row {
-    display: flex;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
     align-items: center;
-    gap: 1.25rem;
-    margin-bottom: 1rem;
+    margin-bottom: 0;
 }
 
 .hint-title-row h4 {
+    grid-column: 1;
     margin: 0;
 }
 
 .hint-title-row form {
+    grid-column: 2;
+    justify-content: center;
+    display: flex;
+    align-items: center;
+    margin: 0;
+}
+
+.hint-title-row .hint-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     margin: 0;
 }
 
@@ -991,20 +1006,43 @@ hr {
 
 .profile-summary-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 1rem;
+    margin: 1.5rem 0;
 }
 
 .profile-summary-card {
     text-align: center;
 }
 
-.profile-summary-card h3 {
-    margin-bottom: 0.25rem;
+.profile-summary-card {
+    text-align: center;
 }
 
-.profile-stat + .profile-stat {
-    margin-top: 1rem;
+.profile-summary-grid .profile-summary-card {
+    margin: 0;
+    min-height: 125px;
+    padding: 1.25rem;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    background: linear-gradient(145deg, #1e1b4b, #172554);
+    border: 1px solid #4f46e5;
+    border-radius: 10px;
+}
+
+.profile-summary-grid .profile-summary-card h3 {
+    margin: 0 0 0.4rem;
+    color: #c4b5fd;
+    font-size: 2rem;
+}
+
+.profile-summary-grid .profile-summary-card p {
+    margin: 0;
+    color: #cbd5e1;
 }
 
 @media (max-width: 700px) {
@@ -1012,6 +1050,11 @@ hr {
     .milestone-grid {
         grid-template-columns: 1fr;
     }
+}
+
+.challenge-progress-grid .profile-summary-card .challenge-badge {
+    display: inline-flex;
+    margin-bottom: 0.45rem;
 }
 
 /* Milestones section */
@@ -1121,6 +1164,10 @@ hr {
         linear-gradient(135deg, #a78bfa, #38bdf8) border-box;
 }
 
+.ai-profile-summary form {
+    text-align: center;
+}
+
 
 /* ################################################# */
 
@@ -1196,12 +1243,6 @@ hr {
 .debugging-profile-page .profile-exercise-links li {
     margin-bottom: 0.45rem;
     line-height: 1.5;
-}
-
-.debugging-profile-page hr {
-    margin: 1.5rem 0;
-    border: 0;
-    border-top: 1px solid #475569;
 }
 
 .debugging-profile-page .ai-profile-summary {
@@ -1373,11 +1414,17 @@ hr {
 
 .exercise-form-actions {
     display: flex;
+    justify-content: center;
     flex-wrap: wrap;
     gap: 12px;
     padding: 16px;
+    align-items: center;
     background-color: #293548;
     border-top: 1px solid #475569;
+}
+
+.exercise-form-actions .exercise-button {
+    margin: 0;
 }
 
 .execution-console {
@@ -1546,6 +1593,11 @@ textarea.workspace-editor {
     }
 }
 
+.similar-problem-panel form {
+    display: flex;
+    justify-content: center;
+}
+
 /* ################################################# */
 
 /* Generated exercise title and label */
@@ -1553,6 +1605,7 @@ textarea.workspace-editor {
 .generated-exercise-label {
     display: inline-block;
     margin-left: 8px;
+    margin-right: 8px;
     padding: 4px 9px;
     border: 1px solid #818cf8;
     border-radius: 999px;
@@ -1572,14 +1625,14 @@ textarea.workspace-editor {
 
 /* ################################################# */
 
-/* Transfer practice profile */
+/* Profile statistic grids */
 
 .transfer-practice-panel {
     background-color: rgba(168, 85, 247, 0.12);
     border-color: #8b5cf6;
 }
 
-.transfer-summary-grid {
+.profile-stat-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 1rem;
@@ -1587,7 +1640,7 @@ textarea.workspace-editor {
 }
 
 @media (max-width: 700px) {
-    .transfer-summary-grid {
+    .profile-stat-grid {
         grid-template-columns: 1fr;
     }
 }
@@ -1611,6 +1664,8 @@ textarea.workspace-editor {
 
 .daily-challenge-label {
     display: inline-block;
+    margin-left: 8px;
+    margin-right: 8px;
     padding: 4px 9px;
     border: 1px solid #f59e0b;
     border-radius: 999px;
@@ -1657,6 +1712,19 @@ textarea.workspace-editor {
     background-color: rgba(34, 197, 94, 0.09);
     text-align: center;
 }
+
+.daily-challenge-generate-form {
+    text-align: center;
+    display: flex;
+    justify-content: center;
+}
+
+.daily-challenge-clue-form {
+    display: flex;
+    justify-content: center;
+}
+
+/* ################################################# */
 
 /* Daily challenge achievement badges */
 
@@ -1827,4 +1895,275 @@ textarea.workspace-editor {
         padding: 0.34rem 0.58rem;
         font-size: 0.68rem;
     }
+}
+
+form .exercise-button,
+form .hint-button,
+form .start-btn,
+form .topic-button {
+    display: block;
+    width: fit-content;
+}
+
+/* ################################################# */
+
+/* Logo, page title and subtitle*/
+
+.site-logo-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 0;
+    text-decoration: none;
+}
+
+.site-logo {
+    display: block;
+    width: 180px;
+    height: 40px;
+    object-fit: contain;
+}
+
+.site-page-title {
+    margin: 0.35rem 0 0;
+    font-size: clamp(1.25rem, 2vw, 1.7rem);
+    line-height: 1.2;
+}
+
+.site-header-subtitle {
+    margin: 0.2rem 0 0;
+    font-size: 0.95rem;
+}
+
+.site-header-text {
+    min-width: 0;
+    text-align: center;
+}
+
+.site-header-text p {
+    margin: 0.25rem 0 0;
+}
+
+/* For mobile */
+
+@media (max-width: 768px) {
+    .site-logo {
+        width: 150px;
+        height: 34px;
+    }
+
+    .site-page-title {
+        font-size: 1.25rem;
+    }
+
+    .site-header-subtitle {
+        font-size: 0.85rem;
+    }
+}
+
+/* ################################################# */
+
+/* Site footer */
+
+.site-footer {
+    margin-top: 3rem;
+    padding: 1.25rem 1.5rem;
+    border-top: 1px solid #334155;
+    text-align: center;
+    color: #94a3b8;
+    font-size: 0.85rem;
+}
+
+.site-footer p {
+    margin: 0;
+}
+
+/* ################################################# */
+
+/* Challenge path */
+
+.challenge-path-panel {
+    margin-top: 3rem;
+    padding: 1.5rem;
+    background-color: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 10px;
+}
+
+.challenge-path-heading {
+    margin-bottom: 1.25rem;
+    text-align: center;
+}
+
+.challenge-path-heading h2 {
+    margin-bottom: 0.25rem;
+    color: #e5e7eb;
+    font-size: 1.35rem;
+}
+
+.challenge-path-heading p {
+    margin: 0;
+    color: #94a3b8;
+}
+
+.challenge-path-scroll {
+    overflow: visible;
+    padding: 0.5rem 0 1rem;
+}
+
+.challenge-path {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    min-width: 0;
+}
+
+.challenge-path-row {
+    display: flex;
+    align-items: flex-start;
+    width: 100%;
+}
+
+.challenge-path-row-reverse {
+    flex-direction: row-reverse;
+}
+
+.challenge-path-row-wrapper {
+    position: relative;
+    padding-bottom: 1.5rem;
+}
+
+.challenge-path-row-wrapper:last-child {
+    padding-bottom: 0;
+}
+
+.challenge-path-row {
+    position: relative;
+    z-index: 1;
+}
+
+.challenge-path-turn {
+    position: absolute;
+    top: 20px;
+    bottom: -20px;
+    width: 38px;
+    box-sizing: border-box;
+    border-top: 4px solid #334155;
+    border-bottom: 4px solid #334155;
+    z-index: 0;
+}
+
+.challenge-path-turn-right {
+    right: 0;
+    border-right: 4px solid #334155;
+    border-radius: 0 14px 14px 0;
+}
+
+.challenge-path-turn-left {
+    left: 0;
+    border-left: 4px solid #334155;
+    border-radius: 14px 0 0 14px;
+}
+
+.challenge-path-turn.is-complete {
+    border-color: #8b5cf6;
+}
+
+.challenge-path-step {
+    width: 76px;
+    flex-shrink: 0;
+    text-align: center;
+}
+
+.challenge-path-line {
+    flex: 1;
+    height: 4px;
+    margin-top: 18px;
+    background-color: #334155;
+    border-radius: 999px;
+}
+
+.challenge-path-line.is-complete {
+    background: linear-gradient(90deg, #8b5cf6, #38bdf8);
+}
+
+.challenge-path-marker {
+    display: flex;
+    width: 40px;
+    height: 40px;
+    margin: 0 auto;
+    align-items: center;
+    justify-content: center;
+    background-color: #1e293b;
+    border: 2px solid #475569;
+    border-radius: 50%;
+    color: #94a3b8;
+    font-weight: 700;
+}
+
+.challenge-path-step.is-complete .challenge-path-marker {
+    background:
+        linear-gradient(#1e1b4b, #1e1b4b) padding-box,
+        linear-gradient(135deg, #8b5cf6, #38bdf8) border-box;
+    border-color: transparent;
+    color: #e5e7eb;
+}
+
+.challenge-path-step.is-current .challenge-path-marker {
+    box-shadow:
+        0 0 0 4px rgba(139, 92, 246, 0.18),
+        0 0 16px rgba(56, 189, 248, 0.45);
+}
+
+.challenge-path-label {
+    margin-top: 0.55rem;
+    color: #94a3b8;
+    font-size: 0.75rem;
+    line-height: 1.3;
+}
+
+.challenge-path-row:not(.challenge-path-row-reverse)
+.challenge-path-step:last-child .challenge-path-label {
+    transform: translateX(-10px);
+}
+
+.challenge-path-row-reverse
+.challenge-path-step:last-child .challenge-path-label {
+    transform: translateX(10px);
+}
+
+
+.challenge-path-label strong,
+.challenge-path-label span {
+    display: block;
+}
+
+.challenge-path-step.is-complete .challenge-path-label {
+    color: #cbd5e1;
+}
+
+.challenge-path-label strong {
+    color: #c4b5fd;
+    font-size: 0.8rem;
+}
+
+/* ################################################# */
+
+/* Authentication/Login switch */
+
+.auth-switch {
+    margin: 1.25rem 0 0;
+    text-align: center;
+    color: #cbd5e1;
+}
+
+.auth-switch a {
+    color: #a5b4fc;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.auth-switch a:hover {
+    color: #c4b5fd;
+    text-decoration: underline;
 }

@@ -10,6 +10,13 @@
                 Debugging Journey for Exercise: {{ exercise.title }}<span class="generated-exercise-label">
                     Transfer Practice</span>
             </h3>
+
+        {% elif exercise.is_challenge %}
+            <h3 class="generated-exercise-title">
+                Debugging Journey for Exercise: {{ exercise.title }}<span class="daily-challenge-label">Daily Challenge</span>
+
+            </h3>
+
         {% else %}
             <h3>
                 Debugging Journey for Exercise
@@ -104,6 +111,9 @@
                     Previous Attempts for Exercise: {{ exercise.title }}<span class="generated-exercise-label">
                     Transfer Practice</span>
 
+                {% elif exercise.is_challenge %}
+                    Previous Attempts for Exercise: {{ exercise.title }}<span class="daily-challenge-label">Daily Challenge</span>
+
                 {% else %}
                     Previous Attempts for Exercise: {{exercise.exercise_number }}
                 {% endif %}
@@ -172,7 +182,7 @@
                         </div>
                     {% else %}
                         <p class="first-attempt-note">
-                            This was the first submitted attempt.
+                            <i>This was the first submitted attempt.</i>
                         </p>
                     {% endif %}
                 </div>

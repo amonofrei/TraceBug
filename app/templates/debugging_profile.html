@@ -5,15 +5,6 @@
 <div class="debugging-profile-page">
 
 {% if profile.has_core_activity %}
-    <section class="exercise-panel-special">
-    <p>
-        Core exercise progress and transfer practice are shown
-        separately. Curriculum progress, strengths, and areas to
-        improve are calculated from core topic exercises, while
-        generated activities are summarised in the Transfer Practice
-        section below.
-    </p>
-</section>
 
 <section class="profile-summary-grid">
     <div class="exercise-panel profile-summary-card">
@@ -38,36 +29,47 @@
 </section>
 
 <section class="exercise-panel">
-    <h2>Completed Exercises</h2>
+    <h2>Completed Core Exercises</h2>
 
-    <p>
-        <strong>Easy:</strong>
-        {{ profile.difficulty_completed.Easy }}
-    </p>
+    <hr>
 
-    <p>
-        <strong>Medium:</strong>
-        {{ profile.difficulty_completed.Medium }}
-    </p>
+    <div class="profile-stat-grid">
+        <div class="profile-summary-card">
+            <h3>{{ profile.difficulty_completed.Easy }}</h3>
+            <p>Easy</p>
+        </div>
 
-    <p>
-        <strong>Hard:</strong>
-        {{ profile.difficulty_completed.Hard }}
-    </p>
+        <div class="profile-summary-card">
+            <h3>{{ profile.difficulty_completed.Medium }}</h3>
+            <p>Medium</p>
+        </div>
 
-    <p>
-        <strong>First-attempt solves:</strong>
-        {{ profile.first_attempt_solves }}
-    </p>
+        <div class="profile-summary-card">
+            <h3>{{ profile.difficulty_completed.Hard }}</h3>
+            <p>Hard</p>
+        </div>
 
-    <p>
-        <strong>Independent solves:</strong>
-        {{ profile.independent_solves }}
-    </p>
+        <div class="profile-summary-card">
+            <h3>{{ profile.first_attempt_solves }}</h3>
+            <p>First-attempt solves</p>
+        </div>
+
+        <div class="profile-summary-card">
+            <h3>{{ profile.independent_solves }}</h3>
+            <p>Independent solves</p>
+        </div>
+
+        <div class="profile-summary-card">
+            <h3>{{ profile.solved_after_failure }}</h3>
+            <p>Solved after a failed attempt</p>
+        </div>
+    </div>
 </section>
 
 <section class="exercise-panel">
-    <h2>Milestones</h2>
+    <h2>Core Exercise Milestones</h2>
+
+    <hr>
 
     <div class="milestone-grid">
         {% for milestone in profile.milestones %}
@@ -102,6 +104,10 @@
 
 <section class="exercise-panel skills-panel">
     <h2>Skills Demonstrated</h2>
+
+    <hr>
+
+    <p><i>This is based on core exercises only.</i></p>
 
     {% if profile.strengths %}
         {% for strength in profile.strengths %}
@@ -143,6 +149,10 @@
 
 <section class="exercise-panel practice-panel">
     <h2>Suggested Practice Areas</h2>
+
+    <hr>
+
+    <p><i>This is based on core exercises only.</i></p>
 
     {% if profile.areas_to_improve %}
         {% for area in profile.areas_to_improve %}
@@ -209,12 +219,14 @@
     <section class="exercise-panel transfer-practice-panel">
         <h2>Transfer Practice</h2>
 
-        <p>
-            These generated activities provide additional practice
-            and are shown separately from your core topic progress.
-        </p>
+        <hr>
 
-        <div class="transfer-summary-grid">
+        <p><i>
+            These generated activities provide additional practice
+            and are separate from your core progress.
+        </i></p>
+
+        <div class="profile-stat-grid">
             <div class="profile-summary-card">
                 <h3>
                     {{ profile.transfer_practice.generated }}
@@ -268,6 +280,8 @@
     <section class="exercise-panel">
         <h2>Transfer Practice Milestones</h2>
 
+        <hr>
+
         <div class="milestone-grid">
             {% for milestone in
                 profile.transfer_practice.milestones
@@ -307,15 +321,17 @@
 <section class="exercise-panel ai-profile-summary">
     <h2>AI Progress Summary</h2>
 
+    <hr>
+
     {% if ai_summary %}
         <div class="profile-summary-content">
             <p>{{ ai_summary }}</p>
         </div>
     {% elif profile.has_attempt_activity %}
-        <p>
+        <p><i>
             Generate a personalised summary of your current progress,
             strengths, and suggested next focus.
-        </p>
+        </i></p>
     {% else %}
         <p>
             Complete some exercises to unlock a personalised
