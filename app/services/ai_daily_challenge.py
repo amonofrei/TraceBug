@@ -56,6 +56,24 @@ Requirements:
   logic without naming the exact faulty line or correction.
 - The bug explanation and reference solution are internal and will only be shown
   after successful completion.
+- starter_code and reference_solution must contain only the program.
+- Place all tests exclusively in test_code.
+- The test_code field must contain between five and eight top-level
+  assert statements and nothing else.
+- Do not include variable assignments, imports, function definitions,
+  loops, comments, or setup statements in test_code.
+- Inline all test inputs directly inside each assertion so that every
+  assertion can run independently.
+- Do not include assertions, test setup, or test calls in either field.
+- Design at least three distinct assertions whose results are directly
+  affected by the same root-cause bug.
+- Before returning the JSON, verify that the starter code fails at
+  least three assertions and that the reference solution passes all
+  assertions.
+- Do not include assertions that merely repeat the same input and
+  expected result in slightly different forms.
+- The reference solution must execute successfully and pass every
+  assertion exactly as written.
 - Do not include Markdown code fences.
 - Return only valid JSON with exactly the required structure.
 

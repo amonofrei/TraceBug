@@ -52,9 +52,19 @@ def validate_daily_challenge(generated: dict[str, Any]) -> None:
         )
 
         if reference_result.status != "success":
+            error_details = " ".join(
+                part
+                for part in(
+                    reference_result.error_type,
+                    reference_result.error_message
+                )
+                if part
+            )
             raise ValueError(
-                "The reference solution failed an individual "
-                "challenge assertion."
+                "The reference solution failed this assertion: "
+                f"{assertion}. "
+                f"Status: {reference_result.status}. "
+                f"{error_details or 'No execution details were returned.'}"
             )
 
         if starter_result.status == "incorrect_solution":

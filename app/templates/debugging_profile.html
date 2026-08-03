@@ -7,28 +7,28 @@
 {% if profile.has_core_activity %}
 
 <section class="profile-summary-grid">
-    <div class="exercise-panel profile-summary-card">
+    <div class="profile-text exercise-panel profile-summary-card">
         <h3>{{ profile.total_solved }}</h3>
         <p>Exercises solved</p>
     </div>
 
-    <div class="exercise-panel profile-summary-card">
+    <div class="profile-text exercise-panel profile-summary-card">
         <h3>{{ profile.topics_completed }}</h3>
         <p>Topics completed</p>
     </div>
 
-    <div class="exercise-panel profile-summary-card">
+    <div class="profile-text exercise-panel profile-summary-card">
         <h3>{{ profile.total_attempts }}</h3>
         <p>Total attempts</p>
     </div>
 
-    <div class="exercise-panel profile-summary-card">
+    <div class="profile-text exercise-panel profile-summary-card">
         <h3>{{ profile.total_hints_used }}</h3>
         <p>Hints used</p>
     </div>
 </section>
 
-<section class="exercise-panel">
+<section class="profile-text exercise-panel">
     <h2>Completed Core Exercises</h2>
 
     <hr>
@@ -66,7 +66,7 @@
     </div>
 </section>
 
-<section class="exercise-panel">
+<section class="profile-text exercise-panel">
     <h2>Core Exercise Milestones</h2>
 
     <hr>
@@ -103,7 +103,9 @@
 </section>
 
 <section class="exercise-panel skills-panel">
-    <h2>Skills Demonstrated</h2>
+    <div class="profile-title-row">
+        <h2>Skills Demonstrated</h2>
+    </div>
 
     <hr>
 
@@ -148,7 +150,9 @@
 </section>
 
 <section class="exercise-panel practice-panel">
-    <h2>Suggested Practice Areas</h2>
+    <div class="profile-title-row">
+        <h2>Suggested Practice Areas</h2>
+    </div>
 
     <hr>
 
@@ -202,7 +206,7 @@
 
 {% else %}
 
-<section class="exercise-panel">
+<section class="profile-text exercise-panel">
     <p>
         Complete some core topic exercises to begin building your
         core debugging profile.
@@ -216,7 +220,7 @@
 {% endif %}
 
 {% if profile.transfer_practice.has_activity %}
-    <section class="exercise-panel transfer-practice-panel">
+    <section class="profile-text exercise-panel transfer-practice-panel">
         <h2>Transfer Practice</h2>
 
         <hr>
@@ -277,7 +281,7 @@
         </div>
     </section>
 
-    <section class="exercise-panel">
+    <section class="profile-text exercise-panel">
         <h2>Transfer Practice Milestones</h2>
 
         <hr>
@@ -318,7 +322,7 @@
     </section>
 {% endif %}
 
-<section class="exercise-panel ai-profile-summary">
+<section class="profile-title-row exercise-panel ai-profile-summary">
     <h2>AI Progress Summary</h2>
 
     <hr>

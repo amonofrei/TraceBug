@@ -52,7 +52,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                                   'condition.',
                  'common_misconception': 'The learner may treat and/or as interchangeable instead of tracing the truth '
                                          'table.',
-                 'bug_explanation': 'The bug was that the condition required both values to be true. The expected '
+                 'bug_explanation': 'The condition required both values to be true. The expected '
                                     'behaviour allowed the discount when either qualifying condition was true.',
                  'hints': [{'level': 1, 'content': 'Think about whether one reason for a discount is enough.'},
                            {'level': 2,
@@ -79,7 +79,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Practise matching each branch of a conditional to the value it should return.',
                  'common_misconception': 'The learner may read the comparison correctly but not check whether the '
                                          'matching return statement fits that branch.',
-                 'bug_explanation': 'The bug was that the function returned the smaller value for the branch where the '
+                 'bug_explanation': 'The function returned the smaller value for the branch where the '
                                     'second number was larger. The branch logic and return values needed to agree with '
                                     'the goal of returning the larger number.',
                  'hints': [{'level': 1,
@@ -111,7 +111,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                                   'range.',
                  'common_misconception': 'The learner may check values clearly inside each range but miss the exact '
                                          'value where the category changes.',
-                 'bug_explanation': 'The bug was that the hot range did not include 25. The condition needed to '
+                 'bug_explanation': 'The hot range did not include 25. The condition needed to '
                                     'include the first value that should be classified as hot.',
                  'hints': [{'level': 1, 'content': 'Think about the first temperature that should count as hot.'},
                            {'level': 2, 'content': 'Trace what happens when the temperature is exactly 25.'},
@@ -137,7 +137,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand how modulo can be used to distinguish even and odd numbers.',
                  'common_misconception': 'The learner may remember that modulo is useful but confuse which remainder '
                                          'belongs to even numbers.',
-                 'bug_explanation': 'The bug was that the condition treated the odd-number remainder as even. Even '
+                 'bug_explanation': 'The condition treated the odd-number remainder as even. Even '
                                     'numbers have no remainder when divided by 2.',
                  'hints': [{'level': 1,
                             'content': 'Think about what remainder an even number leaves after division by 2.'},
@@ -168,7 +168,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Practise tracing multi-branch conditionals at category boundaries.',
                  'common_misconception': 'The learner may assume the categories are correct without checking the exact '
                                          'transition point between teenager and adult.',
-                 'bug_explanation': 'The bug was that age 18 was still being included in the teenager branch. The '
+                 'bug_explanation': 'Age 18 was still being included in the teenager branch. The '
                                     'adult range should start at 18.',
                  'hints': [{'level': 1, 'content': 'Think about the first age that should be classified as adult.'},
                            {'level': 2, 'content': 'Trace the branch taken when age is exactly 18.'},
@@ -194,7 +194,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                                   'the same time.',
                  'common_misconception': 'The learner may think one correct credential is enough because one part of '
                                          'the condition passes.',
-                 'bug_explanation': 'The bug was that the function allowed access when only one credential was '
+                 'bug_explanation': 'The function allowed access when only one credential was '
                                     'correct. The expected behaviour required both the username and password to be '
                                     'correct.',
                  'hints': [{'level': 1, 'content': 'Think about whether one correct login detail should be enough.'},
@@ -226,7 +226,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                                   'from being reached.',
                  'common_misconception': 'The learner may treat each condition separately and not notice that the '
                                          'first true branch stops the chain.',
-                 'bug_explanation': 'The bug was that the broader delivery-cost condition was checked before the more '
+                 'bug_explanation': 'The broader delivery-cost condition was checked before the more '
                                     'specific free-delivery condition. Orders of 50 or more were caught too early.',
                  'hints': [{'level': 1,
                             'content': 'Think about which order values can satisfy more than one condition.'},
@@ -255,7 +255,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Practise debugging overlapping numeric ranges in an if/elif chain.',
                  'common_misconception': 'The learner may focus on typical values and overlook the exact value where '
                                          'the next category starts.',
-                 'bug_explanation': 'The bug was that 70 was included in the pass range even though it should begin '
+                 'bug_explanation': '70 was included in the pass range even though it should begin '
                                     'the excellent range. The range boundary needed to match the category definitions.',
                  'hints': [{'level': 1, 'content': 'Think about the exact mark where excellent begins.'},
                            {'level': 2, 'content': 'Trace the value 70 through each branch in order.'},
@@ -281,7 +281,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand how grouping changes mixed and/or conditions.',
                  'common_misconception': 'The learner may read the condition in plain English rather than checking how '
                                          'Python groups the expression.',
-                 'bug_explanation': 'The bug was that a scholarship could grant access even when the user was not '
+                 'bug_explanation': 'A scholarship could grant access even when the user was not '
                                     'enrolled. The enrolled check needed to apply to both payment and scholarship '
                                     'cases.',
                  'hints': [{'level': 1,
@@ -309,7 +309,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'bug_type': 'Loop boundary',
                  'learning_goal': 'Understand how range values relate to valid list indexes.',
                  'common_misconception': 'The learner may confuse the length of a list with the final valid index.',
-                 'bug_explanation': 'The bug was that the loop tried to access one index beyond the end of the list. '
+                 'bug_explanation': 'The loop tried to access one index beyond the end of the list. '
                                     'The loop should only visit valid indexes.',
                  'hints': [{'level': 1, 'content': 'Think about the largest valid index in the list.'},
                            {'level': 2, 'content': 'Trace the final value produced by the range.'},
@@ -333,7 +333,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand how a loop condition controls which items are counted.',
                  'common_misconception': 'The learner may treat zero as positive or miss the wording greater than '
                                          'zero.',
-                 'bug_explanation': 'The bug was that zero was included in the count even though only numbers greater '
+                 'bug_explanation': 'Zero was included in the count even though only numbers greater '
                                     'than zero should count.',
                  'hints': [{'level': 1, 'content': 'Think about whether zero should be included.'},
                            {'level': 2, 'content': 'Trace the condition when number is 0.'},
@@ -356,7 +356,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'bug_type': 'While loop boundary',
                  'learning_goal': 'Practise checking whether a while loop includes the final required value.',
                  'common_misconception': 'The learner may focus on the decrement and not test the last iteration.',
-                 'bug_explanation': 'The bug was that the loop stopped before adding 1. The loop condition needed to '
+                 'bug_explanation': 'The loop stopped before adding 1. The loop condition needed to '
                                     'allow the final required value to be processed.',
                  'hints': [{'level': 1, 'content': 'Think about the last number that should appear in the result.'},
                            {'level': 2, 'content': 'Trace what happens when n becomes 1.'},
@@ -380,7 +380,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand how return placement affects whether a loop processes all items.',
                  'common_misconception': 'The learner may not realise that return immediately exits the whole '
                                          'function, not just the current loop iteration.',
-                 'bug_explanation': 'The bug was that the function returned after the first loop iteration. The result '
+                 'bug_explanation': 'The function returned after the first loop iteration. The result '
                                     'should only be returned after all numbers have been processed.',
                  'hints': [{'level': 1, 'content': 'Think about whether the loop gets to visit every number.'},
                            {'level': 2, 'content': 'Trace the function with the list [1, 2, 3].'},
@@ -404,7 +404,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand how the value passed to range controls the number of repetitions.',
                  'common_misconception': 'The learner may subtract one because indexes start at zero, even when the '
                                          'task is about the number of repetitions.',
-                 'bug_explanation': 'The bug was that the loop was set up to run fewer times than the requested count. '
+                 'bug_explanation': 'The loop was set up to run fewer times than the requested count. '
                                     'The number of loop iterations needed to match the count.',
                  'hints': [{'level': 1, 'content': 'Think about how many times the loop should run when count is 3.'},
                            {'level': 2, 'content': 'Trace the number of values produced by the range.'},
@@ -427,7 +427,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand how the initial accumulator value affects repeated multiplication.',
                  'common_misconception': 'The learner may initialise every accumulator to zero without considering the '
                                          'operation being repeated.',
-                 'bug_explanation': 'The bug was that multiplication started from zero, so the result stayed zero. For '
+                 'bug_explanation': 'Multiplication started from zero, so the result stayed zero. For '
                                     'repeated multiplication, the starting value needs to allow the product to change.',
                  'hints': [{'level': 1, 'content': 'Think about what happens when any number is multiplied by zero.'},
                            {'level': 2, 'content': 'Trace the first loop iteration for n = 3.'},
@@ -454,7 +454,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand when a function should return after checking all loop items.',
                  'common_misconception': 'The learner may place the failure return inside the loop instead of after '
                                          'all items have been checked.',
-                 'bug_explanation': 'The bug was that the function returned None after the first odd number. It needed '
+                 'bug_explanation': 'The function returned None after the first odd number. It needed '
                                     'to keep searching before deciding that no even number exists.',
                  'hints': [{'level': 1,
                             'content': 'Think about whether seeing one odd number proves that the whole list has no '
@@ -483,7 +483,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand the difference between stopping a loop and skipping one item.',
                  'common_misconception': 'The learner may use break for any unwanted value without considering that '
                                          'later values may still need to be processed.',
-                 'bug_explanation': 'The bug was that the loop ended when it found a negative number. The expected '
+                 'bug_explanation': 'The loop ended when it found a negative number. The expected '
                                     'behaviour was to ignore negatives and keep checking the rest of the list.',
                  'hints': [{'level': 1,
                             'content': 'Think about whether a negative number should end the whole process.'},
@@ -512,7 +512,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Practise debugging loops that collect multiple matching values.',
                  'common_misconception': 'The learner may return as soon as one correct item is found, even when the '
                                          'task asks for all matching items.',
-                 'bug_explanation': 'The bug was that the function returned after collecting the first even number. It '
+                 'bug_explanation': 'The function returned after collecting the first even number. It '
                                     'needed to keep looping until all numbers had been checked.',
                  'hints': [{'level': 1,
                             'content': 'Think about whether the task asks for the first match or every match.'},
@@ -540,7 +540,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                                   'reset during each iteration.',
                  'common_misconception': 'The learner may not notice that a variable is being re-created each time the '
                                          'loop runs.',
-                 'bug_explanation': 'The bug was that the result list was reset on every iteration, so earlier squares '
+                 'bug_explanation': 'The result list was reset on every iteration, so earlier squares '
                                     'were lost. The list needed to keep its previous values while the loop continued.',
                  'hints': [{'level': 1, 'content': 'Think about whether the list remembers earlier loop results.'},
                            {'level': 2, 'content': 'Trace the values stored after the first and second iterations.'},
@@ -562,7 +562,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                                   'caller.',
                  'common_misconception': 'The learner may think that printing a value is the same as returning it from '
                                          'a function.',
-                 'bug_explanation': 'The bug was that the function displayed the sum but did not return it. The tests '
+                 'bug_explanation': 'The function displayed the sum but did not return it. The tests '
                                     'needed a returned value to compare.',
                  'hints': [{'level': 1, 'content': 'Think about what the test code receives from the function.'},
                            {'level': 2,
@@ -584,7 +584,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Practise checking that a formula uses the correct operation.',
                  'common_misconception': 'The learner may know the formula but not compare it carefully with the '
                                          'operator in the code.',
-                 'bug_explanation': 'The bug was that the function added the dimensions instead of calculating area. '
+                 'bug_explanation': 'The function added the dimensions instead of calculating area. '
                                     'The operation needed to match the rectangle area formula.',
                  'hints': [{'level': 1, 'content': 'Think about the formula described in the expected behaviour.'},
                            {'level': 2, 'content': 'Trace the calculation for width 4 and height 5.'},
@@ -604,7 +604,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand how to include a parameter value inside a returned string.',
                  'common_misconception': 'The learner may think that writing a variable name inside quotation marks '
                                          'uses the variable value.',
-                 'bug_explanation': 'The bug was that the function returned the word name as plain text instead of '
+                 'bug_explanation': 'The function returned the word name as plain text instead of '
                                     'using the value stored in the name parameter.',
                  'hints': [{'level': 1,
                             'content': 'Think about which part of the greeting should change for different inputs.'},
@@ -623,7 +623,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand how fixed separator text can be included when joining strings.',
                  'common_misconception': 'The learner may join variable values without checking the exact formatting '
                                          'of the expected output.',
-                 'bug_explanation': 'The bug was that the function joined the names directly, so the space between '
+                 'bug_explanation': 'The function joined the names directly, so the space between '
                                     'them was missing.',
                  'hints': [{'level': 1,
                             'content': 'Compare the actual output with the expected output character by character.'},
@@ -642,7 +642,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand the difference between doubling and squaring.',
                  'common_misconception': 'The learner may confuse multiplying by two with multiplying a value by '
                                          'itself.',
-                 'bug_explanation': 'The bug was that the function doubled the number instead of calculating its '
+                 'bug_explanation': 'The function doubled the number instead of calculating its '
                                     'square.',
                  'hints': [{'level': 1, 'content': 'Think about what square means mathematically.'},
                            {'level': 2, 'content': 'Trace the calculation for number 3.'},
@@ -664,7 +664,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand that a calculation should work for inputs of different lengths.',
                  'common_misconception': 'The learner may hard-code a value that works for one example but not for all '
                                          'cases.',
-                 'bug_explanation': 'The bug was that the function always divided by 2. The average needs to divide by '
+                 'bug_explanation': 'The function always divided by 2. The average needs to divide by '
                                     'the number of values in the list.',
                  'hints': [{'level': 1, 'content': 'Think about whether the denominator should always be the same.'},
                            {'level': 2, 'content': 'Trace the examples with one, two, and three numbers.'},
@@ -688,7 +688,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand how None should be handled before using a parameter as a string.',
                  'common_misconception': 'The learner may assume the default value behaves like text even when it is '
                                          'None.',
-                 'bug_explanation': 'The bug was that the else branch still tried to use the missing greeting value. '
+                 'bug_explanation': 'The else branch still tried to use the missing greeting value. '
                                     'When no greeting is provided, the function needs to use the default greeting '
                                     'text.',
                  'hints': [{'level': 1,
@@ -712,7 +712,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand how to calculate a percentage of a value before subtracting it.',
                  'common_misconception': 'The learner may treat a percentage number as if it were already the amount '
                                          'to subtract.',
-                 'bug_explanation': 'The bug was that the function subtracted the percentage value directly. The '
+                 'bug_explanation': 'The function subtracted the percentage value directly. The '
                                     'discount amount needed to be calculated from the price first.',
                  'hints': [{'level': 1, 'content': 'Think about whether 20 means 20 pounds or 20 percent.'},
                            {'level': 2,
@@ -735,7 +735,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Practise debugging multi-step calculations where the order affects the result.',
                  'common_misconception': 'The learner may perform all the right operations but apply them in an order '
                                          'that does not match the expected behaviour.',
-                 'bug_explanation': 'The bug was that VAT was calculated before the discount was applied. The VAT '
+                 'bug_explanation': 'VAT was calculated before the discount was applied. The VAT '
                                     'needed to be based on the discounted price.',
                  'hints': [{'level': 1, 'content': 'Think about which amount VAT should be based on.'},
                            {'level': 2, 'content': 'Trace the first test using two separate steps.'},
@@ -757,7 +757,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand that default list arguments can keep state between function calls.',
                  'common_misconception': 'The learner may assume a default list is recreated every time the function '
                                          'is called.',
-                 'bug_explanation': 'The bug was that the default list was shared between calls, so earlier tasks '
+                 'bug_explanation': 'The default list was shared between calls, so earlier tasks '
                                     'stayed in the list. A fresh list should be created when no list is provided.',
                  'hints': [{'level': 1,
                             'content': 'Think about whether the default list is created once or every time the '
@@ -778,7 +778,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'bug_type': 'Index boundary',
                  'learning_goal': 'Understand that list indexes start at zero and end before the list length.',
                  'common_misconception': 'The learner may think the length of a list is also the last valid index.',
-                 'bug_explanation': 'The bug was that the function used the list length as an index. The final item is '
+                 'bug_explanation': 'The function used the list length as an index. The final item is '
                                     'one position before the length.',
                  'hints': [{'level': 1, 'content': 'Think about how Python numbers list positions.'},
                            {'level': 2, 'content': 'Compare the length of the list with the final valid index.'},
@@ -794,7 +794,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'bug_type': 'Indexing',
                  'learning_goal': 'Understand zero-based indexing for list access.',
                  'common_misconception': 'The learner may count list positions from one rather than zero.',
-                 'bug_explanation': 'The bug was that the function used the second position instead of the first. '
+                 'bug_explanation': 'The function used the second position instead of the first. '
                                     'Python lists start at index zero.',
                  'hints': [{'level': 1, 'content': 'Think about the index of the first item in Python.'},
                            {'level': 2, 'content': "Trace the list ['a', 'b', 'c'] and identify each index."},
@@ -814,7 +814,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand how slice start and stop positions choose part of a list.',
                  'common_misconception': 'The learner may not distinguish between removing from the start and removing '
                                          'from the end.',
-                 'bug_explanation': 'The bug was that the slice kept everything except the last item. The expected '
+                 'bug_explanation': 'The slice kept everything except the last item. The expected '
                                     'behaviour was to skip the first item instead.',
                  'hints': [{'level': 1, 'content': 'Think about which side of the list should be removed.'},
                            {'level': 2, 'content': 'Trace what items[:-1] returns for [1, 2, 3].'},
@@ -834,7 +834,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'bug_type': 'Length vs index',
                  'learning_goal': 'Understand the difference between a list length and the final index.',
                  'common_misconception': 'The learner may confuse the last index with the number of items.',
-                 'bug_explanation': 'The bug was that the function returned the final-index style value instead of the '
+                 'bug_explanation': 'The function returned the final-index style value instead of the '
                                     'actual count of items.',
                  'hints': [{'level': 1, 'content': 'Think about what length means for a list.'},
                            {'level': 2, 'content': 'Compare the length and the final index of a three-item list.'},
@@ -853,7 +853,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Practise accessing the final element of a list safely.',
                  'common_misconception': 'The learner may use len(list) as an index when trying to access the last '
                                          'item.',
-                 'bug_explanation': 'The bug was that the second index was outside the list. The last item must be '
+                 'bug_explanation': 'The second index was outside the list. The last item must be '
                                     'accessed using a valid final position.',
                  'hints': [{'level': 1, 'content': 'Think about the position of the last item.'},
                            {'level': 2, 'content': 'Trace the indexes of [1, 2, 3].'},
@@ -873,7 +873,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand that some list methods change a list in place instead of returning the '
                                   'changed list.',
                  'common_misconception': 'The learner may expect every method call to return the updated object.',
-                 'bug_explanation': 'The bug was that append changed the list but returned None. The function needed '
+                 'bug_explanation': 'Append changed the list but returned None. The function needed '
                                     'to return the list after changing it.',
                  'hints': [{'level': 1,
                             'content': 'Think about whether the method returns a value or changes the list itself.'},
@@ -898,7 +898,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand how an initial value can bias a search through data.',
                  'common_misconception': 'The learner may choose zero as a default without checking whether zero is a '
                                          'possible or appropriate result.',
-                 'bug_explanation': 'The bug was that the starting maximum of 0 was not part of some input lists and '
+                 'bug_explanation': 'The starting maximum of 0 was not part of some input lists and '
                                     'was larger than all negative values.',
                  'hints': [{'level': 1,
                             'content': 'Think about whether the starting value is always a valid candidate.'},
@@ -924,7 +924,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Practise reasoning about start and stop values when looping backwards.',
                  'common_misconception': 'The learner may start a backwards loop at the list length rather than the '
                                          'last valid index.',
-                 'bug_explanation': 'The bug was that the first index used by the loop was outside the list. A reverse '
+                 'bug_explanation': 'The first index used by the loop was outside the list. A reverse '
                                     'loop must begin at the final valid index.',
                  'hints': [{'level': 1, 'content': 'Think about the first index used when looping backwards.'},
                            {'level': 2, 'content': 'Trace range values for a three-item list.'},
@@ -949,7 +949,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand why modifying a list while looping through it can skip items.',
                  'common_misconception': 'The learner may not realise that removing items changes the positions that '
                                          'the loop is using.',
-                 'bug_explanation': 'The bug was that the list was changed while the loop was still using it, which '
+                 'bug_explanation': 'The list was changed while the loop was still using it, which '
                                     'could cause empty strings to be skipped.',
                  'hints': [{'level': 1,
                             'content': 'Think about what happens to item positions after one item is removed.'},
@@ -981,7 +981,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                                   'independent copy.',
                  'common_misconception': 'The learner may think new_items and items are separate lists because they '
                                          'have different variable names.',
-                 'bug_explanation': 'The bug was that both variables referred to the same list, so appending through '
+                 'bug_explanation': 'Both variables referred to the same list, so appending through '
                                     'one variable changed the original list too.',
                  'hints': [{'level': 1,
                             'content': 'Think about whether the new variable stores a new list or the same list.'},
@@ -1003,7 +1003,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'bug_type': 'Dictionary key lookup',
                  'learning_goal': 'Understand that dictionary lookups must use keys that actually exist in the data.',
                  'common_misconception': 'The learner may assume similar key names are interchangeable.',
-                 'bug_explanation': 'The bug was that the function looked for a key that was not present. It needed to '
+                 'bug_explanation': 'The function looked for a key that was not present. It needed to '
                                     'use the key used by the input dictionaries.',
                  'hints': [{'level': 1, 'content': 'Think about which key is shown in the example dictionaries.'},
                            {'level': 2, 'content': 'Compare the key used in the code with the keys in the test data.'},
@@ -1025,7 +1025,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Practise selecting the dictionary key that matches the expected value.',
                  'common_misconception': 'The learner may focus on a familiar key rather than the value the function '
                                          'is meant to return.',
-                 'bug_explanation': 'The bug was that the function returned the username value instead of the email '
+                 'bug_explanation': 'The function returned the username value instead of the email '
                                     'value.',
                  'hints': [{'level': 1, 'content': 'Think about which value the function is meant to return.'},
                            {'level': 2, 'content': 'Compare the expected output with the available dictionary values.'},
@@ -1045,7 +1045,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand the difference between a dictionary key and its stored value.',
                  'common_misconception': 'The learner may reuse the key variable as the value without checking the '
                                          'expected mapping.',
-                 'bug_explanation': 'The bug was that the dictionary stored the username as both key and value. The '
+                 'bug_explanation': 'The dictionary stored the username as both key and value. The '
                                     'value needed to be the email address.',
                  'hints': [{'level': 1,
                             'content': 'Think about what should be on the left and right side of the mapping.'},
@@ -1066,7 +1066,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand when a dictionary assignment should use the existing value.',
                  'common_misconception': 'The learner may replace a value when the expected behaviour says to increase '
                                          'it.',
-                 'bug_explanation': 'The bug was that the new quantity replaced the old one. The update needed to '
+                 'bug_explanation': 'The new quantity replaced the old one. The update needed to '
                                     'combine the existing quantity with the new quantity.',
                  'hints': [{'level': 1, 'content': 'Think about whether the old stock value should disappear.'},
                            {'level': 2, 'content': 'Trace the apples example before and after the update.'},
@@ -1084,7 +1084,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'bug_type': 'Keys vs values',
                  'learning_goal': 'Understand the difference between searching dictionary keys and dictionary values.',
                  'common_misconception': 'The learner may not notice which part of the dictionary is being searched.',
-                 'bug_explanation': 'The bug was that the function searched the values rather than the keys. The '
+                 'bug_explanation': 'The function searched the values rather than the keys. The '
                                     'expected behaviour was about whether the key exists.',
                  'hints': [{'level': 1,
                             'content': 'Think about whether the input named key should be compared with keys or '
@@ -1110,7 +1110,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand how to update an existing dictionary value instead of resetting it.',
                  'common_misconception': 'The learner may set a count to one for every occurrence without checking '
                                          'whether the word has appeared before.',
-                 'bug_explanation': 'The bug was that each repeated word reset its count to one. Existing counts '
+                 'bug_explanation': 'Each repeated word reset its count to one. Existing counts '
                                     'needed to increase when the word appeared again.',
                  'hints': [{'level': 1, 'content': 'Think about what should happen the second time a word appears.'},
                            {'level': 2, 'content': "Trace the list ['cat', 'dog', 'cat'] through the loop."},
@@ -1133,7 +1133,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'bug_type': 'Dictionary iteration',
                  'learning_goal': 'Understand that looping over a dictionary directly gives keys by default.',
                  'common_misconception': 'The learner may expect a dictionary loop to give values automatically.',
-                 'bug_explanation': 'The bug was that the loop collected product IDs instead of product names. The '
+                 'bug_explanation': 'The loop collected product IDs instead of product names. The '
                                     'names are the dictionary values.',
                  'hints': [{'level': 1, 'content': 'Think about what a direct loop over a dictionary produces.'},
                            {'level': 2, 'content': 'Trace the first loop value for the products dictionary.'},
@@ -1157,7 +1157,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand how duplicate keys should be handled when combining dictionaries.',
                  'common_misconception': 'The learner may overwrite a value without checking the rule for existing '
                                          'keys.',
-                 'bug_explanation': 'The bug was that a score from the second dictionary replaced an existing score. '
+                 'bug_explanation': 'A score from the second dictionary replaced an existing score. '
                                     'Matching names needed their scores combined.',
                  'hints': [{'level': 1, 'content': 'Think about what should happen when the same name appears twice.'},
                            {'level': 2, 'content': 'Trace the Ana example and compare the old and new scores.'},
@@ -1181,7 +1181,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'bug_type': 'Keys vs values in calculation',
                  'learning_goal': 'Understand that dictionary calculations often need values rather than keys.',
                  'common_misconception': 'The learner may forget that looping over a dictionary gives keys by default.',
-                 'bug_explanation': 'The bug was that the total tried to add the item names instead of the prices. The '
+                 'bug_explanation': 'The total tried to add the item names instead of the prices. The '
                                     'prices are stored as dictionary values.',
                  'hints': [{'level': 1, 'content': 'Think about what part of the dictionary contains the numbers.'},
                            {'level': 2, 'content': "Trace the first loop value when the basket is {'apple': 1}."},
@@ -1200,7 +1200,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand how to access values inside nested dictionaries step by step.',
                  'common_misconception': 'The learner may look for a key at the top level even when it is stored '
                                          'inside another dictionary.',
-                 'bug_explanation': 'The bug was that the function looked for city directly on the user dictionary. '
+                 'bug_explanation': 'The function looked for city directly on the user dictionary. '
                                     'The city was stored inside the nested address dictionary.',
                  'hints': [{'level': 1, 'content': 'Think about where the city key appears in the example input.'},
                            {'level': 2, 'content': 'Trace the structure one dictionary level at a time.'},
@@ -1222,7 +1222,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'bug_type': 'String indexing',
                  'learning_goal': 'Understand zero-based indexing for string characters.',
                  'common_misconception': 'The learner may count character positions from one instead of zero.',
-                 'bug_explanation': 'The bug was that the function used the second character position instead of the '
+                 'bug_explanation': 'The function used the second character position instead of the '
                                     'first.',
                  'hints': [{'level': 1, 'content': 'Think about the index of the first character in Python.'},
                            {'level': 2, 'content': 'Trace the indexes in the string Python.'},
@@ -1242,7 +1242,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand that different string methods transform text in different ways.',
                  'common_misconception': 'The learner may choose a familiar method without checking the direction of '
                                          'the transformation.',
-                 'bug_explanation': 'The bug was that the function converted text in the opposite direction from the '
+                 'bug_explanation': 'The function converted text in the opposite direction from the '
                                     'expected behaviour.',
                  'hints': [{'level': 1,
                             'content': 'Think about whether the text should become uppercase or lowercase.'},
@@ -1262,7 +1262,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand that the order of concatenation affects the final text.',
                  'common_misconception': 'The learner may include the right characters but place them in the wrong '
                                          'order.',
-                 'bug_explanation': 'The bug was that the exclamation mark was joined before the text instead of after '
+                 'bug_explanation': 'The exclamation mark was joined before the text instead of after '
                                     'it.',
                  'hints': [{'level': 1, 'content': 'Think about where the exclamation mark should appear.'},
                            {'level': 2, 'content': 'Compare the actual order with the expected output.'},
@@ -1285,7 +1285,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'bug_type': 'Case sensitivity',
                  'learning_goal': 'Understand that uppercase and lowercase characters are different unless normalised.',
                  'common_misconception': 'The learner may assume Python treats letters as the same regardless of case.',
-                 'bug_explanation': 'The bug was that only lowercase vowels were recognised. The check needed to '
+                 'bug_explanation': 'Only lowercase vowels were recognised. The check needed to '
                                     'handle uppercase vowels too.',
                  'hints': [{'level': 1, 'content': 'Think about whether A and a are equal in Python.'},
                            {'level': 2, 'content': 'Trace the input Ana character by character.'},
@@ -1303,7 +1303,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand how slice steps control direction through a string.',
                  'common_misconception': 'The learner may use slicing syntax without checking whether the step moves '
                                          'forwards or backwards.',
-                 'bug_explanation': 'The bug was that the slice moved through the string in the original direction '
+                 'bug_explanation': 'The slice moved through the string in the original direction '
                                     'instead of reverse direction.',
                  'hints': [{'level': 1, 'content': 'Think about the direction the slice should move.'},
                            {'level': 2, 'content': 'Trace what text[::1] does to abc.'},
@@ -1322,7 +1322,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand why text may need to be normalised before comparison.',
                  'common_misconception': 'The learner may reverse the text correctly but forget that case differences '
                                          'affect equality.',
-                 'bug_explanation': 'The bug was that the comparison treated uppercase and lowercase letters as '
+                 'bug_explanation': 'The comparison treated uppercase and lowercase letters as '
                                     'different. The text needed to be compared in a consistent case.',
                  'hints': [{'level': 1, 'content': 'Think about whether Level and leveL are equal as written.'},
                            {'level': 2, 'content': 'Trace the reversed version of Level.'},
@@ -1343,7 +1343,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand how to transform part of a string without changing all of it.',
                  'common_misconception': 'The learner may use a whole-string method when only one character should '
                                          'change.',
-                 'bug_explanation': 'The bug was that the entire string was converted to uppercase instead of just the '
+                 'bug_explanation': 'The entire string was converted to uppercase instead of just the '
                                     'first character.',
                  'hints': [{'level': 1, 'content': 'Think about which part of the string should change.'},
                            {'level': 2, 'content': 'Compare codeGuide with the expected CodeGuide.'},
@@ -1363,7 +1363,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand how different split behaviour handles repeated whitespace.',
                  'common_misconception': 'The learner may split on a single space without considering extra spaces at '
                                          'the start, end, or middle.',
-                 'bug_explanation': 'The bug was that splitting on one literal space created empty strings for extra '
+                 'bug_explanation': 'Splitting on one literal space created empty strings for extra '
                                     'spaces. The word count needed to ignore those empty pieces.',
                  'hints': [{'level': 1, 'content': 'Think about what extra spaces create when the text is split.'},
                            {'level': 2, 'content': "Trace the result of splitting 'Python   is fun'."},
@@ -1382,7 +1382,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand the difference between trimming edge whitespace and removing characters '
                                   'throughout a string.',
                  'common_misconception': 'The learner may think strip removes all matching characters everywhere.',
-                 'bug_explanation': 'The bug was that strip only removed spaces from the edges of the string. Internal '
+                 'bug_explanation': 'Strip only removed spaces from the edges of the string. Internal '
                                     'spaces also needed to be removed.',
                  'hints': [{'level': 1, 'content': 'Think about where the spaces are in each test case.'},
                            {'level': 2, 'content': "Trace what strip changes in ' a b c '."},
@@ -1402,7 +1402,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand how to keep the correct part of a split string when rebuilding output.',
                  'common_misconception': 'The learner may split the email correctly but keep the wrong side of the '
                                          'split.',
-                 'bug_explanation': 'The bug was that the username was kept and the domain was hidden. The expected '
+                 'bug_explanation': 'The username was kept and the domain was hidden. The expected '
                                     'output needed the opposite.',
                  'hints': [{'level': 1, 'content': 'Think about which side of the @ symbol should remain visible.'},
                            {'level': 2, 'content': 'Trace the parts created by splitting ana@example.com.'},
@@ -1423,7 +1423,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand how the chosen arithmetic operator affects the result.',
                  'common_misconception': 'The learner may focus on the variables and overlook the operation between '
                                          'them.',
-                 'bug_explanation': 'The bug was that the function used addition instead of the operation described by '
+                 'bug_explanation': 'The function used addition instead of the operation described by '
                                     'the expected behaviour.',
                  'hints': [{'level': 1, 'content': 'Think about the operation named in the function title.'},
                            {'level': 2, 'content': 'Trace the calculation for 3 and 4.'},
@@ -1442,7 +1442,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand the difference between assigning a positive value and increasing an '
                                   'existing value.',
                  'common_misconception': 'The learner may think =+ behaves like +=.',
-                 'bug_explanation': 'The bug was that the score was replaced by a positive version of the bonus '
+                 'bug_explanation': 'The score was replaced by a positive version of the bonus '
                                     'instead of being increased by the bonus.',
                  'hints': [{'level': 1, 'content': 'Think about whether the old score is still being used.'},
                            {'level': 2, 'content': 'Trace score =+ bonus when score starts as 10.'},
@@ -1462,7 +1462,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand the difference between normal division and floor division.',
                  'common_misconception': 'The learner may not notice that two division operators can behave '
                                          'differently.',
-                 'bug_explanation': 'The bug was that the calculation rounded down instead of keeping decimal '
+                 'bug_explanation': 'The calculation rounded down instead of keeping decimal '
                                     'averages.',
                  'hints': [{'level': 1, 'content': 'Think about whether an average can be a decimal.'},
                            {'level': 2, 'content': 'Trace the calculation for 3 and 4.'},
@@ -1480,7 +1480,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'bug_type': 'Modulo vs division',
                  'learning_goal': 'Understand the difference between quotient and remainder operations.',
                  'common_misconception': 'The learner may know division but choose the wrong operator for remainders.',
-                 'bug_explanation': 'The bug was that the function returned the whole-number quotient instead of the '
+                 'bug_explanation': 'The function returned the whole-number quotient instead of the '
                                     'leftover remainder.',
                  'hints': [{'level': 1, 'content': 'Think about what remainder means after division.'},
                            {'level': 2, 'content': 'Trace 10 divided by 3 by hand.'},
@@ -1499,7 +1499,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand when floor division loses useful decimal information.',
                  'common_misconception': 'The learner may use integer-style division even when the expected result can '
                                          'be fractional.',
-                 'bug_explanation': 'The bug was that the conversion rounded down instead of returning a decimal '
+                 'bug_explanation': 'The conversion rounded down instead of returning a decimal '
                                     'number of hours.',
                  'hints': [{'level': 1, 'content': 'Think about whether 90 minutes should be a whole number of hours.'},
                            {'level': 2, 'content': 'Trace the output for 30 minutes.'},
@@ -1516,7 +1516,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand how reassignment can overwrite a value before it is saved.',
                  'common_misconception': 'The learner may not realise that the original value of a is lost after the '
                                          'first assignment.',
-                 'bug_explanation': 'The bug was that the first assignment overwrote one of the values before it could '
+                 'bug_explanation': 'The first assignment overwrote one of the values before it could '
                                     'be reused for the swap.',
                  'hints': [{'level': 1,
                             'content': 'Think about what happens to the original value of a after the first line.'},
@@ -1559,7 +1559,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'bug_type': 'Percentage formula',
                  'learning_goal': 'Understand how to calculate a percentage amount from a value.',
                  'common_misconception': 'The learner may swap the direction of the division in a percentage formula.',
-                 'bug_explanation': 'The bug was that the formula divided by the percentage instead of converting the '
+                 'bug_explanation': 'The formula divided by the percentage instead of converting the '
                                     'percentage into a fraction of the value.',
                  'hints': [{'level': 1, 'content': 'Think about what 10 percent of 200 means.'},
                            {'level': 2, 'content': 'Trace the expected calculation in two steps.'},
@@ -1581,7 +1581,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                                   'first.',
                  'common_misconception': 'The learner may read the expression from left to right and forget that '
                                          'multiplication happens before addition.',
-                 'bug_explanation': 'The bug was that multiplication happened before the addition, which did not match '
+                 'bug_explanation': 'Multiplication happened before the addition, which did not match '
                                     'the expected grouping.',
                  'hints': [{'level': 1, 'content': 'Think about which operation should happen first.'},
                            {'level': 2, 'content': "Trace the expression using Python's normal order of operations."},
@@ -1604,7 +1604,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                                   'the result.',
                  'common_misconception': 'The learner may include all variables but attach the wrong sign to one or '
                                          'more of them.',
-                 'bug_explanation': 'The bug was that the purchase increased the balance and cashback decreased it, '
+                 'bug_explanation': 'The purchase increased the balance and cashback decreased it, '
                                     'which was the opposite of the expected meaning.',
                  'hints': [{'level': 1, 'content': 'Think about which amounts should make the balance go down or up.'},
                            {'level': 2, 'content': 'Trace the first test as a real wallet example.'},
@@ -1623,7 +1623,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'bug_type': 'String-to-int conversion',
                  'learning_goal': 'Understand that values read as strings must be converted before numeric addition.',
                  'common_misconception': 'The learner may forget that + joins strings when both operands are text.',
-                 'bug_explanation': 'The bug was that the function concatenated the string inputs rather than adding '
+                 'bug_explanation': 'The function concatenated the string inputs rather than adding '
                                     'their numeric values.',
                  'hints': [{'level': 1, 'content': 'Think about whether the inputs are numbers or text.'},
                            {'level': 2, 'content': "Trace what '2' + '3' does in Python."},
@@ -1641,7 +1641,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'bug_type': 'Type conversion before arithmetic',
                  'learning_goal': 'Understand that arithmetic with text inputs needs numeric conversion first.',
                  'common_misconception': 'The learner may treat a digit string as if it were already an integer.',
-                 'bug_explanation': 'The bug was that the function tried to add a number to a string value. The age '
+                 'bug_explanation': 'The function tried to add a number to a string value. The age '
                                     'text needed to be interpreted as a number before arithmetic.',
                  'hints': [{'level': 1, 'content': 'Think about the type of age_text.'},
                            {'level': 2, 'content': "Trace what happens when the input is '20'."},
@@ -1661,7 +1661,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                                   'conversion.',
                  'common_misconception': 'The learner may use int for all numeric text without considering decimal '
                                          'values.',
-                 'bug_explanation': 'The bug was that integer conversion could not represent prices with decimal '
+                 'bug_explanation': 'Integer conversion could not represent prices with decimal '
                                     'places.',
                  'hints': [{'level': 1, 'content': 'Think about whether prices can contain decimals.'},
                            {'level': 2, 'content': "Trace what kind of number '10.50' represents."},
@@ -1680,7 +1680,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand that numeric comparisons require numeric values.',
                  'common_misconception': 'The learner may compare a string containing digits as if it were already a '
                                          'number.',
-                 'bug_explanation': 'The bug was that the age was still text when it was compared with a number.',
+                 'bug_explanation': 'The age was still text when it was compared with a number.',
                  'hints': [{'level': 1, 'content': 'Think about the type on each side of the comparison.'},
                            {'level': 2, 'content': "Trace the input '18' before the comparison."},
                            {'level': 3, 'content': 'Focus on whether the comparison is between two numeric values.'}]},
@@ -1698,7 +1698,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand that bool(non_empty_string) checks emptiness, not meaning.',
                  'common_misconception': "The learner may expect bool('no') to become False because of the word's "
                                          'meaning.',
-                 'bug_explanation': "The bug was that any non-empty string became True, including 'no'. The function "
+                 'bug_explanation': "Any non-empty string became True, including 'no'. The function "
                                     'needed to check the actual text value.',
                  'hints': [{'level': 1, 'content': 'Think about what bool checks for a string.'},
                            {'level': 2, 'content': "Trace bool('no') in Python."},
@@ -1723,7 +1723,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand that each split string part may need conversion before accumulation.',
                  'common_misconception': 'The learner may convert the overall idea to numbers but forget each '
                                          'individual piece is still text.',
-                 'bug_explanation': 'The bug was that the split pieces were strings when the loop tried to add them to '
+                 'bug_explanation': 'The split pieces were strings when the loop tried to add them to '
                                     'a numeric total.',
                  'hints': [{'level': 1, 'content': 'Think about the type of each part after split.'},
                            {'level': 2, 'content': "Trace the first part from '1,2,3'."},
@@ -1747,7 +1747,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand that strings are compared alphabetically, not numerically.',
                  'common_misconception': 'The learner may convert only the returned value and forget the comparison '
                                          'itself also needs numeric values.',
-                 'bug_explanation': 'The bug was that the comparison happened while the scores were still strings. '
+                 'bug_explanation': 'The comparison happened while the scores were still strings. '
                                     'Numeric-looking strings can compare differently from numbers.',
                  'hints': [{'level': 1, 'content': "Think about whether '9' and '10' compare like 9 and 10."},
                            {'level': 2, 'content': 'Trace the comparison before the int conversion happens.'},
@@ -1767,7 +1767,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'bug_type': 'Empty input handling',
                  'learning_goal': 'Understand that blank text needs to be handled before numeric conversion.',
                  'common_misconception': 'The learner may assume all inputs contain digits.',
-                 'bug_explanation': 'The bug was that the function tried to convert an empty string into an integer. '
+                 'bug_explanation': 'The function tried to convert an empty string into an integer. '
                                     'The empty case needed separate handling.',
                  'hints': [{'level': 1, 'content': 'Think about what int receives when the text is empty.'},
                            {'level': 2, 'content': 'Trace the empty-string test case first.'},
@@ -1793,7 +1793,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                                   'total.',
                  'common_misconception': 'The learner may filter values for the total but still use the original '
                                          'length when dividing.',
-                 'bug_explanation': 'The bug was that blank entries were ignored in the total but still counted in the '
+                 'bug_explanation': 'Blank entries were ignored in the total but still counted in the '
                                     'divisor.',
                  'hints': [{'level': 1, 'content': 'Think about which entries contribute to the total.'},
                            {'level': 2, 'content': "Trace the list ['2', '', '4'] and count only used values."},
@@ -1814,7 +1814,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                                   'text.',
                  'common_misconception': "The learner may expect bool('false') to mean False because the word says "
                                          'false.',
-                 'bug_explanation': 'The bug was that bool checked whether the string was empty, not what word it '
+                 'bug_explanation': 'Bool checked whether the string was empty, not what word it '
                                     'contained.',
                  'hints': [{'level': 1,
                             'content': 'Think about whether Python understands the meaning of the word false '
@@ -1836,7 +1836,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'bug_type': 'Tuple indexing',
                  'learning_goal': 'Understand tuple indexing and coordinate ordering.',
                  'common_misconception': 'The learner may count positions from one or confuse x and y positions.',
-                 'bug_explanation': 'The bug was that the function selected the second tuple value instead of the '
+                 'bug_explanation': 'The function selected the second tuple value instead of the '
                                     'first value.',
                  'hints': [{'level': 1, 'content': 'Think about where the x value appears in a pair.'},
                            {'level': 2, 'content': 'Trace the indexes of (3, 4).'},
@@ -1851,7 +1851,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'bug_type': 'Tuple construction order',
                  'learning_goal': 'Understand that tuple value order matters.',
                  'common_misconception': 'The learner may include the right values but not check their order.',
-                 'bug_explanation': 'The bug was that the coordinate tuple placed the values in the opposite order.',
+                 'bug_explanation': 'The coordinate tuple placed the values in the opposite order.',
                  'hints': [{'level': 1, 'content': 'Think about which value should come first.'},
                            {'level': 2,
                             'content': 'Compare the returned tuple with the expected tuple position by position.'},
@@ -1868,7 +1868,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'bug_type': 'Set uniqueness',
                  'learning_goal': 'Understand how sets can represent distinct values.',
                  'common_misconception': 'The learner may count list length without considering duplicates.',
-                 'bug_explanation': 'The bug was that duplicates were counted too. The expected behaviour was based on '
+                 'bug_explanation': 'Duplicates were counted too. The expected behaviour was based on '
                                     'distinct values only.',
                  'hints': [{'level': 1, 'content': 'Think about whether repeated items should increase the count.'},
                            {'level': 2, 'content': 'Trace the unique values in [1, 2, 2, 3].'},
@@ -1886,7 +1886,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'bug_type': 'Membership direction',
                  'learning_goal': 'Understand which value should be searched inside which collection.',
                  'common_misconception': 'The learner may reverse the left and right sides of an in expression.',
-                 'bug_explanation': 'The bug was that the membership check was backwards. The role should be checked '
+                 'bug_explanation': 'The membership check was backwards. The role should be checked '
                                     'inside the set of user roles.',
                  'hints': [{'level': 1, 'content': 'Think about which value is the collection.'},
                            {'level': 2, 'content': 'Trace the meaning of role in user_roles in plain English.'},
@@ -1904,7 +1904,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand the difference between combining sets and finding shared items.',
                  'common_misconception': 'The learner may use a set operation without checking whether it keeps all '
                                          'values or only common values.',
-                 'bug_explanation': 'The bug was that the function kept only shared tags instead of all unique tags '
+                 'bug_explanation': 'The function kept only shared tags instead of all unique tags '
                                     'from both sets.',
                  'hints': [{'level': 1,
                             'content': 'Think about whether the result should contain all tags or only shared tags.'},
@@ -1923,7 +1923,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand the difference between union and intersection style results.',
                  'common_misconception': 'The learner may know set operations exist but choose the one with the wrong '
                                          'meaning.',
-                 'bug_explanation': 'The bug was that the function returned all skills rather than only the shared '
+                 'bug_explanation': 'The function returned all skills rather than only the shared '
                                     'skills.',
                  'hints': [{'level': 1, 'content': 'Think about whether non-shared skills should be included.'},
                            {'level': 2, 'content': 'Trace the first test and identify the one skill in both sets.'},
@@ -1945,7 +1945,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'bug_type': 'Subset direction',
                  'learning_goal': 'Understand that subset checks have a direction.',
                  'common_misconception': 'The learner may reverse which set should be fully contained in the other.',
-                 'bug_explanation': 'The bug was that the function checked whether all available items were required, '
+                 'bug_explanation': 'The function checked whether all available items were required, '
                                     'instead of whether all required items were available.',
                  'hints': [{'level': 1, 'content': 'Think about which set needs to be fully contained in the other.'},
                            {'level': 2, 'content': 'Trace the first test using plain English.'},
@@ -1964,7 +1964,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand that tuples cannot be changed in place like lists.',
                  'common_misconception': 'The learner may try to use list methods on tuples because both are '
                                          'sequences.',
-                 'bug_explanation': 'The bug was that the function tried to append to an immutable tuple. A new tuple '
+                 'bug_explanation': 'The function tried to append to an immutable tuple. A new tuple '
                                     'needed to be returned instead.',
                  'hints': [{'level': 1, 'content': 'Think about whether tuples can be changed after creation.'},
                            {'level': 2, 'content': 'Trace what method is being called on the tuple.'},
@@ -1985,7 +1985,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand that set difference depends on the order of the operands.',
                  'common_misconception': 'The learner may use the right operation but place the sets in the wrong '
                                          'order.',
-                 'bug_explanation': 'The bug was that the difference was calculated backwards, giving items already '
+                 'bug_explanation': 'The difference was calculated backwards, giving items already '
                                     'seen rather than new items.',
                  'hints': [{'level': 1, 'content': 'Think about which set contains the possible new items.'},
                            {'level': 2, 'content': 'Trace current minus seen for the first test.'},
@@ -2006,7 +2006,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                                   'the same way a list does.',
                  'common_misconception': 'The learner may use a set to remove duplicates without considering ordering '
                                          'requirements.',
-                 'bug_explanation': 'The bug was that converting to a set lost the original ordering requirement. The '
+                 'bug_explanation': 'Converting to a set lost the original ordering requirement. The '
                                     'result needed uniqueness and first-seen order.',
                  'hints': [{'level': 1, 'content': 'Think about whether the order of names matters.'},
                            {'level': 2,
@@ -2033,7 +2033,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand that different runtime problems raise different exception types.',
                  'common_misconception': 'The learner may catch an exception that sounds generally error-related but '
                                          'does not match the actual failure.',
-                 'bug_explanation': 'The bug was that the handler watched for the wrong exception type, so division by '
+                 'bug_explanation': 'The handler watched for the wrong exception type, so division by '
                                     'zero was not handled.',
                  'hints': [{'level': 1, 'content': 'Think about what kind of error division by zero creates.'},
                            {'level': 2, 'content': 'Trace the divisor-zero case inside the try block.'},
@@ -2057,7 +2057,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'bug_type': 'Exception type',
                  'learning_goal': 'Understand which exception is raised by an invalid list index.',
                  'common_misconception': 'The learner may confuse dictionary key errors with list index errors.',
-                 'bug_explanation': 'The bug was that the function handled a dictionary-style error while the failing '
+                 'bug_explanation': 'The function handled a dictionary-style error while the failing '
                                     'operation was list indexing.',
                  'hints': [{'level': 1, 'content': 'Think about whether the data structure uses keys or indexes.'},
                            {'level': 2, 'content': 'Trace the access items[5].'},
@@ -2080,7 +2080,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand which exception is raised when text cannot be converted to an integer.',
                  'common_misconception': 'The learner may not distinguish between a wrong type and a wrong value for '
                                          'conversion.',
-                 'bug_explanation': 'The bug was that invalid text raised a value-related conversion error that was '
+                 'bug_explanation': 'Invalid text raised a value-related conversion error that was '
                                     'not being handled.',
                  'hints': [{'level': 1, 'content': 'Think about what int receives when the text is abc.'},
                            {'level': 2, 'content': 'Trace the failing conversion before the except block.'},
@@ -2107,7 +2107,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'bug_type': 'Validation condition',
                  'learning_goal': 'Understand how validation checks should match accepted and rejected values.',
                  'common_misconception': 'The learner may reverse the condition that triggers an error.',
-                 'bug_explanation': 'The bug was that the function raised an error for valid positive numbers instead '
+                 'bug_explanation': 'The function raised an error for valid positive numbers instead '
                                     'of invalid non-positive numbers.',
                  'hints': [{'level': 1, 'content': 'Think about which inputs should be rejected.'},
                            {'level': 2, 'content': 'Trace the function with number 5.'},
@@ -2130,7 +2130,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'bug_type': 'Dictionary exception',
                  'learning_goal': 'Understand which exception is raised by a missing dictionary key.',
                  'common_misconception': 'The learner may handle a list-style error when working with a dictionary.',
-                 'bug_explanation': 'The bug was that the missing dictionary key raised an error that the except block '
+                 'bug_explanation': 'The missing dictionary key raised an error that the except block '
                                     'did not catch.',
                  'hints': [{'level': 1, 'content': "Think about what kind of lookup user['name'] is."},
                            {'level': 2, 'content': 'Trace the dictionary without a name key.'},
@@ -2156,7 +2156,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand that successful conversion is not the same as valid input.',
                  'common_misconception': 'The learner may stop after parsing the value and forget to check its allowed '
                                          'range.',
-                 'bug_explanation': 'The bug was that numeric but out-of-range ratings were returned as valid.',
+                 'bug_explanation': 'Numeric but out-of-range ratings were returned as valid.',
                  'hints': [{'level': 1, 'content': 'Think about whether every integer is an acceptable rating.'},
                            {'level': 2, 'content': "Trace the input '6'."},
                            {'level': 3,
@@ -2176,7 +2176,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand that a risky operation should happen after its safety check.',
                  'common_misconception': 'The learner may write the right check but place it after the operation that '
                                          'can fail.',
-                 'bug_explanation': 'The bug was that the function accessed the first item before checking whether the '
+                 'bug_explanation': 'The function accessed the first item before checking whether the '
                                     'list was empty.',
                  'hints': [{'level': 1, 'content': 'Think about which line can fail for an empty list.'},
                            {'level': 2, 'content': 'Trace the empty list before the if statement.'},
@@ -2199,7 +2199,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'bug_type': 'Missing-key handling',
                  'learning_goal': 'Understand why checking a value is different from checking whether a key exists.',
                  'common_misconception': 'The learner may access the value before confirming the key is available.',
-                 'bug_explanation': 'The bug was that the dictionary was indexed before handling the missing-name '
+                 'bug_explanation': 'The dictionary was indexed before handling the missing-name '
                                     'case.',
                  'hints': [{'level': 1,
                             'content': 'Think about what happens before the if condition can decide anything.'},
@@ -2225,7 +2225,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand that returning from finally can override earlier returns.',
                  'common_misconception': 'The learner may use finally for cleanup without realising it changes the '
                                          'function result.',
-                 'bug_explanation': 'The bug was that the finally block always returned 0, replacing both the success '
+                 'bug_explanation': 'The finally block always returned 0, replacing both the success '
                                     'and failure returns.',
                  'hints': [{'level': 1, 'content': 'Think about which return statement runs last.'},
                            {'level': 2, 'content': "Trace the successful parse of '12'."},
@@ -2256,7 +2256,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                                   'running.',
                  'common_misconception': 'The learner may place a general except first and not realise it catches '
                                          'everything before later handlers are reached.',
-                 'bug_explanation': 'The bug was that the broad handler ran before the specific handlers, so the more '
+                 'bug_explanation': 'The broad handler ran before the specific handlers, so the more '
                                     'helpful error messages were never used.',
                  'hints': [{'level': 1,
                             'content': 'Think about which except block gets the first chance to handle an error.'},
@@ -2280,7 +2280,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand how constructor parameters should be assigned to object attributes.',
                  'common_misconception': 'The learner may put a parameter name inside quotation marks and turn it into '
                                          'fixed text.',
-                 'bug_explanation': 'The bug was that each object stored the literal text name instead of the value '
+                 'bug_explanation': 'Each object stored the literal text name instead of the value '
                                     'passed into the constructor.',
                  'hints': [{'level': 1, 'content': 'Think about which value should be different for each object.'},
                            {'level': 2, 'content': 'Look at whether name is treated as text or as a parameter.'},
@@ -2305,7 +2305,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'bug_type': 'Object state update',
                  'learning_goal': 'Understand the difference between a local variable and an object attribute.',
                  'common_misconception': 'The learner may calculate the new value but not store it back on the object.',
-                 'bug_explanation': 'The bug was that the new balance was assigned to a local variable, leaving the '
+                 'bug_explanation': 'The new balance was assigned to a local variable, leaving the '
                                     "object's balance unchanged.",
                  'hints': [{'level': 1,
                             'content': 'Think about which value the object remembers after the method ends.'},
@@ -2331,7 +2331,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Practise checking calculations that use object attributes.',
                  'common_misconception': 'The learner may access the right attributes but combine them with the wrong '
                                          'operation.',
-                 'bug_explanation': 'The bug was that the method added width and height instead of calculating the '
+                 'bug_explanation': 'The method added width and height instead of calculating the '
                                     'area.',
                  'hints': [{'level': 1, 'content': 'Think about the formula for area.'},
                            {'level': 2, 'content': 'Trace the calculation for width 4 and height 5.'},
@@ -2358,7 +2358,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                                   'assigned.',
                  'common_misconception': 'The learner may write an expression and expect it to change the variable '
                                          'automatically.',
-                 'bug_explanation': 'The bug was that the expression calculated a value but did not store it back in '
+                 'bug_explanation': 'The expression calculated a value but did not store it back in '
                                     'count.',
                  'hints': [{'level': 1, 'content': 'Think about whether the expression changes the stored value.'},
                            {'level': 2, 'content': 'Trace self.count before and after increment.'},
@@ -2383,7 +2383,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand that methods can contain the same boundary bugs as normal functions.',
                  'common_misconception': 'The learner may focus on the class structure and miss the comparison '
                                          'boundary inside the method.',
-                 'bug_explanation': 'The bug was that the method excluded the passing boundary value.',
+                 'bug_explanation': 'The method excluded the passing boundary value.',
                  'hints': [{'level': 1, 'content': 'Think about the exact mark where passing begins.'},
                            {'level': 2, 'content': 'Trace StudentResult(50).passed().'},
                            {'level': 3, 'content': 'Focus on whether the comparison includes the boundary value.'}]},
@@ -2407,7 +2407,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'bug_type': 'Attribute assignment mix-up',
                  'learning_goal': 'Understand how constructor parameter order should match attribute assignment.',
                  'common_misconception': 'The learner may use all values but store them in the wrong attributes.',
-                 'bug_explanation': 'The bug was that title and author were swapped when the object was created.',
+                 'bug_explanation': 'Title and author were swapped when the object was created.',
                  'hints': [{'level': 1, 'content': 'Think about which parameter should be stored in each attribute.'},
                            {'level': 2, 'content': 'Trace the first object after __init__ runs.'},
                            {'level': 3,
@@ -2436,7 +2436,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                                   'object.',
                  'common_misconception': 'The learner may put mutable state at class level without realising all '
                                          'objects share it.',
-                 'bug_explanation': 'The bug was that all TodoList objects shared the same items list. Each object '
+                 'bug_explanation': 'All TodoList objects shared the same items list. Each object '
                                     'needed its own list of items.',
                  'hints': [{'level': 1, 'content': 'Think about whether work and home should share the same list.'},
                            {'level': 2, 'content': 'Trace what happens to home.items after work.add runs.'},
@@ -2462,7 +2462,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                                   'returned.',
                  'common_misconception': 'The learner may build the correct string but forget to send it back to the '
                                          'caller.',
-                 'bug_explanation': 'The bug was that the method created the label text but did not return it.',
+                 'bug_explanation': 'The method created the label text but did not return it.',
                  'hints': [{'level': 1, 'content': 'Think about what the caller receives from label().'},
                            {'level': 2, 'content': 'Trace the final line of the method.'},
                            {'level': 3, 'content': 'Focus on whether the created text leaves the method.'}]},
@@ -2490,7 +2490,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand that validation should happen before changing object state.',
                  'common_misconception': 'The learner may update state first and only then check whether the operation '
                                          'was allowed.',
-                 'bug_explanation': 'The bug was that the balance was changed before confirming the withdrawal was '
+                 'bug_explanation': 'The balance was changed before confirming the withdrawal was '
                                     'valid.',
                  'hints': [{'level': 1, 'content': 'Think about which check should happen before the balance changes.'},
                            {'level': 2, 'content': 'Trace the attempt to withdraw 90 from a balance of 70.'},
@@ -2517,7 +2517,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand how a percentage update should use the current attribute value.',
                  'common_misconception': 'The learner may add the percentage number directly instead of calculating '
                                          'the percentage amount.',
-                 'bug_explanation': 'The bug was that the method added the percentage as if it were a fixed amount. '
+                 'bug_explanation': 'The method added the percentage as if it were a fixed amount. '
                                     'The raise needed to be based on the current salary.',
                  'hints': [{'level': 1, 'content': 'Think about whether 10 means 10 pounds or 10 percent.'},
                            {'level': 2, 'content': 'Trace the first raise from a salary of 1000.'},
@@ -2539,7 +2539,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand that the expression part of a comprehension controls each output value.',
                  'common_misconception': 'The learner may focus on the loop part and overlook the expression being '
                                          'produced.',
-                 'bug_explanation': 'The bug was that the comprehension produced doubled values instead of squared '
+                 'bug_explanation': 'The comprehension produced doubled values instead of squared '
                                     'values.',
                  'hints': [{'level': 1, 'content': 'Think about what each output value should be.'},
                            {'level': 2, 'content': 'Trace the expression for number 3.'},
@@ -2559,7 +2559,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand how the if part of a comprehension filters values.',
                  'common_misconception': 'The learner may include zero when the expected behaviour says greater than '
                                          'zero.',
-                 'bug_explanation': 'The bug was that the filter condition allowed zero as well as positive numbers.',
+                 'bug_explanation': 'The filter condition allowed zero as well as positive numbers.',
                  'hints': [{'level': 1, 'content': 'Think about whether zero is positive.'},
                            {'level': 2, 'content': 'Trace the filter for number 0.'},
                            {'level': 3, 'content': 'Focus on the condition after if in the comprehension.'}]},
@@ -2575,7 +2575,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand that the method inside a comprehension controls each transformed item.',
                  'common_misconception': 'The learner may use a string method without checking the direction of the '
                                          'transformation.',
-                 'bug_explanation': 'The bug was that the comprehension changed each name in the opposite direction.',
+                 'bug_explanation': 'The comprehension changed each name in the opposite direction.',
                  'hints': [{'level': 1, 'content': 'Think about what case the output should use.'},
                            {'level': 2, 'content': "Trace the transformation for 'Ana'."},
                            {'level': 3, 'content': 'Focus on the method called on each name.'}]},
@@ -2593,7 +2593,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand how built-in function options can change the result order.',
                  'common_misconception': 'The learner may know sorted but forget that the default order may not match '
                                          'the requirement.',
-                 'bug_explanation': 'The bug was that the scores were sorted in ascending order rather than descending '
+                 'bug_explanation': 'The scores were sorted in ascending order rather than descending '
                                     'order.',
                  'hints': [{'level': 1, 'content': 'Think about which score should appear first.'},
                            {'level': 2, 'content': 'Trace the default order produced by sorted.'},
@@ -2610,7 +2610,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand that zip pairs items from corresponding input sequences.',
                  'common_misconception': 'The learner may use the right built-in but accidentally pass the same list '
                                          'twice.',
-                 'bug_explanation': 'The bug was that the function paired each name with itself instead of pairing '
+                 'bug_explanation': 'The function paired each name with itself instead of pairing '
                                     'names with marks.',
                  'hints': [{'level': 1, 'content': 'Think about what the second item in each pair should be.'},
                            {'level': 2, 'content': 'Trace the first pair created by zip.'},
@@ -2629,7 +2629,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand the difference between at least one match and every item matching.',
                  'common_misconception': 'The learner may use any/all without checking whether the requirement is '
                                          'existential or universal.',
-                 'bug_explanation': 'The bug was that the function required every number to be even rather than '
+                 'bug_explanation': 'The function required every number to be even rather than '
                                     'checking for at least one even number.',
                  'hints': [{'level': 1, 'content': 'Think about whether one even number is enough.'},
                            {'level': 2, 'content': 'Trace the list [1, 3, 4].'},
@@ -2650,7 +2650,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand when a condition must hold for every item in a collection.',
                  'common_misconception': 'The learner may accept one valid item even when the task requires the whole '
                                          'collection to be valid.',
-                 'bug_explanation': 'The bug was that one long password made the result True even if another password '
+                 'bug_explanation': 'One long password made the result True even if another password '
                                     'was too short.',
                  'hints': [{'level': 1, 'content': 'Think about whether one valid password is enough.'},
                            {'level': 2, 'content': "Trace the list ['password', 'short']."},
@@ -2668,7 +2668,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'bug_type': 'enumerate start value',
                  'learning_goal': 'Understand that enumerate starts from zero unless told otherwise.',
                  'common_misconception': 'The learner may expect human-friendly numbering to be the default.',
-                 'bug_explanation': 'The bug was that enumerate used zero-based numbering while the expected output '
+                 'bug_explanation': 'Enumerate used zero-based numbering while the expected output '
                                     'started at one.',
                  'hints': [{'level': 1, 'content': 'Think about the first number that should appear.'},
                            {'level': 2, 'content': "Trace the default output of enumerate for ['a', 'b']."},
@@ -2689,7 +2689,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                                   'dictionary comprehension.',
                  'common_misconception': 'The learner may use the correct variables but place them on the wrong side '
                                          'of the colon.',
-                 'bug_explanation': 'The bug was that the dictionary used marks as keys and names as values instead of '
+                 'bug_explanation': 'The dictionary used marks as keys and names as values instead of '
                                     'the other way around.',
                  'hints': [{'level': 1,
                             'content': 'Think about what should be used for lookup later: the name or the mark.'},
@@ -2711,7 +2711,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'learning_goal': 'Understand how to use both values provided by zip inside the comprehension '
                                   'expression.',
                  'common_misconception': 'The learner may unpack both values but only use one of them in the result.',
-                 'bug_explanation': 'The bug was that the comprehension ignored the second score list instead of '
+                 'bug_explanation': 'The comprehension ignored the second score list instead of '
                                     'combining matching scores.',
                  'hints': [{'level': 1, 'content': 'Think about what each output value should be based on.'},
                            {'level': 2, 'content': 'Trace the first pair from the zipped lists.'},

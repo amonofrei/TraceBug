@@ -34,7 +34,7 @@ class RegistrationForm(FlaskForm):
 
 class GenerateProfileSummaryForm(FlaskForm):
     # used to request an AI-generated debugging profile/progress summary
-    submit = SubmitField("Generate AI Summary")
+    submit = SubmitField("Generate Profile Summary")
 
 
 class GenerateJourneyReplayForm(FlaskForm):

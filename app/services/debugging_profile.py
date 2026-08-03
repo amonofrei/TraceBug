@@ -545,6 +545,10 @@ def build_debugging_profile(user_id: int) -> dict:
             "achieved": total_solved >= 1
         },
         {
+            "name": "First exercise completed on the first attempt.",
+            "achieved": first_attempt_solves >= 1
+        },
+        {
             "name": "Five exercises solved",
             "achieved": total_solved >= 5
         },
