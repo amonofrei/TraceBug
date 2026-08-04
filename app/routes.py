@@ -719,11 +719,11 @@ def attempts():
         attempt.attempt_number = attempt_counts[attempt.exercise_id]
 
     ### reverse to newest first and display only the latest 10
-    latest_attempts = list(reversed(all_attempts))[:10]
+    latest_attempts = list(reversed(all_attempts))[:20]
 
     return render_template(
         'attempts.html',
-        header_title='Your Last 10 Attempts',
+        header_title='Your Last 20 Attempts',
         attempts=latest_attempts,
         header_subtitle=""
     )
@@ -788,9 +788,9 @@ def attempt_details(attempt_id):
     )
 
 
-@app.route("/exercises/<int:exercise_id>/attempts", methods=["GET", "POST"])
+@app.route("/exercises/<int:exercise_id>/debugging-journey", methods=["GET", "POST"])
 @login_required
-def exercise_attempts(exercise_id: int):
+def exercise_debugging_journey(exercise_id: int):
     exercise = get_accessible_exercise_or_404(exercise_id)
     journey_form = GenerateJourneyReplayForm()
 
@@ -863,7 +863,7 @@ def exercise_attempts(exercise_id: int):
     attempts.reverse()
 
     return render_template(
-        "exercise_attempts.html",
+        "exercise_debugging_journey.html",
         exercise=exercise,
         attempts=attempts,
         journey=journey,

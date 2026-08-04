@@ -71,7 +71,7 @@
 {% endif %}
 
 <section class="exercise-panel">
-    <h4>Expected Behaviour</h4>
+        <h4>Expected Behaviour</h4>
 
     <hr>
 
@@ -296,7 +296,7 @@
 </section>
 
 <div class="attempt-detail-actions">
-    <a href="{{ url_for('exercise_attempts', exercise_id=exercise.id) }}" class="exercise-button">View Exercise Journey and Attempts</a>
+    <a href="{{ url_for('exercise_debugging_journey', exercise_id=exercise.id) }}" class="exercise-button">View Exercise Journey and Attempts</a>
 
      <a href="{{ url_for('topics') }}" class="exercise-button">Back to Topics</a>
 </div>

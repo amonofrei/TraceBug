@@ -1,0 +1,97 @@
+{% if daily_challenge_header_progress %}
+    {% set raw_completed = daily_challenge_header_progress.completed %}
+{% else %}
+    {% set raw_completed = 0 %}
+{% endif %}
+
+{% set completed = raw_completed if raw_completed < 12 else 12 %}
+{% set current_checkpoint = completed + 1 if completed < 12 else 12 %}
+{% set challenge_steps = range(1, 13) %}
+
+<section class="challenge-path-panel">
+    <div class="challenge-path-heading">
+        <h2>Your Challenge Path</h2>
+        <p>Complete challenges to progress through the path.</p>
+        <hr>
+    </div>
+
+    <div class="challenge-path-scroll">
+        <div class="challenge-path">
+
+            {% for row in challenge_steps|batch(3) %}
+                {% set row_loop = loop %}
+                {% set row_end = row|last %}
+
+                <div class="challenge-path-row-wrapper">
+
+                    <div class="challenge-path-row
+                        {% if row_loop.index is even %}
+                            challenge-path-row-reverse
+                        {% endif %}">
+
+                        {% for step in row %}
+                            <div class="challenge-path-step
+                                {% if completed >= step %}
+                                    is-complete
+                                {% endif %}
+                                {% if current_checkpoint == step %}
+                                    is-current
+                                {% endif %}">
+
+                                <div class="challenge-path-marker">
+                                    {% if completed >= step %}
+                                        ✓
+                                    {% else %}
+                                        {{ step }}
+                                    {% endif %}
+                                </div>
+
+                                <div class="challenge-path-label">
+                                    {% if step == 1 %}
+                                        <strong>Bronze</strong>
+                                        <span>1 challenge</span>
+                                    {% elif step == 3 %}
+                                        <strong>Silver</strong>
+                                        <span>3 challenges</span>
+                                    {% elif step == 5 %}
+                                        <strong>Gold</strong>
+                                        <span>5 challenges</span>
+                                    {% elif step == 12 %}
+                                        <strong>Diamond</strong>
+                                        <span>12 challenges</span>
+                                    {% else %}
+                                        <span>{{ step }} challenges</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            {% if not loop.last %}
+                                <div class="challenge-path-line
+                                    {% if completed > step %}
+                                        is-complete
+                                    {% endif %}">
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+
+                    </div>
+
+                    {% if not row_loop.last %}
+                        <div class="challenge-path-turn
+                            {% if row_loop.index is odd %}
+                                challenge-path-turn-right
+                            {% else %}
+                                challenge-path-turn-left
+                            {% endif %}
+                            {% if completed >= row_end %}
+                                is-complete
+                            {% endif %}">
+                        </div>
+                    {% endif %}
+
+                </div>
+            {% endfor %}
+
+        </div>
+    </div>
+</section>

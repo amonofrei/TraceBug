@@ -18,7 +18,7 @@
             </h3>
 
         {% else %}
-            <h3>
+            <h3 class="journey-text">
                 Debugging Journey for Exercise
                 {{ exercise.exercise_number }}
             </h3>
@@ -26,6 +26,7 @@
 
         <hr>
 
+        <div class="journey-text">
         {% if journey.exercise.is_transfer and journey.exercise.source_exercise %}
             <p class="profile-exercise-links">
                 <strong>Based on Exercise:</strong>
@@ -75,9 +76,15 @@
                     {{ journey.total_hints_used }}
                 </p>
             </div>
+            </div>
 
             {% if replay %}
-                <h3>Your Journey Replay</h3>
+
+                <hr>
+
+                <div class="journey-text">
+                    <h3>Your Journey Replay</h3>
+                </div>
 
                 <div class="profile-summary-content">
                     <p>{{ replay }}</p>
@@ -92,7 +99,7 @@
                 <div class="attempt-detail-actions">
                     <form
                         method="post"
-                        action="{{ url_for('exercise_attempts', exercise_id=exercise.id) }}">
+                        action="{{ url_for('exercise_debugging_journey', exercise_id=exercise.id) }}">
                         {{ journey_form.hidden_tag() }}
                         {{ journey_form.submit(class="exercise-button") }}
                     </form>
@@ -143,14 +150,25 @@
                         {% endif %}
                     </p>
 
-                    <p>
-                        <strong>Hint used:</strong>
-                        {% if attempt.hints_used %}
-                            Yes
-                        {% else %}
-                            No
-                        {% endif %}
-                    </p>
+                    {% if exercise.is_challenge %}
+                        <p>
+                            <strong>Clue used:</strong>
+                            {% if attempt.hints_used %}
+                                Yes
+                            {% else %}
+                                No
+                            {% endif %}
+                        </p>
+                    {% else %}
+                        <p>
+                            <strong>Hint used:</strong>
+                            {% if attempt.hints_used %}
+                                Yes
+                            {% else %}
+                                No
+                            {% endif %}
+                        </p>
+                    {% endif %}
 
                     <p>
                         <strong>Run Code uses:</strong>
@@ -176,7 +194,7 @@
 {%- endfor %}</pre>
                             {% else %}
                                 <p class="no-code-changes">
-                                    No code changes were made since the previous attempt.
+                                    <i>No code changes were made since the previous attempt.</i>
                                 </p>
                             {% endif %}
                         </div>

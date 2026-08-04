@@ -1,4 +1,4 @@
-# CodeGuide
+# TraceBug
 
 Code-Guide is an AI-assisted Python debugging tutor designed for novice programmers. It supports learners in identifying and correcting a range of Python bugs through automated testing, graduated Socratic guidance, debugging-history analysis, personalised transfer practice and daily challenges.
 
@@ -44,7 +44,7 @@ Code-Guide is an AI-assisted Python debugging tutor designed for novice programm
 
 ```bash
 git clone <repository-url>
-cd CodeGuide
+cd TraceBug
 ```
 
 2. Create a virtual environment:
@@ -81,7 +81,9 @@ OPENAI_API_KEY=your_api_key_here
 ```
 The .env file is excluded from Git and was not committed.
 
-6.Create and seed the database
+Alternatively, contact the project owner to request an API key for the AI service.
+
+6. Create and seed the database
 
 ```bash
 python setup_db.py
@@ -117,7 +119,7 @@ Run only the code-execution tests:
 ## Project Structure
 
 ```text
-CodeGuide/
+TraceBug/
 ├── app/
 │   ├── services/
 │   │   ├── ai daily_challenge.py
@@ -148,7 +150,7 @@ CodeGuide/
 │   │   ├── daily_challenge_landing.html
 │   │   ├── debugging_profile.html
 │   │   ├── exercise.html
-│   │   ├── exercise_attempts.html
+│   │   ├── exercise_debugging_journey.html
 │   │   ├── index.html
 │   │   ├── login.html
 │   │   ├── registration.html 
@@ -177,7 +179,7 @@ CodeGuide/
 
 ## Architecture Summary
 
-CodeGuide uses a layered Flask architecture:
+TraceBug uses a layered Flask architecture:
 
 - Jinja templates and CSS form the presentation layer.
 - Flask routes and WTForms coordinate requests and form handling.
@@ -192,7 +194,7 @@ Standard exercises, transfer exercises and daily challenges reuse the same core 
 
 Learner code is executed in a separate Python subprocess rather than directly inside the Flask request process. The execution service applies a timeout, output limits, blocked interactive input and temporary working-directory isolation.
 
-This reduces the risks associated with direct in-process execution, but it is not a complete production security sandbox. CodeGuide is intended for controlled local evaluation rather than unrestricted public deployment.
+This reduces the risks associated with direct in-process execution, but it is not a complete production security sandbox. TraceBug is intended for controlled local evaluation rather than unrestricted public deployment.
 
 ## Author
 
@@ -202,4 +204,4 @@ University of Birmingham
 
 ## Status
 
-CodeGuide is under active development as an MSc Computer Science project.
+TraceBug is under active development as an MSc Computer Science project.

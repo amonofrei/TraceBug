@@ -251,109 +251,12 @@
     </div>
 </section>
 
-{% if daily_challenge_header_progress %}
-    {% set completed = daily_challenge_header_progress.completed %}
-{% else %}
-    {% set completed = 0 %}
-{% endif %}
-
-{% set current_checkpoint = completed if completed < 10 else 10 %}
-
-{% set challenge_steps = range(1, 11) %}
-
-<section class="challenge-path-panel">
-    <div class="challenge-path-heading">
-        <h2>Daily Challenge Path</h2>
-        <p>Complete challenges to progress through the path.</p>
-        <hr>
-    </div>
-
-    <div class="challenge-path-scroll">
-        <div class="challenge-path">
-
-            {% for row in challenge_steps|batch(5) %}
-                {% set row_loop = loop %}
-                {% set row_end = row|last %}
-
-                <div class="challenge-path-row-wrapper">
-
-                    <div class="challenge-path-row
-                        {% if row_loop.index is even %}
-                            challenge-path-row-reverse
-                        {% endif %}">
-
-                        {% for step in row %}
-                            <div class="challenge-path-step
-                                {% if completed >= step %}
-                                    is-complete
-                                {% endif %}
-                                {% if current_checkpoint == step %}
-                                    is-current
-                                {% endif %}">
-
-                                <div class="challenge-path-marker">
-                                    {% if completed >= step %}
-                                        ✓
-                                    {% else %}
-                                        {{ step }}
-                                    {% endif %}
-                                </div>
-
-                                <div class="challenge-path-label">
-                                    {% if step == 1 %}
-                                        <strong>Bronze</strong>
-                                        <span>1 challenge</span>
-                                    {% elif step == 3 %}
-                                        <strong>Silver</strong>
-                                        <span>3 challenges</span>
-                                    {% elif step == 5 %}
-                                        <strong>Gold</strong>
-                                        <span>5 challenges</span>
-                                    {% elif step == 10 %}
-                                        <strong>Diamond</strong>
-                                        <span>10 challenges</span>
-                                    {% else %}
-                                        <span>{{ step }} challenges</span>
-                                    {% endif %}
-                                </div>
-                            </div>
-
-                            {% if not loop.last %}
-                                <div class="challenge-path-line
-                                    {% if completed > step %}
-                                        is-complete
-                                    {% endif %}">
-                                </div>
-                            {% endif %}
-                        {% endfor %}
-
-                    </div>
-
-                    {% if not row_loop.last %}
-                        <div class="challenge-path-turn
-                            {% if row_loop.index is odd %}
-                                challenge-path-turn-right
-                            {% else %}
-                                challenge-path-turn-left
-                            {% endif %}
-
-                            {% if completed > row_end %}
-                                is-complete
-                            {% endif %}">
-                        </div>
-                    {% endif %}
-
-                </div>
-            {% endfor %}
-
-        </div>
-    </div>
-</section>
+{% include "_daily_challenge_path.html" %}
 
 <br>
 
 <div class="attempt-detail-actions">
-    <a href="{{ url_for('exercise_attempts', exercise_id=challenge.id) }}" class="exercise-button">View Challenge Journey and Attempts</a>
+    <a href="{{ url_for('exercise_debugging_journey', exercise_id=challenge.id) }}" class="exercise-button">View Challenge Journey and Attempts</a>
 </div>
 
 {% endblock %}

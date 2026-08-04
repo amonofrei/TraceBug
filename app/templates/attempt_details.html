@@ -71,9 +71,11 @@
     {% else %}
         <h4>Changes from Previous Attempt</h4>
 
-        <p>
+        <hr>
+
+        <p><i>
             This was the first submitted attempt.
-        </p>
+        </i></p>
     {% endif %}
 </section>
 
@@ -84,7 +86,7 @@
         <a href="{{ url_for('exercise', exercise_id=attempt.exercise.id) }}" class="exercise-button">Return to Exercise</a>
     {% endif %}
 
-        <a href="{{ url_for('exercise_attempts', exercise_id=attempt.exercise_id) }}" class="exercise-button">View Exercise Journey and Attempts</a>
+        <a href="{{ url_for('exercise_debugging_journey', exercise_id=attempt.exercise_id) }}" class="exercise-button">View Exercise Journey and Attempts</a>
 </div>
 
 {% endblock %}

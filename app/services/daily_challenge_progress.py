@@ -7,7 +7,7 @@ from app.models import Exercise, Attempt, DailyChallengeMetadata
 
 
 BADGE_THRESHOLDS = (
-    (10, "Diamond"),
+    (12, "Diamond"),
     (5, "Gold"),
     (3, "Silver"),
     (1, "Bronze")
@@ -73,7 +73,7 @@ def build_daily_challenge_progress(user_id: int) -> dict:
         (1, "Bronze"),
         (3, "Silver"),
         (5, "Gold"),
-        (10, "Diamond")
+        (12, "Diamond")
     )
 
     next_badge = None
