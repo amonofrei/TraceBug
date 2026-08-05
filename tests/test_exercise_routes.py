@@ -426,7 +426,7 @@ def test_correct_submission_creates_passing_attempt_and_resets_state(client, exe
     assert latest_attempt.run_code_uses == 3
 
     with client.session_transaction() as test_session:
-        # A successful solution should clear the previous exercise state.
+        # a successful solution should clear the previous exercise state
         assert test_session.get(session_keys["failed_attempts"], 0) == 0
 
         assert test_session.get(session_keys["hints_used"], 0) == 0
@@ -560,7 +560,7 @@ def test_execution_limit_creates_failed_attempt(client, exercise_test_data, monk
         "source": "fallback",
     }
 
-    # These values should be stored with the submitted attempt.
+    # these values should be stored with the submitted attempt
     with client.session_transaction() as test_session:
         test_session[session_keys["failed_attempts"]] = 1
         test_session[session_keys["hints_used"]] = 1
@@ -586,7 +586,7 @@ def test_execution_limit_creates_failed_attempt(client, exercise_test_data, monk
 
     assert response.status_code == 200
 
-    # The learner submitted code that exceeded an execution limit,
+    # the learner submitted code that exceeded an execution limit,
     # so one unsuccessful attempt should be stored.
     assert attempts_after == attempts_before + 1
 
@@ -597,10 +597,10 @@ def test_execution_limit_creates_failed_attempt(client, exercise_test_data, monk
     assert latest_attempt.run_code_uses == 2
 
     with client.session_transaction() as test_session:
-        # The unsuccessful submission contributes to hint progression.
+        # the unsuccessful submission contributes to hint progression
         assert test_session.get(session_keys["failed_attempts"]) == 2
 
-        # Usage values were stored and should reset for the next attempt.
+        # usage values were stored and should reset for the next attempt
         assert test_session.get(session_keys["hints_used"], 0) == 0
 
         assert test_session.get(session_keys["run_code_uses"], 0) == 0
