@@ -127,13 +127,16 @@
 
         <div class="execution-console">
             {% if execution_result %}
-                <pre>{{ execution_output }}</pre>
+                {% if execution_output %}
+                    <pre class="{% if execution_result.status == 'success' %}console-output{% else %}console-error{% endif %}">{{ execution_output }}</pre>
+                {% endif %}
 
                 {% if output_was_shortened %}
                     <p class="console-notice">
                         The displayed output was shortened.
                     </p>
                 {% endif %}
+
             {% else %}
                 <p class="console-placeholder">
                     Run your code to see console output here.

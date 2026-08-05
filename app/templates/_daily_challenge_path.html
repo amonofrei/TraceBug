@@ -36,6 +36,15 @@
                                 {% endif %}
                                 {% if current_checkpoint == step %}
                                     is-current
+                                {% endif %}
+                                {% if step == 1 %}
+                                    challenge-path-badge-bronze
+                                {% elif step == 3 %}
+                                    challenge-path-badge-silver
+                                {% elif step == 5 %}
+                                    challenge-path-badge-gold
+                                {% elif step == 12 %}
+                                    challenge-path-badge-diamond
                                 {% endif %}">
 
                                 <div class="challenge-path-marker">

@@ -57,9 +57,9 @@ def generate_ai_profile_summary(
 
     response = client.responses.create(
         # the same model currently used by the AI hint service is used here
-        model=current_app.config["OPENAI_MODEL"],
+        model=current_app.config["OPENAI_ANALYSIS_MODEL"],
         instructions=(
-            "You are the progress-summary component of CodeGuide, "
+            "You are the progress-summary component of TraceBug, "
             "a Python debugging tutor for novice learners. "
             "Write an accurate, supportive, and concise progress summary. "
             "Use only the supplied debugging-profile data. "

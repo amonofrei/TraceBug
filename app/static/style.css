@@ -1480,10 +1480,19 @@ hr {
 
 .execution-console pre {
     margin: 0;
-    color: inherit;
     font: inherit;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+}
+
+.execution-console pre.console-error {
+    color: #fca5a5;
+    white-space: pre-wrap;
+}
+
+.execution-console pre.console-output {
+    color: #e2e8f0;
+    white-space: pre-wrap;
 }
 
 .execution-console p {
@@ -1497,10 +1506,6 @@ hr {
 
 .console-placeholder {
     color: #94a3b8;
-}
-
-.console-error {
-    color: #fca5a5;
 }
 
 .console-notice {
@@ -2213,5 +2218,161 @@ form .topic-button {
     align-items: center;
     justify-content: center;
     flex-wrap: wrap;
+}
+
+/* ################################################# */
+
+/* Bronze badge point */
+
+.challenge-path-step.challenge-path-badge-bronze
+.challenge-path-marker {
+    border-color: #d97706;
+    background: linear-gradient(
+        135deg,
+        #78350f,
+        #b45309
+    );
+    color: #ffedd5;
+
+    box-shadow:
+        0 0 12px rgba(217, 119, 6, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+
+/* Silver badge point */
+
+.challenge-path-step.challenge-path-badge-silver
+.challenge-path-marker {
+    border-color: #cbd5e1;
+    background: linear-gradient(
+        135deg,
+        #475569,
+        #94a3b8
+    );
+    color: #f8fafc;
+
+    box-shadow:
+        0 0 12px rgba(203, 213, 225, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+
+/* Gold badge point */
+
+.challenge-path-step.challenge-path-badge-gold
+.challenge-path-marker {
+    border-color: #facc15;
+    background: linear-gradient(
+        135deg,
+        #854d0e,
+        #ca8a04
+    );
+    color: #fef9c3;
+
+    box-shadow:
+        0 0 14px rgba(250, 204, 21, 0.38),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+
+/* Diamond badge point */
+
+.challenge-path-step.challenge-path-badge-diamond
+.challenge-path-marker {
+    border-color: #67e8f9;
+    background: linear-gradient(
+        135deg,
+        #164e63,
+        #2563eb,
+        #7c3aed
+    );
+    color: #ecfeff;
+
+    box-shadow:
+        0 0 16px rgba(103, 232, 249, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+/* Incomplete badge checkpoints */
+
+.challenge-path-badge-bronze:not(.is-complete)
+.challenge-path-marker {
+    background: #1e293b;
+    border-color: #7c4a23;
+    color: #94a3b8;
+    box-shadow: none;
+}
+
+.challenge-path-badge-silver:not(.is-complete)
+.challenge-path-marker {
+    background: #1e293b;
+    border-color: #64748b;
+    color: #94a3b8;
+    box-shadow: none;
+}
+
+.challenge-path-badge-gold:not(.is-complete)
+.challenge-path-marker {
+    background: #1e293b;
+    border-color: #8a6d1d;
+    color: #94a3b8;
+    box-shadow: none;
+}
+
+.challenge-path-badge-diamond:not(.is-complete)
+.challenge-path-marker {
+    background: #1e293b;
+    border-color: #315b70;
+    color: #94a3b8;
+    box-shadow: none;
+}
+
+
+/* Completed badge checkpoints */
+
+.challenge-path-badge-bronze.is-complete
+.challenge-path-marker {
+    background: linear-gradient(135deg, #78350f, #b45309);
+    border-color: #d97706;
+    color: #ffedd5;
+    box-shadow:
+        0 0 12px rgba(217, 119, 6, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.challenge-path-badge-silver.is-complete
+.challenge-path-marker {
+    background: linear-gradient(135deg, #475569, #94a3b8);
+    border-color: #cbd5e1;
+    color: #f8fafc;
+    box-shadow:
+        0 0 12px rgba(203, 213, 225, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.challenge-path-badge-gold.is-complete
+.challenge-path-marker {
+    background: linear-gradient(135deg, #854d0e, #ca8a04);
+    border-color: #facc15;
+    color: #fef9c3;
+    box-shadow:
+        0 0 14px rgba(250, 204, 21, 0.38),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.challenge-path-badge-diamond.is-complete
+.challenge-path-marker {
+    background: linear-gradient(
+        135deg,
+        #164e63,
+        #2563eb,
+        #7c3aed
+    );
+    border-color: #67e8f9;
+    color: #ecfeff;
+    box-shadow:
+        0 0 16px rgba(103, 232, 249, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
 

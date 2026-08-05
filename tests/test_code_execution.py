@@ -2,10 +2,10 @@ from app.services.code_execution import run_code, test_solution as execute_solut
 
 
 def test_run_code_captures_standard_output():
-    result = run_code('print("Hello from CodeGuide")')
+    result = run_code('print("Hello from TraceBug")')
 
     assert result.status == "success"
-    assert result.stdout.strip() == "Hello from CodeGuide"
+    assert result.stdout.strip() == "Hello from TraceBug"
 
 
 def test_run_code_succeeds_without_output():

@@ -67,7 +67,7 @@ def blocked_input(prompt: str = "") -> str:
     if prompt:
         print(prompt, end="")
 
-    raise InteractiveInputError("Interactive input is not supported in the CodeGuide console.")
+    raise InteractiveInputError("Interactive input is not supported in the TraceBug console.")
 
 def make_result(
         status: str,

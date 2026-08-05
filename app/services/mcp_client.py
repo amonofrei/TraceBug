@@ -28,7 +28,7 @@ def _validate_dict_result(
     return result
 
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2] # parents[2] refers to the project root CodeGuide (because CodeGuide/app/services/mcp_client.py)
+PROJECT_ROOT = Path(__file__).resolve().parents[2] # parents[2] refers to the project root TraceBug (because TraceBug/app/services/mcp_client.py)
 MCP_SERVER_PATH = PROJECT_ROOT / "mcp_server.py"
 
 async def _call_mcp_tool(
@@ -53,8 +53,8 @@ async def _call_mcp_tool(
     # this defines how to start the MCP server
     # use the current Python interpreter, run mcp_server.py locally, communicate with it locally
     server_params = StdioServerParameters(
-        # use the same Python executable currently running CodeGuide
-        # this should be the Python executable from the active .venv (because I normally run CodeGuide using my virtual environment)
+        # use the same Python executable currently running TraceBug
+        # this should be the Python executable from the active .venv (because I normally run TraceBug using my virtual environment)
         command=sys.executable, # above comments refer to this line
         args=[str(MCP_SERVER_PATH)],
         cwd=str(PROJECT_ROOT),

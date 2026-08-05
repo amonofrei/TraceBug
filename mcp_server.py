@@ -11,8 +11,8 @@ from app.services.daily_challenge_context import build_daily_challenge_context
 from mcp.types import ToolAnnotations
 
 
-### Create the local CodeGuide MCP server
-mcp = FastMCP("CodeGuide")
+### Create the local TraceBug MCP server
+mcp = FastMCP("TraceBug")
 
 def make_json_safe(value: Any) -> Any:
     """
@@ -49,7 +49,7 @@ def make_json_safe(value: Any) -> Any:
 )
 def get_debugging_profile(user_id: int) -> dict[str, Any]:
     """
-    Return the aggregated debugging profile for one CodeGuide learner.
+    Return the aggregated debugging profile for one TraceBug learner.
 
     The tool is read-only. It analyses stored exercise attempts and returns
     progress, strengths, recurring difficulties, hint usage, and milestones.
@@ -149,5 +149,5 @@ def get_daily_challenge_context(user_id: int) -> dict:
 
 
 if __name__ == "__main__":
-    # STDIO is appropriate because CodeGuide and the MCP server run locally
+    # STDIO is appropriate because TraceBug and the MCP server run locally
     mcp.run(transport="stdio")

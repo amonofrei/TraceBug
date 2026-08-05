@@ -108,7 +108,7 @@ Rules:
     )
 
     response = client.responses.create(
-        model=current_app.config["OPENAI_MODEL"],
+        model=current_app.config["OPENAI_ANALYSIS_MODEL"],
         instructions=instructions,
         input=json.dumps(
             prepared_journey,

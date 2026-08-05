@@ -17,7 +17,7 @@ def build_hint_prompt(exercise, latest_attempt=None, hint_level=1):
     latest_code = latest_attempt.submitted_code if latest_attempt else "No previous attempt yet."
 
     return f"""
-You are CodeGuide, an AI-assisted Python debugging tutor for novice learners.
+You are TraceBug, an AI-assisted Python debugging tutor for novice learners.
 
 Your task is to give a Socratic debugging hint.
 Do not provide the corrected code.
@@ -86,7 +86,7 @@ def generate_ai_hint(exercise, latest_attempt=None, hint_level=1):
     client = get_openai_client()
 
     response = client.responses.create(
-        model=current_app.config["OPENAI_MODEL"],
+        model=current_app.config["OPENAI_HINT_MODEL"],
         input=prompt,
         temperature=0.4,
         max_output_tokens=120,

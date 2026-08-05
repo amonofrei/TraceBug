@@ -1216,7 +1216,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'expected_behaviour': 'The function should return the first character in the text.',
                  'starter_code': 'def first_character(text):\n    return text[1]\n',
                  'test_code': 'assert first_character("Python") == "P"\n'
-                              'assert first_character("CodeGuide") == "C"\n'
+                              'assert first_character("TraceBug") == "T"\n'
                               'assert first_character("a") == "a"\n',
                  'difficulty': 'Easy',
                  'bug_type': 'String indexing',
@@ -1255,7 +1255,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'expected_behaviour': 'The function should return the text followed by an exclamation mark.',
                  'starter_code': 'def add_exclamation(text):\n    return "!" + text\n',
                  'test_code': 'assert add_exclamation("Hello") == "Hello!"\n'
-                              'assert add_exclamation("CodeGuide") == "CodeGuide!"\n'
+                              'assert add_exclamation("TraceBug") == "TraceBug!"\n'
                               'assert add_exclamation("") == "!"\n',
                  'difficulty': 'Easy',
                  'bug_type': 'String concatenation order',
@@ -1336,7 +1336,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                                        'uppercase.',
                  'starter_code': 'def capitalise_first(text):\n    return text.upper()\n',
                  'test_code': 'assert capitalise_first("python") == "Python"\n'
-                              'assert capitalise_first("codeGuide") == "CodeGuide"\n'
+                              'assert capitalise_first("traceBug") == "TraceBug"\n'
                               'assert capitalise_first("a") == "A"\n',
                  'difficulty': 'Medium',
                  'bug_type': 'String slicing and methods',
@@ -1346,7 +1346,7 @@ EXERCISES = [{'name': 'Conditionals 🔀',
                  'bug_explanation': 'The entire string was converted to uppercase instead of just the '
                                     'first character.',
                  'hints': [{'level': 1, 'content': 'Think about which part of the string should change.'},
-                           {'level': 2, 'content': 'Compare codeGuide with the expected CodeGuide.'},
+                           {'level': 2, 'content': 'Compare traceBug with the expected TraceBug.'},
                            {'level': 3,
                             'content': 'Focus on separating the first character from the rest of the string.'}]},
                 {'exercise_number': 8,

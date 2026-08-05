@@ -158,17 +158,14 @@ def prepare_run_code_output(execution_result) -> tuple[str, bool]:
         )
 
     elif execution_result.status == "learner_error":
-        error_type = (
-            execution_result.error_type
-            or "Error"
-        )
-        error_message = (
-            execution_result.error_message
-            or "The code could not be executed."
-        )
-        error_output = (
-            f"{error_type}: {error_message}"
-        )
+        error_type = execution_result.error_type or "Error"
+        error_message = execution_result.error_message
+
+        if error_message:
+            error_output = f"{error_type}: {error_message}"
+        else:
+            error_output = error_type
+
         if execution_result.stdout:
             execution_output = (
                 execution_result.stdout.rstrip()
@@ -178,10 +175,17 @@ def prepare_run_code_output(execution_result) -> tuple[str, bool]:
         else:
             execution_output = error_output
 
+    elif execution_result.status == "input_not_supported":
+        execution_output = (
+            "Interactive input is not supported in this console.\n\n"
+            "Replace input() temporarily with a test value "
+            "when experimenting."
+        )
+
     elif execution_result.status == "timeout":
         execution_output = (
-            "Execution exceeded the time limit. "
-            "Check for a loop that does not finish."
+            "Execution stopped because the code exceeded the time limit.\n\n"
+            "Check for a loop or code that does not finish."
         )
 
     elif execution_result.status == "output_limit":
@@ -193,26 +197,21 @@ def prepare_run_code_output(execution_result) -> tuple[str, bool]:
         )
 
         execution_output += (
-            "Execution stopped because the code produced "
-            "too much console output."
+            "Execution stopped because the code produced too much "
+            "console output.\n\n"
+            "Check for a loop that prints repeatedly."
         )
+
     else:
         execution_output = (
-            "CodeGuide could not run the code because of "
-            "a technical problem. Please try again."
+            "TraceBug could not run the code because of a "
+            "technical problem. Please try again."
         )
 
-    output_was_shortened = (
-        len(execution_output)
-        > OUTPUT_PREVIEW_CHARS
-    )
+    output_was_shortened = len(execution_output) > OUTPUT_PREVIEW_CHARS
 
     if output_was_shortened:
-        execution_output = (
-            execution_output[
-                :OUTPUT_PREVIEW_CHARS
-            ]
-        )
+        execution_output = execution_output[:OUTPUT_PREVIEW_CHARS]
 
     return execution_output, output_was_shortened
 
@@ -511,7 +510,7 @@ def exercise(exercise_id):
 
         elif result.status == 'test_error':
             feedback = (
-                'CodeGuide could not complete the exercise tests. '
+                'TraceBug could not complete the exercise tests. '
                 'Please try again.'
             )
             feedback_type = 'error'
@@ -521,7 +520,7 @@ def exercise(exercise_id):
 
         elif result.status == 'internal_error':
             feedback = (
-                'CodeGuide could not complete the code check. '
+                'TraceBug could not complete the code check. '
                 'Please try again.'
             )
             feedback_type = 'error'
@@ -531,7 +530,7 @@ def exercise(exercise_id):
 
         else:
             feedback = (
-                'CodeGuide received an unexpected execution result. '
+                'TraceBug received an unexpected execution result. '
                 'Please try again or report the issue.'
             )
             feedback_type = 'error'
@@ -1172,7 +1171,7 @@ def daily_challenge_exercise(exercise_id: int):
 
         elif result.status == "test_error":
             feedback = (
-                "CodeGuide could not complete the "
+                "TraceBug could not complete the "
                 "challenge tests. Please try again."
             )
             feedback_type = "error"
@@ -1182,7 +1181,7 @@ def daily_challenge_exercise(exercise_id: int):
 
         elif result.status == "internal_error":
             feedback = (
-                "CodeGuide could not complete the code "
+                "TraceBug could not complete the code "
                 "check. Please try again."
             )
             feedback_type = "error"
@@ -1192,7 +1191,7 @@ def daily_challenge_exercise(exercise_id: int):
 
         else:
             feedback = (
-                "CodeGuide received an unexpected "
+                "TraceBug received an unexpected "
                 "execution result. Please try again."
             )
             feedback_type = "error"
@@ -1219,11 +1218,7 @@ def daily_challenge_exercise(exercise_id: int):
             session.pop(run_code_usage_key, None)
 
             if passed and progress_before is not None:
-                progress_after = (
-                    build_daily_challenge_progress(
-                        current_user.id
-                    )
-                )
+                progress_after = build_daily_challenge_progress(current_user.id)
 
                 previous_badge = (
                     progress_before["badge"]["name"]
@@ -1239,6 +1234,8 @@ def daily_challenge_exercise(exercise_id: int):
 
                 if new_badge is not None and new_badge != previous_badge:
                     flash(f"You earned the {new_badge} Daily Challenge badge!", "success")
+
+            return redirect(url_for("daily_challenge_exercise", exercise_id=challenge.id, attempt_id=attempt.id))
 
     return render_daily_challenge_page(
         challenge,
@@ -1288,46 +1285,23 @@ def generate_daily_challenge_route():
     form = GenerateDailyChallengeForm()
 
     if not form.validate_on_submit():
-        flash(
-            "The daily challenge could not be requested.",
-            "error"
-        )
+        flash("The daily challenge could not be requested.", "error")
 
-        return redirect(
-            url_for("daily_challenge")
-        )
+        return redirect(url_for("daily_challenge"))
 
     today = date.today()
 
-    existing_challenge = (
-        get_daily_challenge_for_date(
-            current_user.id,
-            today
-        )
-    )
+    existing_challenge = (get_daily_challenge_for_date(current_user.id, today))
 
     if existing_challenge is not None:
-        return redirect(
-            url_for(
-                "daily_challenge_exercise",
-                exercise_id=existing_challenge.id
-            )
-        )
+        return redirect(url_for("daily_challenge_exercise", exercise_id=existing_challenge.id))
 
     try:
-        context = (
-            get_daily_challenge_context_via_mcp(
-                current_user.id
-            )
-        )
+        context = (get_daily_challenge_context_via_mcp(current_user.id))
 
-        generated = generate_daily_challenge(
-            context
-        )
+        generated = generate_daily_challenge(context)
 
-        validate_daily_challenge(
-            generated
-        )
+        validate_daily_challenge(generated)
 
         challenge = create_daily_challenge(
             owner_user_id=current_user.id,
@@ -1341,28 +1315,13 @@ def generate_daily_challenge_route():
     except Exception:
         db.session.rollback()
 
-        current_app.logger.exception(
-            "Daily challenge generation failed "
-            "for learner %s.",
-            current_user.id
-        )
+        current_app.logger.exception("Daily challenge generation failed for learner %s.", current_user.id)
 
-        flash(
-            "Today's challenge could not be generated. "
-            "Please try again.",
-            "error"
-        )
+        flash("Today's challenge could not be generated. Please try again.","error")
 
-        return redirect(
-            url_for("daily_challenge")
-        )
+        return redirect(url_for("daily_challenge"))
 
-    return redirect(
-        url_for(
-            "daily_challenge_exercise",
-            exercise_id=challenge.id
-        )
-    )
+    return redirect(url_for("daily_challenge_exercise", exercise_id=challenge.id))
 
 
 @app.route("/daily-challenge/<int:exercise_id>/run", methods=["POST"])

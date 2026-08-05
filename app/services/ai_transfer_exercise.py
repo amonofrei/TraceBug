@@ -119,7 +119,7 @@ Source exercise context:
 """
 
     response = client.responses.create(
-        model=current_app.config["OPENAI_MODEL"],
+        model=current_app.config["OPENAI_TRANSFER_MODEL"],
         input=prompt,
         max_output_tokens=1500
     )

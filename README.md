@@ -1,6 +1,6 @@
 # TraceBug
 
-Code-Guide is an AI-assisted Python debugging tutor designed for novice programmers. It supports learners in identifying and correcting a range of Python bugs through automated testing, graduated Socratic guidance, debugging-history analysis, personalised transfer practice and daily challenges.
+TraceBug is an AI-assisted Python debugging tutor designed for novice programmers. It supports learners in identifying and correcting a range of Python bugs through automated testing, graduated Socratic guidance, debugging-history analysis, personalised transfer practice and daily challenges.
 
 ## Current Features
 

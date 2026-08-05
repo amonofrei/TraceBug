@@ -114,68 +114,12 @@
 
         {% else %}
             {% if execution_output %}
-                <pre>{{ execution_output }}</pre>
+                <pre class="{% if execution_result.status == 'success' %}console-output{% else %}console-error{% endif %}">{{ execution_output }}</pre>
             {% endif %}
 
-            {% if execution_result.stderr %}
-                <pre class="console-error">{{ execution_result.stderr }}</pre>
-            {% endif %}
-
-            {% if execution_result.status == "success" %}
-                {% if not execution_output and not execution_result.stderr %}
-                    <p>
-                        Code ran successfully, but nothing was printed to the console.
-                    </p>
-
-                    <p>
-                        A function can return a value without displaying it. To inspect a result, add a temporary function call using <code>print()</code>.
-                    </p>
-                {% endif %}
-
-            {% elif execution_result.status == "learner_error" %}
-                <p class="console-error">
-                    <strong>
-                        {{ execution_result.error_type or "Error" }}
-                    </strong>
-                    {% if execution_result.error_message %}
-                        : {{ execution_result.error_message }}
-                    {% endif %}
-                </p>
-
-            {% elif execution_result.status == "input_not_supported" %}
-                <p class="console-error">
-                    Interactive input is not supported in this console.
-                </p>
-
-                <p>
-                    Replace <code>input()</code> temporarily with a test value when experimenting.
-                </p>
-
-            {% elif execution_result.status == "timeout" %}
-                <p class="console-error">
-                    Execution stopped because the code exceeded the time limit.
-                </p>
-
-                <p>
-                    Check for an infinite loop or code that does not finish.
-                </p>
-
-            {% elif execution_result.status == "output_limit" %}
-                {% if output_was_shortened %}
-                    <p class="console-notice">Console output has been shortened.</p>
-                {% endif %}
-
-                <p class="console-error">
-                    Execution stopped because the program produced too much console output.
-                </p>
-
-                <p>
-                    Check for a loop that repeatedly prints output.
-                </p>
-
-            {% elif execution_result.status in ["test_error", "internal_error"] %}
-                <p class="console-error">
-                    CodeGuide could not run the code. Please try again.
+            {% if output_was_shortened %}
+                <p class="console-notice">
+                    Console output has been shortened.
                 </p>
             {% endif %}
         {% endif %}

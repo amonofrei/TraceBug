@@ -21,7 +21,7 @@ def generate_daily_challenge(context: dict[str, Any]) -> dict[str, Any]:
     }
 
     prompt = f"""
-- You are generating a Daily Debugging Case for CodeGuide, a Python
+- You are generating a Daily Debugging Case for TraceBug, a Python
   debugging tutor for novice learners.
 
 - Create one larger debugging challenge containing exactly one
@@ -87,7 +87,7 @@ Daily challenge context:
 """
 
     response = client.responses.create(
-        model=current_app.config["OPENAI_MODEL"],
+        model=current_app.config["OPENAI_CHALLENGE_MODEL"],
         input=prompt,
         max_output_tokens=2500,
         store=False
