@@ -20,6 +20,26 @@ import traceback
 from typing import Any
 
 
+# helper
+def function_is_expected(function_name: str | None, starter_code: str) -> bool:
+    """Check whether a function appears in the exercise starter code."""
+
+    if function_name is None:
+        return False
+
+    for line in starter_code.splitlines():
+        line = line.strip()
+
+        if line.startswith(f"def {function_name}("):
+            return True
+
+        if line.startswith(f"async def {function_name}("):
+            return True
+
+    return False
+
+
+
 class OutputLimitExceeded(Exception):
     """Raised when the code produces too much output."""
 
@@ -61,6 +81,8 @@ class BoundedTextBuffer(io.TextIOBase):
     def getvalue(self) -> str:
         return "".join(self.parts)
 
+
+
 def blocked_input(prompt: str = "") -> str:
     """Stops input() from waiting for console input."""
 
@@ -68,6 +90,8 @@ def blocked_input(prompt: str = "") -> str:
         print(prompt, end="")
 
     raise InteractiveInputError("Interactive input is not supported in the TraceBug console.")
+
+
 
 def make_result(
         status: str,
@@ -86,6 +110,8 @@ def make_result(
         "error_message": error_message
     }
 
+
+
 def exception_came_from_learner(error: BaseException) -> bool:
     """Checks whether an error occurred inside the learner's code."""
 
@@ -96,12 +122,15 @@ def exception_came_from_learner(error: BaseException) -> bool:
         for frame in traceback_frames
     )
 
+
+
 def execute_payload(payload: dict[str, Any]) -> dict[str, Any]:
     """Executes learner code and optional exercise tests."""
 
     mode = payload.get("mode")
     code = payload.get("code")
     test_code = payload.get("test_code")
+    starter_code = payload.get("starter_code")
     max_output_chars = payload.get("max_output_chars", 4_000)
 
     if mode not in {"run", "test"}:
@@ -112,6 +141,9 @@ def execute_payload(payload: dict[str, Any]) -> dict[str, Any]:
 
     if mode == "test" and not isinstance(test_code, str):
         raise TypeError("Test code is required in test mode.")
+
+    if mode == "test" and not isinstance(starter_code, str):
+        raise TypeError("Starter code is required in test mode.")
 
     if not isinstance(max_output_chars, int) or max_output_chars <= 0:
         raise ValueError("The output limit must be a positive integer.")
@@ -225,9 +257,12 @@ def execute_payload(payload: dict[str, Any]) -> dict[str, Any]:
                 if exception_came_from_learner(error):
                     status = "learner_error"
 
-                # usually means the required function was not defined
+                # a missing expected function belongs to the learner
                 elif isinstance(error, NameError):
-                    status = "learner_error"
+                    if function_is_expected(error.name, starter_code):
+                        status = "learner_error"
+                    else:
+                        status = "test_error"
 
                 else:
                     status = "test_error"
@@ -242,6 +277,8 @@ def execute_payload(payload: dict[str, Any]) -> dict[str, Any]:
     finally:
         sys.stdin = original_stdin
         builtins.input = original_input
+
+
 
 def main() -> None:
     """Reads one request and returns one JSON result."""

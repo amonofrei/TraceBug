@@ -43,12 +43,14 @@ def validate_daily_challenge(generated: dict[str, Any]) -> None:
     for assertion in assertions:
         starter_result = test_solution(
             code=generated["starter_code"],
-            test_code=assertion
+            test_code=assertion,
+            starter_code=generated["starter_code"]
         )
 
         reference_result = test_solution(
             code=generated["reference_solution"],
-            test_code=assertion
+            test_code=assertion,
+            starter_code=generated["starter_code"]
         )
 
         if reference_result.status != "success":
@@ -99,7 +101,8 @@ def validate_daily_challenge(generated: dict[str, Any]) -> None:
 
     combined_starter_result = test_solution(
         code=generated["starter_code"],
-        test_code=generated["test_code"]
+        test_code=generated["test_code"],
+        starter_code=generated["starter_code"]
     )
 
     if combined_starter_result.status != "incorrect_solution":
@@ -110,7 +113,8 @@ def validate_daily_challenge(generated: dict[str, Any]) -> None:
 
     combined_reference_result = test_solution(
         code=generated["reference_solution"],
-        test_code=generated["test_code"]
+        test_code=generated["test_code"],
+        starter_code=generated["starter_code"]
     )
 
     if combined_reference_result.status != "success":

@@ -411,7 +411,8 @@ def exercise(exercise_id):
         # KEY IMPROVEMENT: calls test_solution() instead of running exec() directly inside Flask
         result = test_solution(
             code=submitted_code,
-            test_code=exercise.test_code
+            test_code=exercise.test_code,
+            starter_code=exercise.starter_code
         )
 
         passed = False
@@ -1109,7 +1110,8 @@ def daily_challenge_exercise(exercise_id: int):
 
         result = test_solution(
             code=submitted_code,
-            test_code=challenge.test_code
+            test_code=challenge.test_code,
+            starter_code=challenge.starter_code
         )
 
         passed = False

@@ -20,12 +20,14 @@ def validate_transfer_exercise(
 ) -> None:
     starter_result = test_solution(
         code=generated["starter_code"],
-        test_code=generated["test_code"]
+        test_code=generated["test_code"],
+        starter_code=generated["starter_code"]
     )
 
     reference_result = test_solution(
         code=generated["reference_solution"],
-        test_code=generated["test_code"]
+        test_code=generated["test_code"],
+        starter_code=generated["starter_code"]
     )
 
     if starter_result.status not in ACCEPTABLE_STARTER_RESULTS:

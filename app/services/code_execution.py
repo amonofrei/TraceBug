@@ -182,6 +182,7 @@ def run_in_subprocess(
         mode: Literal["run", "test"],
         code: str,
         test_code: str | None = None,
+        starter_code: str | None = None
 ) -> ExecutionResult:
     """Sends code to the separate execution worker."""
 
@@ -192,7 +193,12 @@ def run_in_subprocess(
 
     if mode == "test" and not isinstance(test_code, str):
         return internal_error(
-            "Thest code is required when testing a solution."
+            "The test code is required when testing a solution."
+        )
+
+    if mode == "test" and not isinstance(starter_code, str):
+        return internal_error(
+            "Starter code is required when testing a solution."
         )
 
     if not WORKER_PATH.is_file():
@@ -204,6 +210,7 @@ def run_in_subprocess(
         "mode": mode,
         "code": code,
         "test_code": test_code,
+        "starter_code": starter_code,
         "max_output_chars": MAX_OUTPUT_CHARS
     }
 
@@ -215,7 +222,7 @@ def run_in_subprocess(
 
     try:
         with tempfile.TemporaryDirectory(
-            prefix="codeguide_execution_"
+            prefix="tracebug_execution_"
         ) as temporary_directory:
 
             process_options = {
@@ -307,11 +314,14 @@ def run_code(code:str) -> ExecutionResult:
 def test_solution(
         code: str,
         test_code: str,
+        *,
+        starter_code: str
 ) -> ExecutionResult:
     """Executes learner code followed by the exercise tests."""
 
     return run_in_subprocess(
         mode="test",
         code=code,
-        test_code=test_code
+        test_code=test_code,
+        starter_code=starter_code
     )
