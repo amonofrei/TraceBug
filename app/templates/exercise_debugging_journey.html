@@ -72,8 +72,19 @@
                 </p>
 
                 <p>
-                    <strong>Total hints used:</strong>
-                    {{ journey.total_hints_used }}
+                    {% if exercise.is_challenge %}
+                        <strong>Used clue: </strong>
+
+                        {% if journey.total_hints_used %}
+                            Yes
+                        {% else %}
+                            No
+                        {% endif %}
+
+                    {% else %}
+                        <strong>Total hints used:</strong>
+                        {{ journey.total_hints_used }}
+                    {% endif %}
                 </p>
             </div>
             </div>
