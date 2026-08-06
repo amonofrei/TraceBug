@@ -59,10 +59,30 @@
                 {{ attempt.attempt_number }}
             </p>
 
-            <p>
-                <strong>Hints used:</strong>
-                {{ attempt.hints_used }}
-            </p>
+            {% if attempt.exercise.is_challenge %}
+                <p>
+                    <strong>Clue used:</strong>
+                    {% if attempt.hint_level is not none %}
+                        Yes
+                    {% else %}
+                        No
+                    {% endif %}
+                </p>
+            {% else %}
+                <p>
+                    <strong>Hints requested:</strong>
+                    {{ attempt.hints_used }}
+                </p>
+
+                <p>
+                    <strong>Hint level:</strong>
+                    {% if attempt.hint_level is not none %}
+                        Level {{ attempt.hint_level }}
+                    {% else %}
+                        -
+                    {% endif %}
+                </p>
+            {% endif %}
 
             <p>
                 <strong>Submitted:</strong>

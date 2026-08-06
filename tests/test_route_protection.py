@@ -163,3 +163,6 @@ def test_learner_cannot_access_another_learners_private_records(client, route_pr
 
 # run with:
 # python -m pytest tests/test_route_protection.py -v
+
+# to run all the tests:
+# python -m pytest tests -v

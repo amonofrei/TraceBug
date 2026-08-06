@@ -179,6 +179,15 @@
                                 No
                             {% endif %}
                         </p>
+
+                        <p>
+                            <strong>Hint level:</strong>
+                            {% if attempt.hint_level is not none %}
+                                Level {{ attempt.hint_level }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </p>
                     {% endif %}
 
                     <p>

@@ -50,6 +50,42 @@
 </section>
 
 <section class="exercise-panel">
+    <h4>Activity Before Submission</h4>
+
+    <hr>
+
+    {% if attempt.exercise.is_challenge %}
+        <p>
+            <strong>Challenge clue used:</strong>
+            {% if attempt.hint_level is not none %}
+                Yes
+            {% else %}
+                No
+            {% endif %}
+        </p>
+    {% else %}
+        <p>
+            <strong>Hints requested:</strong>
+            {{ attempt.hints_used }}
+        </p>
+
+        <p>
+            <strong>Hint level:</strong>
+            {% if attempt.hint_level is not none %}
+                Level {{ attempt.hint_level }}
+            {% else %}
+                -
+            {% endif %}
+        </p>
+    {% endif %}
+
+    <p>
+        <strong>Run Code uses:</strong>
+        {{ attempt.run_code_uses }}
+    </p>
+</section>
+
+<section class="exercise-panel">
     {% if attempt.previous_attempt_number %}
         <h4>
             Changes from Attempt

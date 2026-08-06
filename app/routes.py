@@ -408,6 +408,14 @@ def exercise(exercise_id):
 
         run_code_uses_this_attempt = session.get(run_code_usage_key, 0)
 
+        displayed_hint = session.get(displayed_hint_key)
+
+        hint_level_this_attempt = (
+            displayed_hint.get("level")
+            if isinstance(displayed_hint, dict)
+            else None
+        )
+
         # KEY IMPROVEMENT: calls test_solution() instead of running exec() directly inside Flask
         result = test_solution(
             code=submitted_code,
@@ -538,9 +546,6 @@ def exercise(exercise_id):
             record_attempt = False
 
         if record_attempt:
-            # clears the hint displayed before this submission
-            session.pop(displayed_hint_key, None)
-
             attempt = Attempt(
                 user_id=current_user.id,
                 exercise_id=exercise.id,
@@ -549,15 +554,17 @@ def exercise(exercise_id):
                 feedback=feedback,
                 feedback_type=feedback_type,
                 hints_used=hints_used_this_attempt,
+                hint_level=hint_level_this_attempt,
                 run_code_uses=run_code_uses_this_attempt
             )
 
             db.session.add(attempt)
             db.session.commit()
 
-            ### begin counting again for the next submission
+            # these values belonged to the attempt that was just recorded
             session.pop(hint_usage_key, None)
             session.pop(run_code_usage_key, None)
+            session.pop(displayed_hint_key, None)
 
     failed_attempts = session.get(failed_attempts_key, 0)
 
@@ -1108,6 +1115,14 @@ def daily_challenge_exercise(exercise_id: int):
 
         run_code_uses_this_attempt = session.get(run_code_usage_key, 0)
 
+        displayed_hint = session.get(displayed_hint_key)
+
+        hint_level_this_attempt = (
+            displayed_hint.get("level")
+            if isinstance(displayed_hint, dict)
+            else None
+        )
+
         result = test_solution(
             code=submitted_code,
             test_code=challenge.test_code,
@@ -1208,6 +1223,7 @@ def daily_challenge_exercise(exercise_id: int):
                 feedback=feedback,
                 feedback_type=feedback_type,
                 hints_used=hints_used_this_attempt,
+                hint_level=hint_level_this_attempt,
                 run_code_uses=run_code_uses_this_attempt
             )
 

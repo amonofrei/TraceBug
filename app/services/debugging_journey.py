@@ -94,6 +94,7 @@ def build_debugging_journey(
                 # this is the number of hints requested before this submission (previously named "hints_used")
                 # renamed to prevent AI from incorrectly claiming that hints were used after or during an attempt
                 "hints_used_before_submission": attempt.hints_used or 0,
+                "hint_level_before_submission": attempt.hint_level,
                 "run_code_uses_before_submission": attempt.run_code_uses or 0,
                 "submitted_at": (
                     attempt.timestamp.isoformat(timespec="seconds")

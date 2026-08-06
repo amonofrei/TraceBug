@@ -45,6 +45,11 @@ class Attempt(db.Model):
     feedback: so.Mapped[Optional[str]] = so.mapped_column(sa.Text())
     feedback_type: so.Mapped[Optional[str]] = so.mapped_column(sa.String(20))
     hints_used: so.Mapped[int] = so.mapped_column(default=0)
+
+    # hint level displayed before this submission
+    # None means that no hint was requested
+    hint_level: so.Mapped[Optional[int]] = so.mapped_column(nullable=True)
+
     run_code_uses: so.Mapped[int] = so.mapped_column(default=0, nullable=False)
     timestamp: so.Mapped[datetime] = so.mapped_column(sa.DateTime(timezone=True), index=True, nullable=False, default=lambda:datetime.now(timezone.utc))
 
