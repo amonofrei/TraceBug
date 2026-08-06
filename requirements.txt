@@ -10,3 +10,4 @@ email-validator
 openai
 mcp[cli]==1.28.1
 pytest==9.1.1
+waitress==3.0.2
