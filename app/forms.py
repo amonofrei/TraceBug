@@ -38,7 +38,7 @@ class GenerateProfileSummaryForm(FlaskForm):
 
 
 class GenerateJourneyReplayForm(FlaskForm):
-    submit = SubmitField("See Journey Summary")
+    submit = SubmitField("Generate Journey Summary")
 
 
 class ExerciseCodeForm(FlaskForm):

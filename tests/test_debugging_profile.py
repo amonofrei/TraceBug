@@ -218,5 +218,24 @@ def test_core_profile_excludes_generated_and_other_user_attempts(app):
     assert profile["total_hints_used"] == 0
 
 
+def test_profile_identifies_skill_after_one_completed_exercise(app):
+    learner, _, topic = create_profile_users_and_topic()
+
+    exercise = create_exercise(topic.id, 1, "Single Calculation Exercise", bug_type="Calculation/operator")
+
+    create_attempt(learner.id, exercise.id, passed=True)
+
+    db.session.commit()
+
+    profile = build_debugging_profile(learner.id)
+
+    strength_names = {
+        item["display_name"]
+        for item in profile["strengths"]
+    }
+
+    assert "Using calculations and operators" in strength_names
+
+
 # run with:
 # python -m pytest tests/test_debugging_profile.py -v

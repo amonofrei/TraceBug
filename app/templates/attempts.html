@@ -55,7 +55,7 @@
             </p>
 
             <p>
-                <strong>Attempt:</strong>
+                <strong>Attempt No:</strong>
                 {{ attempt.attempt_number }}
             </p>
 
@@ -70,8 +70,12 @@
                 </p>
             {% else %}
                 <p>
-                    <strong>Hints requested:</strong>
-                    {{ attempt.hints_used }}
+                    <strong>Hint used:</strong>
+                    {% if attempt.hint_level is not none %}
+                        Yes
+                    {% else %}
+                        No
+                    {% endif %}
                 </p>
 
                 <p>

@@ -8,8 +8,9 @@ from app import db
 from app.models import Attempt, Exercise, TransferExerciseMetadata
 
 
-# skills per area -> changed from skills per type of bug
+MIN_EXERCISES_FOR_STRENGTH = 1
 
+# skills per area -> changed from skills per type of bug
 LEARNER_SKILL_AREAS = {
     "Making decisions with conditions": {
         "Boolean logic",
@@ -509,7 +510,7 @@ def build_debugging_profile(user_id: int) -> dict:
             item
             for item in area_summary
             if (
-                item["attempted"] >= 2
+                item["attempted"] >= MIN_EXERCISES_FOR_STRENGTH
                 and item["solved"] == item["attempted"]
             )
         ],

@@ -104,12 +104,16 @@
 
 <section class="exercise-panel skills-panel">
     <div class="profile-title-row">
-        <h2>Skills Demonstrated</h2>
+        <h2>Skills Demonstrated So Far</h2>
     </div>
 
     <hr>
 
-    <p><i>This is based on core exercises only.</i></p>
+    <p><i>
+        These are early indicators based on completed core
+        exercises. They will become more representative as
+        you complete further exercises.
+    </i></p>
 
     {% if profile.strengths %}
         {% for strength in profile.strengths %}
@@ -118,8 +122,12 @@
 
                <p>
                 {% if strength.solved == strength.attempted %}
-                    Successfully completed all
-                    {{ strength.attempted }} attempted exercises in this skill area.
+                    {% if strength.attempted == 1 %}
+                        Successfully completed 1 attempted exercise in this skill area.
+                    {% else %}
+                        Successfully completed all
+                        {{ strength.attempted }} attempted exercises in this skill area.
+        {% endif %}
                 {% else %}
                     Completed {{ strength.solved }} of
                     {{ strength.attempted }} attempted exercises in this skill area.
@@ -145,7 +153,7 @@
             </div>
         {% endfor %}
     {% else %}
-        <p>Solve more exercises to identify your debugging strengths.</p>
+        <p>Successfully complete a core exercise to begin identifying your debugging skills.</p>
     {% endif %}
 </section>
 
@@ -156,7 +164,7 @@
 
     <hr>
 
-    <p><i>This is based on core exercises only.</i></p>
+    <p><i>These are based on core exercises only.</i></p>
 
     {% if profile.areas_to_improve %}
         {% for area in profile.areas_to_improve %}
@@ -200,7 +208,7 @@
             </div>
         {% endfor %}
     {% else %}
-        <p>No recurring difficulty patterns have been identified yet.</p>
+        <p>No recurring difficulty patterns have been identified from the exercises completed so far.</p>
     {% endif %}
 </section>
 
