@@ -1,3 +1,4 @@
+import os
 import json
 import asyncio
 import sys
@@ -31,10 +32,7 @@ def _validate_dict_result(
 PROJECT_ROOT = Path(__file__).resolve().parents[2] # parents[2] refers to the project root TraceBug (because TraceBug/app/services/mcp_client.py)
 MCP_SERVER_PATH = PROJECT_ROOT / "mcp_server.py"
 
-async def _call_mcp_tool(
-        tool_name: str,
-        arguments: dict[str, Any],
-) -> Any:
+async def _call_mcp_tool(tool_name: str, arguments: dict[str, Any]) -> Any:
     """
     Start the local MCP server, call one tool, and return its result.
 
@@ -49,6 +47,12 @@ async def _call_mcp_tool(
         raise FileNotFoundError(
             f'MCP server could not be found at {MCP_SERVER_PATH}'
         )
+    mcp_env = {}
+
+    database_uri = os.environ.get("DATABASE_URI")
+
+    if database_uri:
+        mcp_env["DATABASE_URI"] = database_uri
 
     # this defines how to start the MCP server
     # use the current Python interpreter, run mcp_server.py locally, communicate with it locally
@@ -58,6 +62,7 @@ async def _call_mcp_tool(
         command=sys.executable, # above comments refer to this line
         args=[str(MCP_SERVER_PATH)],
         cwd=str(PROJECT_ROOT),
+        env=mcp_env or None
     )
 
     # the main STDIO connection
