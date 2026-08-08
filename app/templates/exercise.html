@@ -99,6 +99,7 @@
         </div>
 
         {{ form.submitted_code(
+            id="submitted_code",
             class="code-input workspace-editor",
             autocorrect="off",
             autocapitalize="off",
@@ -212,7 +213,11 @@
         <h4>Hints</h4>
 
         {% if failed_attempts >= 1 and not displayed_hint %}
-            <form method="POST" action="{{ url_for('ai_hint', exercise_id=exercise.id) }}">
+            <form
+                method="POST"
+                action="{{ url_for('ai_hint', exercise_id=exercise.id) }}"
+                onsubmit="saveEditorCode()">
+
                 <button type="submit" class="hint-button">
                     Hint {{ next_hint_level }}
                 </button>
@@ -250,5 +255,27 @@
 
      <a href="{{ url_for('topics') }}" class="exercise-button">Back to Topics</a>
 </div>
+
+<script>
+    const editorStorageKey = "exercise_{{ exercise.id }}_editor";
+
+    function saveEditorCode() {
+        const editor = document.getElementById("submitted_code");
+
+        if (editor) {
+            sessionStorage.setItem(editorStorageKey, editor.value);
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        const editor = document.getElementById("submitted_code");
+        const savedCode = sessionStorage.getItem(editorStorageKey);
+
+        if (editor && savedCode !== null) {
+            editor.value = savedCode;
+            sessionStorage.removeItem(editorStorageKey);
+        }
+    });
+</script>
 
 {% endblock %}

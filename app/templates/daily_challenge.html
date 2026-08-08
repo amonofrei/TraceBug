@@ -84,6 +84,7 @@
 
             {{
                 form.submitted_code(
+                    id="submitted_code",
                     class="code-input workspace-editor",
                     spellcheck="false"
                 )
@@ -165,7 +166,8 @@
             <form
                 class="daily-challenge-clue-form"
                 method="post"
-                action="{{ url_for('reveal_daily_challenge_clue', exercise_id=challenge.id) }}">
+                action="{{ url_for('reveal_daily_challenge_clue', exercise_id=challenge.id) }}"
+                onsubmit="saveChallengeEditorCode()">
                 {{ clue_form.hidden_tag() }}
 
                 {{ clue_form.submit(
@@ -261,5 +263,35 @@
 <div class="attempt-detail-actions">
     <a href="{{ url_for('exercise_debugging_journey', exercise_id=challenge.id) }}" class="exercise-button">View Challenge Journey and Attempts</a>
 </div>
+
+<script>
+    const challengeEditorStorageKey =
+        "challenge_{{ challenge.id }}_editor";
+
+    function saveChallengeEditorCode() {
+        const editor = document.getElementById("submitted_code");
+
+        if (editor) {
+            sessionStorage.setItem(
+                challengeEditorStorageKey,
+                editor.value
+            );
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        const editor = document.getElementById("submitted_code");
+        const savedCode = sessionStorage.getItem(
+            challengeEditorStorageKey
+        );
+
+        if (editor && savedCode !== null) {
+            editor.value = savedCode;
+            sessionStorage.removeItem(
+                challengeEditorStorageKey
+            );
+        }
+    });
+</script>
 
 {% endblock %}

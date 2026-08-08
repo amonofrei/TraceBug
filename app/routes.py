@@ -392,9 +392,30 @@ def exercise(exercise_id):
     if failed_attempts_key not in session:
         session[failed_attempts_key] = 0
 
-    # load the starter code when the page is first opened
+    # load the submitted code after a solution, otherwise load the starter code
     if request.method == 'GET':
-        form.submitted_code.data = exercise.starter_code
+        attempt_id = request.args.get('attempt_id', type=int)
+
+        if attempt_id:
+            displayed_attempt = db.session.scalar(
+                sa.select(Attempt)
+                .where(
+                    Attempt.id == attempt_id,
+                    Attempt.user_id == current_user.id,
+                    Attempt.exercise_id == exercise.id
+                )
+            )
+
+            if displayed_attempt:
+                submitted_code = displayed_attempt.submitted_code
+                form.submitted_code.data = submitted_code
+                feedback = displayed_attempt.feedback
+                feedback_type = displayed_attempt.feedback_type
+            else:
+                form.submitted_code.data = exercise.starter_code
+
+        else:
+            form.submitted_code.data = exercise.starter_code
 
         hints_used_this_attempt = session.get(hint_usage_key, 0)
 
@@ -565,6 +586,8 @@ def exercise(exercise_id):
             session.pop(hint_usage_key, None)
             session.pop(run_code_usage_key, None)
             session.pop(displayed_hint_key, None)
+
+            return redirect(url_for("exercise", exercise_id=exercise.id, attempt_id=attempt.id))
 
     failed_attempts = session.get(failed_attempts_key, 0)
 
@@ -1092,7 +1115,29 @@ def daily_challenge_exercise(exercise_id: int):
     run_code_usage_key = session_keys["run_code_uses"]
 
     if request.method == "GET":
-        form.submitted_code.data = challenge.starter_code
+        attempt_id = request.args.get("attempt_id", type=int)
+
+        if attempt_id:
+            displayed_attempt = db.session.scalar(
+                sa.select(Attempt)
+                .where(
+                    Attempt.id == attempt_id,
+                    Attempt.user_id == current_user.id,
+                    Attempt.exercise_id == challenge.id
+                )
+            )
+
+            if displayed_attempt:
+                submitted_code = displayed_attempt.submitted_code
+                form.submitted_code.data = submitted_code
+                feedback = displayed_attempt.feedback
+                feedback_type = displayed_attempt.feedback_type
+
+            else:
+                form.submitted_code.data = challenge.starter_code
+
+        else:
+            form.submitted_code.data = challenge.starter_code
 
     submitted_code = form.submitted_code.data or challenge.starter_code
 
