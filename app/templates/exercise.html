@@ -98,7 +98,13 @@
             <span class="workspace-file-label">Python</span>
         </div>
 
-        {{ form.submitted_code(class="code-input workspace-editor") }}
+        {{ form.submitted_code(
+            class="code-input workspace-editor",
+            autocorrect="off",
+            autocapitalize="off",
+            autocomplete="off",
+            spellcheck="false"
+        ) }}
 </div>
 
 <div class="workspace-section output-section">

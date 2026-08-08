@@ -170,5 +170,25 @@
     });
 </script>
 
+<script>
+    document.querySelectorAll(".workspace-editor").forEach(editor => {
+        editor.setAttribute("autocorrect", "off");
+        editor.setAttribute("autocapitalize", "off");
+        editor.setAttribute("autocomplete", "off");
+        editor.setAttribute("spellcheck", "false");
+
+        editor.addEventListener("input", function () {
+            const cursorStart = this.selectionStart;
+            const cursorEnd = this.selectionEnd;
+
+            this.value = this.value
+                .replace(/[‘’]/g, "'")
+                .replace(/[“”]/g, '"');
+
+            this.setSelectionRange(cursorStart, cursorEnd);
+        });
+    });
+</script>
+
 </body>
 </html>

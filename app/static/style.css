@@ -481,6 +481,46 @@ nav {
     margin: 0;
 }
 
+/* Mobile layout for topic exercise cards */
+@media (max-width: 600px) {
+    .exercise-item {
+        flex-direction: column;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem;
+    }
+
+    .exercise-list-title-row {
+        display: grid;
+        grid-template-columns: 1fr;
+        justify-items: center;
+        gap: 0.6rem;
+        width: 100%;
+    }
+
+    .exercise-list-title-row h4 {
+        margin: 0;
+        text-align: center;
+    }
+
+    .difficulty-badge {
+        margin-left: 0;
+        width: fit-content;
+    }
+
+    .exercise-status {
+        margin-left: 0;
+    }
+
+    .exercise-action {
+        align-self: center;
+    }
+
+    .exercise-action .exercise-button {
+        margin-top: 0;
+    }
+}
+
 /* ################################################# */
 
 /* Exercise difficulty */
