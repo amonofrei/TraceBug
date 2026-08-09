@@ -88,7 +88,7 @@
 
 <section class="exercise-panel code-workspace">
 
-    <form method="POST" action="{{ url_for('exercise', exercise_id=exercise.id) }}">
+    <form id="exercise-code-form" method="POST" action="{{ url_for('exercise', exercise_id=exercise.id) }}">
 
     {{ form.hidden_tag() }}
 
@@ -113,7 +113,7 @@
         <span>Console</span>
     </div>
 
-    <div class="execution-console">
+    <div id="execution-console" class="execution-console">
         {% if not execution_result %}
             <p class="console-placeholder">
                 Run the code to see console output.
@@ -134,9 +134,13 @@
 </div>
 
         <div class="exercise-form-actions">
-            {{ form.run_code(class_="exercise-button run-code-button", formaction=url_for('run_exercise_code', exercise_id=exercise.id)) }}
+            {{ form.run_code(id="run-code-button", class_="exercise-button run-code-button", formaction=url_for('run_exercise_code', exercise_id=exercise.id)) }}
 
             {{ form.submit_solution(class="exercise-button") }}
+
+            <div class="attempt-detail-actions">
+                <a href="{{ url_for('exercise_debugging_journey', exercise_id=exercise.id) }}" class="exercise-button">View Debugging Journey</a>
+            </div>
         </div>
     </form>
 </section>
@@ -152,6 +156,51 @@
         {% endif %}
     </section>
 {% endif %}
+
+<section class="exercise-panel hint-section">
+    <div class="hint-title-row">
+        <h4>Hints</h4>
+
+        {% if failed_attempts >= 1 and not displayed_hint %}
+            <form
+                id="ai-hint-form"
+                method="POST"
+                action="{{ url_for('ai_hint', exercise_id=exercise.id) }}">
+
+                <button id="ai-hint-button" type="submit" class="hint-button">
+                    Hint {{ next_hint_level }}
+                </button>
+            </form>
+        {% endif %}
+    </div>
+
+<div id="ai-hint-result" aria-live="polite">
+    {% if displayed_hint or failed_attempts == 0 or feedback_type == "success" %}
+    <div class="hint-box">
+
+        {% if displayed_hint %}
+            <h3>Hint {{ displayed_hint.level }}</h3>
+
+            {% if displayed_hint.source == "fallback" %}
+            <p><em>The AI hint is unavailable right now, so here is a predefined hint instead.</em></p>
+            {% endif %}
+
+            <p>{{ displayed_hint.content }}</p>
+
+        {% elif feedback_type == "success" %}
+            {% if hints_used_for_solution > 0 %}
+                <p>You did it! Congratulations! :)</p>
+            {% else %}
+                <p>You are too good! No hints needed :)</p>
+            {% endif %}
+
+        {% elif failed_attempts == 0 %}
+            <p>Submit an answer to unlock hints.</p>
+        {% endif %}
+    </div>
+{% endif %}
+    </div>
+</section>
 
 {% if exercise_status == "passed" %}
     <section class="exercise-panel similar-problem-panel">
@@ -172,7 +221,8 @@
 
         <form
             method="POST"
-            action="{{ url_for('transfer_exercise', exercise_id=exercise.id) }}">
+            action="{{ url_for('transfer_exercise', exercise_id=exercise.id) }}"
+            onsubmit="showWorking('Generating your transfer exercise...')">
             {{ transfer_form.hidden_tag() }}
 
             {{ transfer_form.submit(
@@ -208,54 +258,6 @@
     </section>
 {% endif %}
 
-<section class="exercise-panel hint-section">
-    <div class="hint-title-row">
-        <h4>Hints</h4>
-
-        {% if failed_attempts >= 1 and not displayed_hint %}
-            <form
-                method="POST"
-                action="{{ url_for('ai_hint', exercise_id=exercise.id) }}"
-                onsubmit="saveEditorCode()">
-
-                <button type="submit" class="hint-button">
-                    Hint {{ next_hint_level }}
-                </button>
-            </form>
-        {% endif %}
-    </div>
-
-{% if displayed_hint or failed_attempts == 0 or feedback_type == "success" %}
-    <div class="hint-box">
-        {% if displayed_hint %}
-            <h3>Hint {{ displayed_hint.level }}</h3>
-
-            {% if displayed_hint.source == "fallback" %}
-            <p><em>The AI hint is unavailable right now, so here is a predefined hint instead.</em></p>
-            {% endif %}
-
-            <p>{{ displayed_hint.content }}</p>
-
-        {% elif feedback_type == "success" %}
-            {% if hints_used_for_solution > 0 %}
-                <p>You did it! Congratulations! :)</p>
-            {% else %}
-                <p>You are too good! No hints needed :)</p>
-            {% endif %}
-
-        {% elif failed_attempts == 0 %}
-            <p>Submit an answer to unlock hints.</p>
-        {% endif %}
-    </div>
-{% endif %}
-</section>
-
-<div class="attempt-detail-actions">
-    <a href="{{ url_for('exercise_debugging_journey', exercise_id=exercise.id) }}" class="exercise-button">View Debugging Journey</a>
-
-     <a href="{{ url_for('topics') }}" class="exercise-button">Back to Topics</a>
-</div>
-
 <script>
     const editorStorageKey = "exercise_{{ exercise.id }}_editor";
 
@@ -275,6 +277,173 @@
             editor.value = savedCode;
             sessionStorage.removeItem(editorStorageKey);
         }
+    });
+</script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const form = document.getElementById("exercise-code-form");
+        const runButton = document.getElementById("run-code-button");
+        const consoleBox = document.getElementById("execution-console");
+
+        if (!form || !runButton || !consoleBox) {
+            return;
+        }
+
+        runButton.addEventListener("click", async function (event) {
+            event.preventDefault();
+
+            runButton.disabled = true;
+            showWorking("Running your code...");
+
+            try {
+                const response = await fetch(
+                    runButton.formAction,
+                    {
+                        method: "POST",
+                        body: new FormData(form),
+                        credentials: "same-origin"
+                    }
+                );
+
+                if (response.redirected) {
+                    window.location.href = response.url;
+                    return;
+                }
+
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+                    throw new Error(
+                        data.error || "The code could not be run."
+                    );
+                }
+
+                consoleBox.innerHTML = "";
+
+                const output = document.createElement("pre");
+                output.textContent = data.execution_output;
+
+                consoleBox.appendChild(output);
+
+                if (data.output_was_shortened) {
+                    const notice = document.createElement("p");
+                    notice.className = "console-notice";
+                    notice.textContent =
+                        "The displayed output was shortened.";
+
+                    consoleBox.appendChild(notice);
+                }
+
+            } catch (error) {
+                consoleBox.innerHTML = "";
+
+                const message = document.createElement("p");
+                message.className = "console-error";
+                message.textContent =
+                    error.message ||
+                    "TraceBug could not run the code. Please try again.";
+
+                consoleBox.appendChild(message);
+
+            } finally {
+                runButton.disabled = false;
+                hideWorking();
+            }
+        });
+    });
+</script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const form = document.getElementById("ai-hint-form");
+        const button = document.getElementById("ai-hint-button");
+        const result = document.getElementById("ai-hint-result");
+
+        if (!form || !button || !result) {
+            return;
+        }
+
+        form.addEventListener("submit", async function (event) {
+            event.preventDefault();
+
+            button.disabled = true;
+            showWorking("Generating your hint...");
+
+            try {
+                const response = await fetch(
+                    form.action,
+                    {
+                        method: "POST",
+                        body: new FormData(form),
+                        credentials: "same-origin"
+                    }
+                );
+
+                if (response.redirected) {
+                    window.location.href = response.url;
+                    return;
+                }
+
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+                    throw new Error(
+                        data.error ||
+                        "The hint could not be generated."
+                    );
+                }
+
+                result.innerHTML = "";
+
+                const hintBox = document.createElement("div");
+                hintBox.className = "hint-box";
+
+                const heading = document.createElement("h3");
+                heading.textContent = "Hint " + data.hint.level;
+
+                hintBox.appendChild(heading);
+
+                if (data.hint.source === "fallback") {
+                    const fallbackMessage =
+                        document.createElement("p");
+
+                    const emphasis =
+                        document.createElement("em");
+
+                    emphasis.textContent =
+                        "The AI hint is unavailable right now, " +
+                        "so here is a predefined hint instead.";
+
+                    fallbackMessage.appendChild(emphasis);
+                    hintBox.appendChild(fallbackMessage);
+                }
+
+                const content = document.createElement("p");
+                content.textContent = data.hint.content;
+
+                hintBox.appendChild(content);
+                result.appendChild(hintBox);
+
+                form.hidden = true;
+
+            } catch (error) {
+                result.innerHTML = "";
+
+                const message = document.createElement("p");
+                message.className = "console-error";
+
+                message.textContent =
+                    error.message ||
+                    "The hint could not be generated.";
+
+                result.appendChild(message);
+
+            } finally {
+                button.disabled = false;
+                hideWorking();
+            }
+        });
     });
 </script>
 

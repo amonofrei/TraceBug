@@ -69,6 +69,7 @@
 
 <section class="exercise-panel code-workspace">
     <form
+        id="daily-challenge-code-form"
         method="post"
         action="{{ url_for('daily_challenge_exercise', exercise_id=challenge.id) }}">
         {{ form.hidden_tag() }}
@@ -99,14 +100,14 @@
 
         <div class="exercise-form-actions">
             <button
+                id="daily-challenge-run-button"
                 type="submit"
                 formaction="{{ url_for(
                     'run_daily_challenge_code',
                     exercise_id=challenge.id
                 ) }}"
                 formmethod="post"
-                class="exercise-button"
-            >
+                class="exercise-button">
                 Run Code
             </button>
 
@@ -118,6 +119,10 @@
                     Submit Challenge
                 </button>
             {% endif %}
+
+            <div class="attempt-detail-actions">
+                <a href="{{ url_for('exercise_debugging_journey', exercise_id=challenge.id) }}" class="exercise-button">View Debugging Journey</a>
+            </div>
         </div>
     </form>
 
@@ -126,7 +131,7 @@
             <span>Console</span>
         </div>
 
-        <div class="execution-console">
+        <div id="daily-challenge-execution-console" class="execution-console">
             {% if execution_result %}
                 {% if execution_output %}
                     <pre class="{% if execution_result.status == 'success' %}console-output{% else %}console-error{% endif %}">{{ execution_output }}</pre>
@@ -157,20 +162,25 @@
             <p>{{ displayed_clue.content }}</p>
 
         {% elif clue_unlocked %}
-            <p>
-                A broad clue is now available. It will guide you
-                towards the relevant logic without revealing the
-                correction.
-            </p>
+
+            <div id="challenge-clue-result">
+                <p>
+                    A broad clue is now available. It will guide you
+                    towards the relevant logic without revealing the
+                    correction.
+                </p>
+            </div>
 
             <form
+                id="challenge-clue-form"
                 class="daily-challenge-clue-form"
                 method="post"
-                action="{{ url_for('reveal_daily_challenge_clue', exercise_id=challenge.id) }}"
-                onsubmit="saveChallengeEditorCode()">
+                action="{{ url_for('reveal_daily_challenge_clue', exercise_id=challenge.id) }}">
+
                 {{ clue_form.hidden_tag() }}
 
                 {{ clue_form.submit(
+                    id="challenge-clue-button",
                     class="exercise-button"
                 ) }}
             </form>
@@ -258,12 +268,6 @@
 
 {% include "_daily_challenge_path.html" %}
 
-<br>
-
-<div class="attempt-detail-actions">
-    <a href="{{ url_for('exercise_debugging_journey', exercise_id=challenge.id) }}" class="exercise-button">View Challenge Journey and Attempts</a>
-</div>
-
 <script>
     const challengeEditorStorageKey =
         "challenge_{{ challenge.id }}_editor";
@@ -291,6 +295,167 @@
                 challengeEditorStorageKey
             );
         }
+    });
+</script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const form = document.getElementById(
+            "daily-challenge-code-form"
+        );
+
+        const runButton = document.getElementById(
+            "daily-challenge-run-button"
+        );
+
+        const consoleBox = document.getElementById(
+            "daily-challenge-execution-console"
+        );
+
+        if (!form || !runButton || !consoleBox) {
+            return;
+        }
+
+        runButton.addEventListener("click", async function (event) {
+            event.preventDefault();
+
+            runButton.disabled = true;
+            showWorking("Running your code...")
+
+            try {
+                const response = await fetch(
+                    runButton.formAction,
+                    {
+                        method: "POST",
+                        body: new FormData(form),
+                        credentials: "same-origin"
+                    }
+                );
+
+                if (response.redirected) {
+                    window.location.href = response.url;
+                    return;
+                }
+
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+                    throw new Error(
+                        data.error || "The code could not be run."
+                    );
+                }
+
+                consoleBox.innerHTML = "";
+
+                const output = document.createElement("pre");
+                output.textContent = data.execution_output;
+
+                consoleBox.appendChild(output);
+
+                if (data.output_was_shortened) {
+                    const notice = document.createElement("p");
+                    notice.className = "console-notice";
+                    notice.textContent =
+                        "The displayed output was shortened.";
+
+                    consoleBox.appendChild(notice);
+                }
+
+            } catch (error) {
+                consoleBox.innerHTML = "";
+
+                const message = document.createElement("p");
+                message.className = "console-error";
+                message.textContent =
+                    error.message ||
+                    "TraceBug could not run the code. Please try again.";
+
+                consoleBox.appendChild(message);
+
+            } finally {
+                runButton.disabled = false;
+                hideWorking();
+            }
+        });
+    });
+</script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const form = document.getElementById(
+            "challenge-clue-form"
+        );
+
+        const button = document.getElementById(
+            "challenge-clue-button"
+        );
+
+        const result = document.getElementById(
+            "challenge-clue-result"
+        );
+
+        if (!form || !button || !result) {
+            return;
+        }
+
+        form.addEventListener("submit", async function (event) {
+            event.preventDefault();
+
+            saveChallengeEditorCode();
+
+            button.disabled = true;
+            showWorking("Getting your clue...");
+
+            try {
+                const response = await fetch(
+                    form.action,
+                    {
+                        method: "POST",
+                        body: new FormData(form),
+                        credentials: "same-origin"
+                    }
+                );
+
+                if (response.redirected) {
+                    window.location.href = response.url;
+                    return;
+                }
+
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+                    throw new Error(
+                        data.error ||
+                        "The challenge clue could not be displayed."
+                    );
+                }
+
+                result.innerHTML = "";
+
+                const clue = document.createElement("p");
+                clue.textContent = data.clue;
+
+                result.appendChild(clue);
+
+                form.hidden = true;
+
+            } catch (error) {
+                result.innerHTML = "";
+
+                const message = document.createElement("p");
+                message.className = "console-error";
+
+                message.textContent =
+                    error.message ||
+                    "The challenge clue could not be displayed.";
+
+                result.appendChild(message);
+
+            } finally {
+                button.disabled = false;
+                hideWorking();
+            }
+        });
     });
 </script>
 

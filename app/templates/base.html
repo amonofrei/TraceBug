@@ -17,15 +17,22 @@
          <div class="site-header-main">
 
             <div class="site-header-left">
-                {% if request.endpoint not in ['index', 'login', 'register'] %}
+                {% if request.endpoint in ['exercise', 'daily_challenge_exercise'] %}
+
+                    <button
+                        type="button"
+                        class="exercise-button header-back-button"
+                        onclick="window.location.href='{{ url_for('topics') }}'"
+                        aria-label="Return to Topics">&larr; Topics</button>
+
+                {% elif request.endpoint not in ['index', 'login', 'register'] %}
+
                     <button
                         type="button"
                         class="exercise-button header-back-button"
                         onclick="window.history.back()"
-                        aria-label="Return to the previous page"
-                    >
-                        &larr; Back
-                </button>
+                        aria-label="Return to the previous page">
+                        &larr; Back</button>
             {% endif %}
         </div>
 
@@ -188,6 +195,28 @@
             this.setSelectionRange(cursorStart, cursorEnd);
         });
     });
+</script>
+
+<div id="working-indicator" class="working-indicator" hidden>
+    <div class="working-indicator-content">
+        <span class="working-spinner"></span>
+        <span id="working-message">Working on it...</span>
+    </div>
+</div>
+
+<script>
+    function showWorking(message = "Working on it...") {
+        const indicator = document.getElementById("working-indicator");
+        const messageElement = document.getElementById("working-message");
+
+        messageElement.textContent = message;
+        indicator.hidden = false;
+    }
+
+    function hideWorking() {
+        const indicator = document.getElementById("working-indicator");
+        indicator.hidden = true;
+    }
 </script>
 
 </body>

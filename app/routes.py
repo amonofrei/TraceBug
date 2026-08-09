@@ -4,7 +4,7 @@ from datetime import date
 
 import sqlalchemy as sa
 
-from flask import current_app, render_template, redirect, url_for, flash, request, session, abort
+from flask import current_app, render_template, redirect, url_for, flash, request, session, abort, jsonify
 from flask_login import login_user, current_user, login_required, logout_user
 
 from app import app, db
@@ -119,6 +119,16 @@ def get_exercise_session_keys(
         "hints_used": f"hints_used_{prefix}",
         "run_code_uses": f"run_code_uses_{prefix}"
     }
+
+
+# helper
+# remove old zero-valued failed-attempt entries that no longer need to be stored
+def clean_empty_failed_attempt_session_keys(user_id: int) -> None:
+    prefix = f"failed_attempts_user_{user_id}_exercise_"
+
+    for key in list(session.keys()):
+        if (key.startswith(prefix) and session.get(key) == 0):
+            session.pop(key, None)
 
 
 # helper function
@@ -360,6 +370,8 @@ def exercise(exercise_id):
     if exercise.is_challenge:
         return redirect(url_for("daily_challenge_exercise", exercise_id=exercise.id))
 
+    clean_empty_failed_attempt_session_keys(current_user.id)
+
     generated_exercises = []
 
     if exercise.is_standard:
@@ -388,9 +400,6 @@ def exercise(exercise_id):
     displayed_hint_key = keys["displayed_hint"]
     hint_usage_key = keys["hints_used"]
     run_code_usage_key = keys["run_code_uses"]
-
-    if failed_attempts_key not in session:
-        session[failed_attempts_key] = 0
 
     # load the submitted code after a solution, otherwise load the starter code
     if request.method == 'GET':
@@ -488,7 +497,8 @@ def exercise(exercise_id):
             feedback_type = 'success'
             passed = True
 
-            session[failed_attempts_key] = 0 ### reset failed attempts after a correct answer
+            # failed attempt state is no longer needed after a successful solution
+            session.pop(failed_attempts_key, None)
 
         elif result.status == 'incorrect_solution':
             feedback = "Your code runs but the logic is wrong :(. Try again!"
@@ -641,39 +651,19 @@ def run_exercise_code(exercise_id):
     if exercise.is_challenge:
         abort(404)
 
-    generated_exercises = []
-
-    if exercise.is_standard:
-        generated_exercises = (
-            get_generated_exercises_for_source(
-                user_id=current_user.id,
-                source_exercise_id=exercise.id
-            )
-        )
-
-    keys = get_exercise_session_keys(
-        current_user.id,
-        exercise.id
-    )
-
-    failed_attempts_key = keys["failed_attempts"]
-    displayed_hint_key = keys["displayed_hint"]
-    hint_usage_key = keys["hints_used"]
-    run_code_usage_key = keys["run_code_uses"]
-
-    failed_attempts = session.get(failed_attempts_key, 0)
-
     form = ExerciseCodeForm()
     transfer_form = GenerateTransferExerciseForm()
 
     if not form.validate_on_submit():
-        flash('The code could not be submitted. Please try again.', 'error')
+        return jsonify(success=False, error="The code could not be run. Please try again."), 400
 
-        return redirect(url_for('exercise', exercise_id=exercise.id))
+    submitted_code = form.submitted_code.data or ""
 
-    submitted_code = form.submitted_code.data
+    keys = get_exercise_session_keys(current_user.id, exercise.id)
 
-    # run_code_usage counted before execution, so every click is recorded, regardless of the outcome
+    run_code_usage_key = keys["run_code_uses"]
+
+    # count every Run Code use before execution
     session[run_code_usage_key] = session.get(run_code_usage_key, 0) + 1
 
     # executes only the code currently visible in the editor, calls run_code()
@@ -681,52 +671,11 @@ def run_exercise_code(exercise_id):
 
     execution_output, output_was_shortened = prepare_run_code_output(execution_result)
 
-    next_hint_level = (
-        min(failed_attempts, 3)
-        if failed_attempts >= 1
-        else None
-    )
-
-    attempt_results = db.session.scalars(
-        sa.select(Attempt.passed)
-        .where(
-            Attempt.user_id == current_user.id,
-            Attempt.exercise_id == exercise.id
-        )
-    ).all()
-
-    if any(attempt_results):
-        exercise_status = "passed"
-    elif attempt_results:
-        exercise_status = "failed"
-    else:
-        exercise_status = None
-
-    displayed_hint = session.get(displayed_hint_key)
-
-    return render_template(
-        'exercise.html',
-        form=form,
-        transfer_form=transfer_form,
-        exercise=exercise,
-        generated_exercises=generated_exercises,
-        exercise_status=exercise_status,
-        submitted_code=submitted_code,
-        feedback=None,
-        feedback_type=None,
-        failed_attempts=failed_attempts,
-        next_hint_level=next_hint_level,
-        displayed_hint=displayed_hint,
-        hints_used_this_attempt=session.get(
-            hint_usage_key,
-            0
-        ),
-        hints_used_for_solution=0,
-        execution_result=execution_result,
+    return jsonify(
+        success=True,
+        status=execution_result.status,
         execution_output=execution_output,
-        output_was_shortened=output_was_shortened,
-        header_title=exercise.topic.name.rsplit(' ', 1)[0],
-        header_subtitle=''
+        output_was_shortened=output_was_shortened
     )
 
 
@@ -871,7 +820,13 @@ def exercise_debugging_journey(exercise_id: int):
 
     replay = None
 
-    if journey_form.validate_on_submit():
+    if request.method == "POST":
+        if not journey_form.validate_on_submit():
+            return jsonify(
+                success=False,
+                error=("The AI debugging journey could not be requested. Please try again.")
+            ), 400
+
         try:
             # retrieve the journey through MCP for AI analysis
             mcp_journey = get_debugging_journey_via_mcp(
@@ -884,10 +839,17 @@ def exercise_debugging_journey(exercise_id: int):
         except Exception:
             current_app.logger.exception("Could not generate the AI debugging journey replay.")
 
-            flash("The AI debugging journey is currently unavailable."
-                  "Please try again.",
-                  "info"
-                  )
+            return jsonify(
+                success=False,
+                error=("The AI debugging journey is currently unavailable."
+                  "Please try again."
+                )
+            ), 503
+
+        return jsonify(
+            success=True,
+            replay=replay
+        )
 
     # display the newest attempt first
     attempts.reverse()
@@ -925,8 +887,10 @@ def ai_hint(exercise_id):
     failed_attempts = session.get(failed_attempts_key, 0)
 
     if failed_attempts <1:
-        flash("Submit an answer to unlock hints.", "info")
-        return redirect(url_for("exercise", exercise_id=exercise.id))
+        return jsonify(
+            success=False,
+            error="Submit an answer to unlock hints."
+        ), 400
 
     hint_level = min(failed_attempts, 3)
 
@@ -979,62 +943,72 @@ def ai_hint(exercise_id):
             hint_provided = True
 
         else:
-            flash("Sorry, no hint is available at the moment. Please try again later.", "error")
+            return jsonify(
+                success=False,
+                error="Sorry, no hint is available at the moment. Please try again later."
+            ), 503
 
     if hint_provided:
         session[hint_usage_key] = session.get(hint_usage_key, 0) + 1  ### counts the hints
 
-    return redirect(url_for("exercise", exercise_id=exercise.id))
+    displayed_hint = session[displayed_hint_key]
+
+    return jsonify(
+        success=True,
+        hint={
+            "level": displayed_hint["level"],
+            "content": displayed_hint["content"],
+            "source": displayed_hint["source"]
+        }
+    )
 
 
 @app.route('/debugging-profile', methods=["GET", "POST"])
 @login_required
 def debugging_profile():
-    # use: displays the learner's debugging profile and optionally generates an AI summary
-
-    # this function is for the normal profile display (non-AI)
+    # displays the learner's debugging profile and optionally generates an AI summary
     profile = build_debugging_profile(current_user.id)
 
     summary_form = GenerateProfileSummaryForm()
-    ai_summary = None
 
-    if summary_form.validate_on_submit():
+    if request.method == "POST":
+        if not summary_form.validate_on_submit():
+            return jsonify(
+                success=False,
+                error="The AI progress summary is currently unavailable. Please try again."), 400
+
         try:
-            # retrieves structured learner data through the MCP tool interface
-            # before passing it to the AI summary service
-            mcp_profile = get_debugging_profile_via_mcp(
-                current_user.id
-            )
+            # retrieves structured learner data through MCP for AI analysis
+            mcp_profile = get_debugging_profile_via_mcp(current_user.id)
 
-            ai_summary = generate_ai_profile_summary(
-                mcp_profile
-            )
+            ai_summary = generate_ai_profile_summary(mcp_profile)
 
         except Exception:
-            current_app.logger.exception(
-                "Unable to generate the AI debugging-profile summary."
-            ) # records the full traceback properly (this replaced print())
+            current_app.logger.exception("Unable to generate the AI debugging-profile summary.")
 
-            flash(
+            return jsonify(
+                success=False,
+                error=(
                 "The AI progress summary is currently unavailable. "
-                "Please try again.",
-                "info"
-            )
+                "Please try again."
+                )
+            ), 503
+
+        return jsonify(
+            success=True,
+            summary=ai_summary
+        )
 
     return render_template(
         'debugging_profile.html',
         profile=profile,
         header_title='Your Debugging Profile',
         header_subtitle="Review your progress, strengths, and recurring difficulties.",
-        summary_form=summary_form,
-        ai_summary=ai_summary
+        summary_form=summary_form
     )
 
 
-@app.route(
-    "/exercises/<int:exercise_id>/transfer-exercise",
-    methods=["POST"]
-)
+@app.route("/exercises/<int:exercise_id>/transfer-exercise", methods=["POST"])
 @login_required
 def transfer_exercise(exercise_id):
     current_exercise = get_accessible_exercise_or_404(exercise_id)
@@ -1389,12 +1363,8 @@ def generate_daily_challenge_route():
 
 @app.route("/daily-challenge/<int:exercise_id>/run", methods=["POST"])
 @login_required
-def run_daily_challenge_code(
-    exercise_id: int
-):
-    challenge = get_accessible_exercise_or_404(
-        exercise_id
-    )
+def run_daily_challenge_code(exercise_id: int):
+    challenge = get_accessible_exercise_or_404(exercise_id)
 
     if not challenge.is_challenge:
         abort(404)
@@ -1402,57 +1372,33 @@ def run_daily_challenge_code(
     form = ExerciseCodeForm()
 
     if not form.validate_on_submit():
-        flash(
+        return jsonify(
+            success=False,
+            error=(
             "The code could not be run. "
-            "Please check the editor and try again.",
-            "error"
-        )
-
-        return redirect(
-            url_for(
-                "daily_challenge_exercise",
-                exercise_id=challenge.id
+            "Please check the editor and try again."
             )
-        )
+        ), 400
 
-    submitted_code = (
-        form.submitted_code.data
-        or ""
-    )
+    submitted_code = form.submitted_code.data or ""
 
     session_keys = get_exercise_session_keys(
         current_user.id,
         challenge.id
     )
 
-    run_code_uses_key = session_keys[
-        "run_code_uses"
-    ]
+    run_code_uses_key = session_keys["run_code_uses"]
 
-    session[run_code_uses_key] = (
-        session.get(
-            run_code_uses_key,
-            0
-        )
-        + 1
-    )
+    session[run_code_uses_key] = session.get(run_code_uses_key, 0) + 1
 
-    execution_result = run_code(
-        submitted_code
-    )
+    execution_result = run_code(submitted_code)
 
-    (
-        execution_output,
-        output_was_shortened
-    ) = prepare_run_code_output(
-        execution_result
-    )
 
-    return render_daily_challenge_page(
-        challenge,
-        form=form,
-        submitted_code=submitted_code,
-        execution_result=execution_result,
+    execution_output, output_was_shortened = prepare_run_code_output(execution_result)
+
+    return jsonify(
+        success=True,
+        status=execution_result.status,
         execution_output=execution_output,
         output_was_shortened=output_was_shortened
     )
@@ -1476,17 +1422,10 @@ def reveal_daily_challenge_clue(
     form = RevealChallengeClueForm()
 
     if not form.validate_on_submit():
-        flash(
-            "The challenge clue could not be requested.",
-            "error"
-        )
-
-        return redirect(
-            url_for(
-                "daily_challenge_exercise",
-                exercise_id=challenge.id
-            )
-        )
+        return jsonify(
+            success=False,
+            error="The challenge clue could not be requested."
+        ), 400
 
     challenge_attempts = db.session.scalars(
         sa.select(Attempt)
@@ -1506,17 +1445,10 @@ def reveal_daily_challenge_clue(
     )
 
     if challenge_completed:
-        flash(
-            "This challenge has already been completed.",
-            "info"
-        )
-
-        return redirect(
-            url_for(
-                "daily_challenge_exercise",
-                exercise_id=challenge.id
-            )
-        )
+        return jsonify(
+            success=False,
+            error="This challenge has already been completed."
+        ), 400
 
     failed_attempts = sum(
         1
@@ -1525,18 +1457,10 @@ def reveal_daily_challenge_clue(
     )
 
     if failed_attempts < 2:
-        flash(
-            "The challenge clue unlocks after "
-            "two failed submissions.",
-            "info"
-        )
-
-        return redirect(
-            url_for(
-                "daily_challenge_exercise",
-                exercise_id=challenge.id
-            )
-        )
+        return jsonify(
+            success=False,
+            error="The challenge clue unlocks after two failed submissions."
+        ), 400
 
     clue = db.session.scalar(
         sa.select(Hint)
@@ -1547,17 +1471,10 @@ def reveal_daily_challenge_clue(
     )
 
     if clue is None:
-        flash(
-            "The challenge clue is currently unavailable.",
-            "error"
-        )
-
-        return redirect(
-            url_for(
-                "daily_challenge_exercise",
-                exercise_id=challenge.id
-            )
-        )
+        return jsonify(
+            success=False,
+            error="The challenge clue is currently unavailable."
+        ), 503
 
     session_keys = get_exercise_session_keys(
         current_user.id,
@@ -1595,11 +1512,9 @@ def reveal_daily_challenge_clue(
         "source": "challenge"
     }
 
-    return redirect(
-        url_for(
-            "daily_challenge_exercise",
-            exercise_id=challenge.id
-        )
+    return jsonify(
+        success=True,
+        clue=clue.content
     )
 
 

@@ -85,7 +85,8 @@
     <form
         class="daily-challenge-generate-form"
         method="post"
-        action="{{ url_for('generate_daily_challenge_route') }}">
+        action="{{ url_for('generate_daily_challenge_route') }}"
+        onsubmit="showWorking('Generating today\'s challenge...')">
         {{ generate_form.hidden_tag() }}
 
         {{ generate_form.submit(

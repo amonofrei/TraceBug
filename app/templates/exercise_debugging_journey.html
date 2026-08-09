@@ -89,37 +89,35 @@
             </div>
             </div>
 
-            {% if replay %}
+    <div
+        id="journey-replay-result"
+        aria-live="polite">
+    </div>
 
-                <hr>
+    <div class="attempt-detail-actions">
 
-                <div class="journey-text">
-                    <h3>Your Journey Replay</h3>
-                </div>
+    <form
+        id="journey-replay-form"
+        method="post"
+        action="{{ url_for('exercise_debugging_journey', exercise_id=exercise.id) }}">
 
-                <div class="profile-summary-content">
-                    <p>{{ replay }}</p>
-                </div>
+        {{ journey_form.hidden_tag() }}
 
-                <div class="attempt-detail-actions">
-                    <a href="{{ url_for('exercise', exercise_id=exercise.id) }}" class="exercise-button">Return to Exercise</a>
-                </div>
+        {{
+            journey_form.submit(
+                id="journey-replay-button",
+                class="exercise-button"
+            )
+        }}
+    </form>
 
-            {% else %}
+    <a
+        href="{{ url_for('exercise', exercise_id=exercise.id) }}"
+        class="exercise-button">
+        Return to Exercise
+    </a>
 
-                <div class="attempt-detail-actions">
-                    <form
-                        method="post"
-                        action="{{ url_for('exercise_debugging_journey', exercise_id=exercise.id) }}">
-                        {{ journey_form.hidden_tag() }}
-                        {{ journey_form.submit(class="exercise-button") }}
-                    </form>
-
-                    <a href="{{ url_for('exercise', exercise_id=exercise.id) }}" class="exercise-button">Return to Exercise</a>
-
-                </div>
-
-            {% endif %}
+    </div>
 
     </section>
 
@@ -244,5 +242,99 @@
             class="exercise-button">Start Exercise</a>
     </section>
 {% endif %}
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const form = document.getElementById(
+            "journey-replay-form"
+        );
+
+        const button = document.getElementById(
+            "journey-replay-button"
+        );
+
+        const result = document.getElementById(
+            "journey-replay-result"
+        );
+
+        if (!form || !button || !result) {
+            return;
+        }
+
+        form.addEventListener("submit", async function (event) {
+            event.preventDefault();
+
+            button.disabled = true;
+            showWorking("Generating your journey summary...")
+
+            try {
+                const response = await fetch(
+                    form.action,
+                    {
+                        method: "POST",
+                        body: new FormData(form),
+                        credentials: "same-origin"
+                    }
+                );
+
+                if (response.redirected) {
+                    window.location.href = response.url;
+                    return;
+                }
+
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+                    throw new Error(
+                        data.error ||
+                        "The debugging journey replay could not be generated."
+                    );
+                }
+
+                result.innerHTML = "";
+
+                const separator = document.createElement("hr");
+
+                const headingBox = document.createElement("div");
+                headingBox.className = "journey-text";
+
+                const heading = document.createElement("h3");
+                heading.textContent = "Your Journey Summary";
+
+                headingBox.appendChild(heading);
+
+                const content = document.createElement("div");
+                content.className = "profile-summary-content";
+
+                const replayText = document.createElement("p");
+                replayText.textContent = data.replay;
+                replayText.style.whiteSpace = "pre-wrap";
+
+                content.appendChild(replayText);
+
+                result.appendChild(separator);
+                result.appendChild(headingBox);
+                result.appendChild(content);
+
+                form.hidden = true;
+
+            } catch (error) {
+                result.innerHTML = "";
+
+                const message = document.createElement("p");
+
+                message.textContent =
+                    error.message ||
+                    "The debugging journey replay could not be generated.";
+
+                result.appendChild(message);
+
+            } finally {
+                button.disabled = false;
+                hideWorking();
+            }
+        });
+    });
+</script>
 
 {% endblock %}
