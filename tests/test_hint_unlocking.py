@@ -124,14 +124,22 @@ def test_hint_remains_locked_before_failed_submission(client, hint_test_data, mo
 
     response = request_hint(client, exercise_id)
 
-    assert response.status_code == 302
+    assert response.status_code == 400
+
+    data = response.get_json()
+
+    assert data["success"] is False
+    assert data["error"] == "Submit an answer to unlock hints."
+
     assert ai_calls == []
 
     with client.session_transaction() as test_session:
         assert test_session.get(session_keys["failed_attempts"], 0) == 0
 
+        # requesting a successfully generated hint counts as one use
         assert test_session.get(session_keys["displayed_hint"]) is None
 
+        # requesting the hint must not alter the failure count
         assert test_session.get(session_keys["hints_used"], 0) == 0
 
 
@@ -175,7 +183,18 @@ def test_hint_level_matches_failed_attempt_count(client, hint_test_data, monkeyp
 
     response = request_hint(client, exercise_id)
 
-    assert response.status_code == 302
+    assert response.status_code == 200
+
+    data = response.get_json()
+
+    assert data["success"] is True
+
+    assert data["hint"] == {
+        "level": expected_level,
+        "content": generated_hint,
+        "source": "ai",
+    }
+
     assert received_level["value"] == expected_level
 
     with client.session_transaction() as test_session:
@@ -217,7 +236,17 @@ def test_predefined_hint_is_used_when_ai_generation_fails(client, hint_test_data
 
     response = request_hint(client, exercise_id)
 
-    assert response.status_code == 302
+    assert response.status_code == 200
+
+    data = response.get_json()
+
+    assert data["success"] is True
+
+    assert data["hint"] == {
+        "level": 2,
+        "content": "Check which arithmetic operator the function uses.",
+        "source": "fallback",
+    }
 
     with client.session_transaction() as test_session:
         displayed_hint = test_session.get(session_keys["displayed_hint"])

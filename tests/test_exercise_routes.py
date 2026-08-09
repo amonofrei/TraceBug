@@ -281,8 +281,13 @@ def test_run_code_does_not_change_attempts_or_progress(client, exercise_test_dat
             session_keys["run_code_uses"]
         )
 
-    # the route should render the exercise page with the execution result
+    # Run Code should return its result without reloading the exercise page
     assert response.status_code == 200
+
+    data = response.get_json()
+
+    assert data["success"] is True
+    assert data["status"] == execution_result.status
 
     # run Code must never create an attempt
     assert attempts_after == attempts_before
@@ -349,10 +354,13 @@ def test_incorrect_submission_creates_one_failed_attempt(client, exercise_test_d
 
     latest_attempt = get_latest_attempt(user_id, exercise_id)
 
-    assert response.status_code == 200
+    assert response.status_code == 302
     assert attempts_after == attempts_before + 1
 
     assert latest_attempt is not None
+
+    assert f"attempt_id={latest_attempt.id}" in response.headers["Location"]
+
     assert latest_attempt.passed is False
     assert latest_attempt.submitted_code == submitted_code
     assert latest_attempt.hints_used == 1
@@ -416,10 +424,13 @@ def test_correct_submission_creates_passing_attempt_and_resets_state(client, exe
 
     latest_attempt = get_latest_attempt(user_id, exercise_id)
 
-    assert response.status_code == 200
+    assert response.status_code == 302
     assert attempts_after == attempts_before + 1
 
     assert latest_attempt is not None
+
+    assert f"attempt_id={latest_attempt.id}" in response.headers["Location"]
+
     assert latest_attempt.passed is True
     assert latest_attempt.submitted_code == submitted_code
     assert latest_attempt.hints_used == 1
@@ -584,13 +595,14 @@ def test_execution_limit_creates_failed_attempt(client, exercise_test_data, monk
 
     latest_attempt = get_latest_attempt(user_id, exercise_id)
 
-    assert response.status_code == 200
+    assert response.status_code == 302
 
     # the learner submitted code that exceeded an execution limit,
     # so one unsuccessful attempt should be stored.
     assert attempts_after == attempts_before + 1
 
     assert latest_attempt is not None
+    assert f"attempt_id={latest_attempt.id}" in response.headers["Location"]
     assert latest_attempt.passed is False
     assert latest_attempt.feedback_type == "error"
     assert latest_attempt.hints_used == 1

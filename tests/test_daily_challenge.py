@@ -232,7 +232,14 @@ def test_clue_unlocks_after_two_failed_submissions(client, app):
     # one failed submission is not enough to unlock the clue
     response = client.post(clue_url, follow_redirects=False)
 
-    assert response.status_code == 302
+    assert response.status_code == 400
+
+    data = response.get_json()
+
+    assert data["success"] is False
+    assert data["error"] == (
+        "The challenge clue unlocks after two failed submissions."
+    )
 
     with client.session_transaction() as test_session:
         assert test_session.get(session_keys["displayed_hint"]) is None
@@ -245,7 +252,12 @@ def test_clue_unlocks_after_two_failed_submissions(client, app):
     # the second failed submission unlocks the clue
     response = client.post(clue_url, follow_redirects=False)
 
-    assert response.status_code == 302
+    assert response.status_code == 200
+
+    data = response.get_json()
+
+    assert data["success"] is True
+    assert data["clue"] == "Trace where the value is changed."
 
     with client.session_transaction() as test_session:
         assert test_session[session_keys["displayed_hint"]] == {
@@ -254,6 +266,14 @@ def test_clue_unlocks_after_two_failed_submissions(client, app):
             "source": "challenge",
         }
 
+        assert test_session[session_keys["hints_used"]] == 1
+
+    # requesting the already displayed clue again must not count it twice
+    response = client.post(clue_url, follow_redirects=False)
+
+    assert response.status_code == 200
+
+    with client.session_transaction() as test_session:
         assert test_session[session_keys["hints_used"]] == 1
 
     # revealing the clue must not create another assessed attempt
