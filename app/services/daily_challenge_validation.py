@@ -56,7 +56,7 @@ def validate_daily_challenge(generated: dict[str, Any]) -> None:
         if reference_result.status != "success":
             error_details = " ".join(
                 part
-                for part in(
+                for part in (
                     reference_result.error_type,
                     reference_result.error_message
                 )

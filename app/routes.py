@@ -1041,7 +1041,7 @@ def transfer_exercise(exercise_id):
 
         generated = generate_transfer_exercise(context)
 
-        validate_transfer_exercise(generated)
+        validate_transfer_exercise(generated, context)
 
         transfer = create_transfer_exercise(
             owner_user_id=current_user.id,
