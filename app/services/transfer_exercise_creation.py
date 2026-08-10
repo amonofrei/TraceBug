@@ -48,7 +48,7 @@ def create_transfer_exercise(
     transfer.transfer_metadata = TransferExerciseMetadata(
         owner_user_id=owner_user_id,
         source_exercise_id=source_exercise.id,
-        generation_model=current_app.config.get("OPENAI_MODEL")
+        generation_model=current_app.config["OPENAI_TRANSFER_MODEL"]
     )
 
     transfer.hints = [

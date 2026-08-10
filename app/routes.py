@@ -107,10 +107,7 @@ def get_accessible_exercise_or_404(exercise_id: int) -> Exercise:
 
 
 # helper function
-def get_exercise_session_keys(
-        user_id: int,
-        exercise_id: int
-) -> dict[str, str]:
+def get_exercise_session_keys(user_id: int, exercise_id: int) -> dict[str, str]:
     prefix = f"user_{user_id}_exercise_{exercise_id}"
 
     return {
@@ -121,21 +118,8 @@ def get_exercise_session_keys(
     }
 
 
-# helper
-# remove old zero-valued failed-attempt entries that no longer need to be stored
-def clean_empty_failed_attempt_session_keys(user_id: int) -> None:
-    prefix = f"failed_attempts_user_{user_id}_exercise_"
-
-    for key in list(session.keys()):
-        if (key.startswith(prefix) and session.get(key) == 0):
-            session.pop(key, None)
-
-
 # helper function
-def get_generated_exercises_for_source(
-        user_id: int,
-        source_exercise_id: int
-) -> list[Exercise]:
+def get_generated_exercises_for_source(user_id: int, source_exercise_id: int) -> list[Exercise]:
     return db.session.scalars(
         sa.select(Exercise)
         .join(
@@ -232,9 +216,6 @@ def render_daily_challenge_page(
     *,
     form: ExerciseCodeForm,
     submitted_code: str,
-    execution_result=None,
-    execution_output: str = "",
-    output_was_shortened: bool = False,
     feedback: str | None = None,
     feedback_type: str | None = None
 ):
@@ -283,9 +264,6 @@ def render_daily_challenge_page(
         submitted_code=submitted_code,
         feedback=feedback,
         feedback_type=feedback_type,
-        execution_result=execution_result,
-        execution_output=execution_output,
-        output_was_shortened=output_was_shortened,
         challenge_completed=challenge_completed,
         failed_attempts=failed_attempts,
         clue_unlocked=clue_unlocked,
@@ -298,6 +276,44 @@ def render_daily_challenge_page(
         header_title="Your Daily Challenge",
         header_subtitle=""
     )
+
+
+# helper function
+def get_hints_used_for_solution(user_id: int, exercise_id: int, successful_attempt_id: int) -> int:
+
+    previous_success_id = db.session.scalar(
+        sa.select(Attempt.id)
+        .where(
+            Attempt.user_id == user_id,
+            Attempt.exercise_id == exercise_id,
+            Attempt.passed.is_(True),
+            Attempt.id < successful_attempt_id
+        )
+        .order_by(Attempt.id.desc())
+        .limit(1)
+    )
+
+    journey_conditions = [
+        Attempt.user_id == user_id,
+        Attempt.exercise_id == exercise_id,
+        Attempt.id <= successful_attempt_id
+    ]
+
+    # only count hints used since the previous successful solution
+    if previous_success_id is not None:
+        journey_conditions.append(
+            Attempt.id > previous_success_id
+        )
+
+    return db.session.scalar(
+        sa.select(
+            sa.func.coalesce(
+                sa.func.sum(Attempt.hints_used),
+                0
+            )
+        )
+        .where(*journey_conditions)
+    ) or 0
 
 
 @app.route('/')
@@ -370,8 +386,6 @@ def exercise(exercise_id):
     if exercise.is_challenge:
         return redirect(url_for("daily_challenge_exercise", exercise_id=exercise.id))
 
-    clean_empty_failed_attempt_session_keys(current_user.id)
-
     generated_exercises = []
 
     if exercise.is_standard:
@@ -420,6 +434,14 @@ def exercise(exercise_id):
                 form.submitted_code.data = submitted_code
                 feedback = displayed_attempt.feedback
                 feedback_type = displayed_attempt.feedback_type
+
+                if displayed_attempt.passed:
+                    hints_used_for_solution = get_hints_used_for_solution(
+                        user_id=current_user.id,
+                        exercise_id=exercise.id,
+                        successful_attempt_id=displayed_attempt.id
+                    )
+
             else:
                 form.submitted_code.data = exercise.starter_code
 
@@ -457,42 +479,6 @@ def exercise(exercise_id):
         record_attempt = True
 
         if result.status == 'success':
-
-            # finds the learner's previous successful attempt for this exercise
-            previous_success_id = db.session.scalar(
-                sa.select(Attempt.id)
-                .where(
-                    Attempt.user_id == current_user.id,
-                    Attempt.exercise_id == exercise.id,
-                    Attempt.passed.is_(True)
-                )
-                .order_by(Attempt.id.desc())
-                .limit(1)
-            )
-
-            journey_conditions = [
-                Attempt.user_id == current_user.id,
-                Attempt.exercise_id == exercise.id
-            ]
-
-            # only counts attempts made since the previous solution
-            if previous_success_id is not None:
-                journey_conditions.append(
-                    Attempt.id > previous_success_id
-                )
-
-            previous_hints_used = db.session.scalar(
-                sa.select(
-                    sa.func.coalesce(
-                        sa.func.sum(Attempt.hints_used),
-                        0
-                    )
-                )
-                .where(*journey_conditions)
-            ) or 0
-
-            hints_used_for_solution = (previous_hints_used + hints_used_this_attempt)
-
             feedback = "Correct! Well done! :)"
             feedback_type = 'success'
             passed = True
@@ -635,9 +621,6 @@ def exercise(exercise_id):
         displayed_hint=displayed_hint,
         hints_used_this_attempt=hints_used_this_attempt,
         hints_used_for_solution=hints_used_for_solution,
-        execution_result=None,
-        execution_output='',
-        output_was_shortened=False,
         header_title=exercise.topic.name.rsplit(' ', 1)[0],
         header_subtitle=""
     )
@@ -652,7 +635,6 @@ def run_exercise_code(exercise_id):
         abort(404)
 
     form = ExerciseCodeForm()
-    transfer_form = GenerateTransferExerciseForm()
 
     if not form.validate_on_submit():
         return jsonify(success=False, error="The code could not be run. Please try again."), 400
@@ -818,8 +800,6 @@ def exercise_debugging_journey(exercise_id: int):
         else None
     )
 
-    replay = None
-
     if request.method == "POST":
         if not journey_form.validate_on_submit():
             return jsonify(
@@ -860,7 +840,6 @@ def exercise_debugging_journey(exercise_id: int):
         attempts=attempts,
         journey=journey,
         latest_attempt_passed=latest_attempt_passed,
-        replay=replay,
         journey_form=journey_form,
         header_title="Exercise Journey and Attempts",
         header_subtitle=""
@@ -1404,17 +1383,10 @@ def run_daily_challenge_code(exercise_id: int):
     )
 
 
-@app.route(
-    "/daily-challenge/<int:exercise_id>/clue",
-    methods=["POST"]
-)
+@app.route("/daily-challenge/<int:exercise_id>/clue", methods=["POST"])
 @login_required
-def reveal_daily_challenge_clue(
-    exercise_id: int
-):
-    challenge = get_accessible_exercise_or_404(
-        exercise_id
-    )
+def reveal_daily_challenge_clue(exercise_id: int):
+    challenge = get_accessible_exercise_or_404(exercise_id)
 
     if not challenge.is_challenge:
         abort(404)

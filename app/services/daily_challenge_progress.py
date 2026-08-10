@@ -69,16 +69,9 @@ def build_daily_challenge_progress(user_id: int) -> dict:
             }
             break
 
-    ascending_thresholds = (
-        (1, "Bronze"),
-        (3, "Silver"),
-        (5, "Gold"),
-        (12, "Diamond")
-    )
-
     next_badge = None
 
-    for threshold, badge_name in ascending_thresholds:
+    for threshold, badge_name in reversed(BADGE_THRESHOLDS):
         if completed_count < threshold:
             next_badge = {
                 "name": badge_name,

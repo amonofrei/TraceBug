@@ -1,5 +1,4 @@
 from typing import Any
-from collections import defaultdict
 
 import sqlalchemy as sa
 

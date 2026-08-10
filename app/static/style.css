@@ -567,33 +567,6 @@ nav {
 
 /* Individual exercise page */
 
-.exercise-container {
-    max-width: 900px;
-    margin: 2rem auto;
-}
-
-.exercise-section {
-    background-color: #334155;
-    border-radius: 8px;
-    padding: 1.25rem 1.5rem;
-    margin-bottom: 1.5rem;
-}
-
-.exercise-section h2 {
-    margin-top: 0;
-    color: #f8fafc;
-    font-size: 1.25rem;
-}
-
-.exercise-section pre {
-    background-color: #0f172a;
-    color: #e2e8f0;
-    padding: 1rem;
-    border-radius: 6px;
-    overflow-x: auto;
-    white-space: pre-wrap;
-}
-
 .code-input {
     width: 100%;
     background-color: #0f172a;
@@ -824,13 +797,6 @@ hr {
 /* ################################################# */
 
 /* Topic progress */
-.topic-progress-text {
-    margin-top: 12px;
-    margin-bottom: 8px;
-    font-size: 0.9rem;
-    color: #cbd5e1;
-    text-align: center;
-}
 
 .progress-bar-container {
     position: relative;
@@ -1037,22 +1003,11 @@ hr {
 
 /* #################### */
 
-.progress-nav {
-    display: flex;
-    justify-content: center;
-    gap: 1rem;
-    margin-bottom: 1.5rem;
-}
-
 .profile-summary-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 1rem;
     margin: 1.5rem 0;
-}
-
-.profile-summary-card {
-    text-align: center;
 }
 
 .profile-summary-card {
@@ -1161,12 +1116,6 @@ hr {
 
 .milestone-card-pending .milestone-name {
     color: #94a3b8;
-}
-
-@media (max-width: 700px) {
-    .milestone-grid {
-        grid-template-columns: 1fr;
-    }
 }
 
 /* ################################################# */
@@ -2231,16 +2180,6 @@ form .topic-button {
     justify-content: center;
 }
 
-.profile-panel {
-    max-width: 600px;
-    margin: 1.5rem auto;
-    background-color: #334155;
-    border: 1px solid #475569;
-    border-radius: 10px;
-    padding: 1rem;
-    color: #f8fafc;
-    text-align: center;
-}
 .profile-text {
     text-align: center;
 }

@@ -69,9 +69,7 @@ def create_daily_challenge(
         DailyChallengeMetadata(
             owner_user_id=owner_user_id,
             challenge_date=challenge_date,
-            generation_model=current_app.config.get(
-                "OPENAI_MODEL"
-            )
+            generation_model=current_app.config["OPENAI_CHALLENGE_MODEL"]
         )
     )
 

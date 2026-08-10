@@ -436,6 +436,16 @@ def test_correct_submission_creates_passing_attempt_and_resets_state(client, exe
     assert latest_attempt.hints_used == 1
     assert latest_attempt.run_code_uses == 3
 
+    display_response = client.get(
+        response.headers["Location"]
+    )
+
+    assert display_response.status_code == 200
+
+    assert b"You did it! Congratulations! :)" in display_response.data
+
+    assert b"You are too good! No hints needed :)" not in display_response.data
+
     with client.session_transaction() as test_session:
         # a successful solution should clear the previous exercise state
         assert test_session.get(session_keys["failed_attempts"], 0) == 0

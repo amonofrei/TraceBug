@@ -114,23 +114,11 @@
     </div>
 
     <div id="execution-console" class="execution-console">
-        {% if not execution_result %}
-            <p class="console-placeholder">
-                Run the code to see console output.
-            </p>
-
-        {% else %}
-            {% if execution_output %}
-                <pre class="{% if execution_result.status == 'success' %}console-output{% else %}console-error{% endif %}">{{ execution_output }}</pre>
-            {% endif %}
-
-            {% if output_was_shortened %}
-                <p class="console-notice">
-                    Console output has been shortened.
-                </p>
-            {% endif %}
-        {% endif %}
+        <p class="console-placeholder">
+            Run the code to see console output.
+        </p>
     </div>
+
 </div>
 
         <div class="exercise-form-actions">
