@@ -306,11 +306,20 @@
                 const content = document.createElement("div");
                 content.className = "profile-summary-content";
 
-                const replayText = document.createElement("p");
-                replayText.textContent = data.replay;
-                replayText.style.whiteSpace = "pre-wrap";
+                data.replay.split("\n").forEach(function (line) {
+                    const text = line.trim();
 
-                content.appendChild(replayText);
+                    if (!text) {
+                        return;
+                    }
+
+                    const element = document.createElement(
+                        text.endsWith(":") ? "h4" : "p"
+                    );
+
+                    element.textContent = text;
+                    content.appendChild(element);
+                });
 
                 result.appendChild(separator);
                 result.appendChild(headingBox);

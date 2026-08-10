@@ -164,7 +164,7 @@
 
 <div id="ai-hint-result" aria-live="polite">
     {% if displayed_hint or failed_attempts == 0 or feedback_type == "success" %}
-    <div class="hint-box">
+    <div class="hint-box profile-summary-content">
 
         {% if displayed_hint %}
             <h3>Hint {{ displayed_hint.level }}</h3>
@@ -385,7 +385,7 @@
                 result.innerHTML = "";
 
                 const hintBox = document.createElement("div");
-                hintBox.className = "hint-box";
+                hintBox.className = "hint-box profile-summary-content";
 
                 const heading = document.createElement("h3");
                 heading.textContent = "Hint " + data.hint.level;

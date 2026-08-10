@@ -413,11 +413,20 @@
                 const content = document.createElement("div");
                 content.className = "profile-summary-content";
 
-                const summary = document.createElement("p");
-                summary.textContent = data.summary;
-                summary.style.whiteSpace = "pre-wrap";
+                data.summary.split("\n").forEach(function (line) {
+                const text = line.trim();
 
-                content.appendChild(summary);
+                if (!text) {
+                    return;
+                }
+
+                const element = document.createElement(
+                    text.endsWith(":") ? "h4" : "p"
+                );
+
+                element.textContent = text;
+                content.appendChild(element);
+            });
 
                 result.appendChild(content);
 
