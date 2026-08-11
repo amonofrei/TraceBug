@@ -35,11 +35,25 @@
 
 {% if challenge_completed %}
     <section class="exercise-panel challenge-complete-panel">
-        <h3>Challenge Completed</h3>
+        {% if is_today_challenge %}
+            <h3>Today's Challenge Completed</h3>
 
-        <p>
-            You successfully corrected today’s debugging case.
-        </p>
+            <p>
+                You successfully corrected today's debugging case.
+            </p>
+
+         {% else %}
+
+            <h3>Previously Completed Challenge</h3>
+
+            <p>
+                <i>You are revisiting an earlier Daily Challenge.</i>
+            </p>
+
+            <div class="challenge-history-links">
+                <a href="{{ url_for('daily_challenge') }}">Back to Today's Challenge</a>
+            </div>
+        {% endif %}
     </section>
 {% endif %}
 
@@ -206,55 +220,29 @@
     </section>
 {% endif %}
 
+{% if is_today_challenge %}
 <section class="exercise-panel">
     <h3>Challenge Progress</h3>
 
     <hr>
 
-    <div class="challenge-progress-grid">
-        <div class="profile-summary-card">
-            <h3>{{ challenge_progress.completed }}</h3>
-            <p>Challenges completed</p>
-        </div>
-
-        <div class="profile-summary-card">
-            {% if challenge_progress.badge %}
-                <span class="challenge-badge
-                    challenge-badge-{{
-                        challenge_progress.badge.slug
-                    }}">
-                    {{ challenge_progress.badge.name }}
-                </span>
-
-                <p>Current badge</p>
-            {% else %}
-                <h3>—</h3>
-                <p>Complete this challenge to earn Bronze</p>
-            {% endif %}
-        </div>
-
-        <div class="profile-summary-card">
-            {% if challenge_progress.next_badge %}
-                <h3>
-                    {{ challenge_progress.next_badge.remaining }}
-                </h3>
-
-                <p>
-                    More to reach
-                    {{ challenge_progress.next_badge.name }}
-                </p>
-            {% else %}
-                <span class="challenge-badge challenge-badge-diamond">
-                    Diamond
-                </span>
-
-                <p>Highest badge earned</p>
-            {% endif %}
-        </div>
-    </div>
+    {% include "_daily_challenge_progress.html" %}
 </section>
+{% endif %}
 
+{% if is_today_challenge %}
+<section class="exercise-panel previous-challenges-panel">
+    <h3>Previous Completed Challenges</h3>
+
+    <hr>
+
+    {% include "_daily_challenge_history.html" %}
+</section>
+{% endif %}
+
+{% if is_today_challenge %}
 {% include "_daily_challenge_path.html" %}
+{% endif %}
 
 <script>
     const challengeEditorStorageKey =

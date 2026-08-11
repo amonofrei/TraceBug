@@ -8,7 +8,7 @@ from flask import current_app, render_template, redirect, url_for, flash, reques
 from flask_login import login_user, current_user, login_required, logout_user
 
 from app import app, db
-from app.models import User, Topic, Exercise, Hint, Attempt, TransferExerciseMetadata
+from app.models import User, Topic, Exercise, Hint, Attempt, TransferExerciseMetadata, DailyChallengeMetadata
 from app.forms import LoginForm, RegistrationForm, GenerateProfileSummaryForm, GenerateJourneyReplayForm, ExerciseCodeForm, GenerateTransferExerciseForm, GenerateDailyChallengeForm, RevealChallengeClueForm
 
 from app.services.ai_hints import generate_ai_hint
@@ -256,6 +256,13 @@ def render_daily_challenge_page(
         session_keys["displayed_hint"]
     )
 
+    previous_completed_challenges = get_completed_daily_challenges(
+        current_user.id,
+        exclude_exercise_id=challenge.id
+    )
+
+    is_today_challenge = challenge.daily_challenge_metadata.challenge_date == date.today()
+
     return render_template(
         "daily_challenge.html",
         challenge=challenge,
@@ -268,11 +275,9 @@ def render_daily_challenge_page(
         failed_attempts=failed_attempts,
         clue_unlocked=clue_unlocked,
         displayed_clue=displayed_clue,
-        challenge_progress=(
-            build_daily_challenge_progress(
-                current_user.id
-            )
-        ),
+        challenge_progress=build_daily_challenge_progress(current_user.id),
+        previous_completed_challenges=previous_completed_challenges,
+        is_today_challenge=is_today_challenge,
         header_title="Your Daily Challenge",
         header_subtitle=""
     )
@@ -314,6 +319,35 @@ def get_hints_used_for_solution(user_id: int, exercise_id: int, successful_attem
         )
         .where(*journey_conditions)
     ) or 0
+
+
+# helper
+def get_completed_daily_challenges(user_id: int, exclude_exercise_id: int | None = None) -> list[Exercise]:
+    statement = (
+        sa.select(Exercise)
+        .join(
+            DailyChallengeMetadata,
+            DailyChallengeMetadata.exercise_id == Exercise.id
+        )
+        .where(
+            DailyChallengeMetadata.owner_user_id == user_id,
+            sa.exists().where(
+                Attempt.user_id == user_id,
+                Attempt.exercise_id == Exercise.id,
+                Attempt.passed.is_(True)
+            )
+        )
+        .order_by(
+            DailyChallengeMetadata.challenge_date.desc()
+        )
+    )
+
+    if exclude_exercise_id is not None:
+        statement = statement.where(
+            Exercise.id != exclude_exercise_id
+        )
+
+    return db.session.scalars(statement).all()
 
 
 @app.route('/')
@@ -1267,29 +1301,18 @@ def daily_challenge_exercise(exercise_id: int):
 def daily_challenge():
     today = date.today()
 
-    existing_challenge = (
-        get_daily_challenge_for_date(
-            current_user.id,
-            today
-        )
-    )
+    existing_challenge = get_daily_challenge_for_date(current_user.id, today)
 
     if existing_challenge is not None:
-        return redirect(
-            url_for(
-                "daily_challenge_exercise",
-                exercise_id=existing_challenge.id
-            )
-        )
+        return redirect(url_for("daily_challenge_exercise", exercise_id=existing_challenge.id))
+
+    previous_completed_challenges = get_completed_daily_challenges(current_user.id)
 
     return render_template(
         "daily_challenge_landing.html",
         generate_form=GenerateDailyChallengeForm(),
-        challenge_progress=(
-            build_daily_challenge_progress(
-                current_user.id
-            )
-        ),
+        challenge_progress=build_daily_challenge_progress(current_user.id),
+        previous_completed_challenges=previous_completed_challenges,
         header_title="Your Daily Challenge",
         header_subtitle=""
     )

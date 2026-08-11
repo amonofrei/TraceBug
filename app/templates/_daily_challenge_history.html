@@ -1,0 +1,19 @@
+{% if previous_completed_challenges %}
+<p>
+    Revisit any Daily Challenges you have previously completed.
+</p>
+
+<ul class="challenge-history-links">
+    {% for previous_challenge in previous_completed_challenges %}
+    <li>
+        <a href="{{ url_for('daily_challenge_exercise', exercise_id=previous_challenge.id) }}">
+            {{ previous_challenge.title }}
+        </a>
+    </li>
+    {% endfor %}
+</ul>
+{% else %}
+<p>
+    You have not completed any previous Daily Challenges yet.
+</p>
+{% endif %}

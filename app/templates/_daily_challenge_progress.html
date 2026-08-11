@@ -1,0 +1,41 @@
+<div class="challenge-progress-grid">
+    <div class="profile-summary-card">
+        <h3>{{ challenge_progress.completed }}</h3>
+        <p>Challenges completed</p>
+    </div>
+
+    <div class="profile-summary-card">
+        {% if challenge_progress.badge %}
+            <span class="challenge-badge
+                challenge-badge-{{
+                    challenge_progress.badge.slug
+                }}">
+                {{ challenge_progress.badge.name }}
+            </span>
+
+            <p>Current badge</p>
+        {% else %}
+            <h3>—</h3>
+            <p>Complete this challenge to earn Bronze</p>
+        {% endif %}
+    </div>
+
+    <div class="profile-summary-card">
+        {% if challenge_progress.next_badge %}
+            <h3>
+                {{ challenge_progress.next_badge.remaining }}
+            </h3>
+
+            <p>
+                More to reach
+                {{ challenge_progress.next_badge.name }}
+            </p>
+        {% else %}
+            <span class="challenge-badge challenge-badge-diamond">
+                Diamond
+            </span>
+
+            <p>Highest badge earned</p>
+        {% endif %}
+    </div>
+</div>

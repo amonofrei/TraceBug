@@ -2417,4 +2417,33 @@ form .topic-button {
     }
 }
 
+/* ################################################# */
+
+/* Challenge history links */
+
+.challenge-history-links {
+    margin-top: 0.5rem;
+    padding-left: 1.25rem;
+}
+
+.challenge-history-links li {
+    margin-bottom: 0.35rem;
+}
+
+.challenge-history-links a {
+    color: #fcd34d;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.challenge-history-links a:hover {
+    color: #fde68a;
+    text-decoration: underline;
+}
+
+.previous-challenges-panel {
+    border-color: #f59e0b;
+    background-color: rgba(245, 158, 11, 0.08);
+}
+
 

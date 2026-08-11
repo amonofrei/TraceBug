@@ -29,47 +29,8 @@
 
     <hr>
 
-    <div class="challenge-progress-grid">
-        <div class="profile-summary-card">
-            <h3>{{ challenge_progress.completed }}</h3>
-            <p>Challenges completed</p>
-        </div>
+    {% include "_daily_challenge_progress.html" %}
 
-        <div class="profile-summary-card">
-            {% if challenge_progress.badge %}
-                <span class="challenge-badge
-                    challenge-badge-{{
-                        challenge_progress.badge.slug
-                    }}">
-                    {{ challenge_progress.badge.name }}
-                </span>
-
-                <p>Current badge</p>
-            {% else %}
-                <h3>—</h3>
-                <p>No badge earned yet</p>
-            {% endif %}
-        </div>
-
-        <div class="profile-summary-card">
-            {% if challenge_progress.next_badge %}
-                <h3>
-                    {{ challenge_progress.next_badge.remaining }}
-                </h3>
-
-                <p>
-                    More to reach
-                    {{ challenge_progress.next_badge.name }}
-                </p>
-            {% else %}
-                <span class="challenge-badge challenge-badge-diamond">
-                    Diamond
-                </span>
-
-                <p>Highest badge earned</p>
-            {% endif %}
-        </div>
-    </div>
 </section>
 
 <section class="daily-challenge-title-row exercise-panel">
@@ -93,6 +54,15 @@
             class="exercise-button"
         ) }}
     </form>
+</section>
+
+<section class="exercise-panel previous-challenges-panel">
+    <h2>Previous Completed Challenges</h2>
+
+    <hr>
+
+    {% include "_daily_challenge_history.html" %}
+
 </section>
 
 {% include "_daily_challenge_path.html" %}
