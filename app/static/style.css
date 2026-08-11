@@ -779,6 +779,7 @@ hr {
     margin-left: 0.5rem;
     width: 24px;
     height: 24px;
+    flex-shrink: 0;
     border-radius: 50%;
     font-size: 0.9rem;
     font-weight: bold;
@@ -1001,6 +1002,23 @@ hr {
     flex-wrap: wrap;
 }
 
+@media (max-width: 600px) {
+    .attempt-history-item {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 1rem;
+    }
+
+    .attempt-action {
+        align-items: center;
+        width: 100%;
+    }
+
+    .attempt-action .exercise-button {
+        margin-top: 0;
+    }
+}
+
 /* #################### */
 
 .profile-summary-grid {
@@ -1038,13 +1056,6 @@ hr {
 .profile-summary-grid .profile-summary-card p {
     margin: 0;
     color: #cbd5e1;
-}
-
-@media (max-width: 700px) {
-    .profile-summary-grid,
-    .milestone-grid {
-        grid-template-columns: 1fr;
-    }
 }
 
 .challenge-progress-grid .profile-summary-card .challenge-badge {
@@ -1116,6 +1127,13 @@ hr {
 
 .milestone-card-pending .milestone-name {
     color: #94a3b8;
+}
+
+@media (max-width: 700px) {
+    .profile-summary-grid,
+    .milestone-grid {
+        grid-template-columns: 1fr;
+    }
 }
 
 /* ################################################# */
@@ -1538,7 +1556,7 @@ textarea.workspace-editor {
     display: block;
     box-sizing: border-box;
     width: 100%;
-    min-height: 280px;
+    min-height: 120px;
     max-height: 600px;
     margin: 0;
     padding: 18px;
