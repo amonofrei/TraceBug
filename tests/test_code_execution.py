@@ -38,6 +38,9 @@ def test_run_code_reports_syntax_error():
 
     assert result.status == "learner_error"
     assert result.error_type == "SyntaxError"
+    assert result.error_line == 1
+    assert result.error_message is not None
+    assert "<learner_code>" not in result.error_message
 
 
 def test_run_code_reports_runtime_error():
@@ -281,3 +284,6 @@ def test_solution_limits_excessive_output():
 
 # to run specific test
 # python -m pytest tests/test_code_execution.py::test_run_code_reports_syntax_error -v
+
+# to run everything
+# python -m pytest tests/ -v

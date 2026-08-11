@@ -34,6 +34,7 @@ class ExecutionResult:
     stderr: str = "" # any captured error output
     error_type: str | None = None
     error_message: str | None = None
+    error_line: int | None = None
 
 EXECUTION_TIMEOUT_SECONDS = 3
 MAX_OUTPUT_CHARS = 4_000
@@ -155,6 +156,7 @@ def parse_worker_result(worker_output: str) -> ExecutionResult:
     stderr = data.get("stderr", "")
     error_type = data.get("error_type")
     error_message = data.get("error_message")
+    error_line = data.get("error_line")
 
     if not isinstance(stdout, str) or not isinstance(stderr, str):
         return internal_error(
@@ -170,12 +172,18 @@ def parse_worker_result(worker_output: str) -> ExecutionResult:
             "The execution worker returned an invalid error message."
         )
 
+    if error_line is not None and not isinstance(error_line, int):
+        return internal_error(
+            "The execution worker returned an invalid error line."
+        )
+
     return ExecutionResult(
         status=cast(ExecutionStatus, status),
         stdout=stdout,
         stderr=stderr,
         error_type=error_type,
-        error_message=error_message
+        error_message=error_message,
+        error_line=error_line
     )
 
 def run_in_subprocess(

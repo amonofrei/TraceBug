@@ -140,74 +140,76 @@ def get_generated_exercises_for_source(user_id: int, source_exercise_id: int) ->
 
 
 # helper function
-def prepare_run_code_output(execution_result) -> tuple[str, bool]:
+def prepare_run_code_output(execution_result) -> tuple[str, str, bool]:
     """
     Prepare a learner-facing preview from a Run Code result.
     """
+
+    execution_output = (
+        execution_result.stdout.rstrip()
+        if execution_result.stdout
+        else ""
+    )
+
+    execution_message = ""
+
     if execution_result.status == "success":
-        execution_output = (
-            execution_result.stdout
-            if execution_result.stdout.strip()
-            else NO_CONSOLE_OUTPUT_MESSAGE
-        )
+        if not execution_output:
+            execution_message = NO_CONSOLE_OUTPUT_MESSAGE
 
     elif execution_result.status == "learner_error":
         error_type = execution_result.error_type or "Error"
         error_message = execution_result.error_message
 
-        if error_message:
-            error_output = f"{error_type}: {error_message}"
-        else:
-            error_output = error_type
-
-        if execution_result.stdout:
-            execution_output = (
-                execution_result.stdout.rstrip()
-                + "\n"
-                + error_output
+        if error_type == "SyntaxError" and execution_result.error_line is not None:
+            execution_message = (
+                f"SyntaxError on line {execution_result.error_line}: "
+                f"{error_message or 'Invalid Python syntax.'}"
             )
+
+        elif error_message:
+            execution_message = f"{error_type}: {error_message}"
+
         else:
-            execution_output = error_output
+            execution_message = error_type
 
     elif execution_result.status == "input_not_supported":
-        execution_output = (
+        execution_message = (
             "Interactive input is not supported in this console.\n\n"
             "Replace input() temporarily with a test value "
             "when experimenting."
         )
 
     elif execution_result.status == "timeout":
-        execution_output = (
+        execution_message = (
             "Execution stopped because the code exceeded the time limit.\n\n"
             "Check for a loop or code that does not finish."
         )
 
     elif execution_result.status == "output_limit":
-        execution_output = (
-            execution_result.stdout.rstrip()
-            + "\n\n"
-            if execution_result.stdout
-            else ""
-        )
-
-        execution_output += (
+        execution_message = (
             "Execution stopped because the code produced too much "
             "console output.\n\n"
-            "Check for a loop that prints repeatedly."
+            "Check for a loop that prints repeatedly or does not finish."
         )
 
     else:
-        execution_output = (
+        execution_message = (
             "TraceBug could not run the code because of a "
             "technical problem. Please try again."
         )
 
+    # only shorten the learner output, never the explanatory message
     output_was_shortened = len(execution_output) > OUTPUT_PREVIEW_CHARS
 
     if output_was_shortened:
         execution_output = execution_output[:OUTPUT_PREVIEW_CHARS]
 
-    return execution_output, output_was_shortened
+    return (
+        execution_output,
+        execution_message,
+        output_was_shortened
+    )
 
 
 # helper function
@@ -685,12 +687,13 @@ def run_exercise_code(exercise_id):
     # executes only the code currently visible in the editor, calls run_code()
     execution_result = run_code(submitted_code)
 
-    execution_output, output_was_shortened = prepare_run_code_output(execution_result)
+    execution_output, execution_message, output_was_shortened = prepare_run_code_output(execution_result)
 
     return jsonify(
         success=True,
         status=execution_result.status,
         execution_output=execution_output,
+        execution_message=execution_message,
         output_was_shortened=output_was_shortened
     )
 
@@ -1396,12 +1399,13 @@ def run_daily_challenge_code(exercise_id: int):
     execution_result = run_code(submitted_code)
 
 
-    execution_output, output_was_shortened = prepare_run_code_output(execution_result)
+    execution_output, execution_message, output_was_shortened = prepare_run_code_output(execution_result)
 
     return jsonify(
         success=True,
         status=execution_result.status,
         execution_output=execution_output,
+        execution_message=execution_message,
         output_was_shortened=output_was_shortened
     )
 

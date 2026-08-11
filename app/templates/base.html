@@ -219,5 +219,113 @@
     }
 </script>
 
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll(".editor-with-lines").forEach(function (wrapper) {
+            const editor = wrapper.querySelector(".workspace-editor");
+            const lineNumbers = wrapper.querySelector(".editor-line-numbers");
+
+            if (!editor || !lineNumbers) {
+                return;
+            }
+
+            const measure = document.createElement("div");
+            measure.style.position = "absolute";
+            measure.style.visibility = "hidden";
+            measure.style.pointerEvents = "none";
+            measure.style.whiteSpace = "pre-wrap";
+            measure.style.overflowWrap = "break-word";
+
+            wrapper.appendChild(measure);
+
+            function resizeEditor() {
+                editor.style.height = "auto";
+                editor.style.height =
+                    Math.min(editor.scrollHeight, 600) + "px";
+            }
+
+            function updateLineNumbers() {
+                const styles = window.getComputedStyle(editor);
+
+                const paddingLeft = parseFloat(styles.paddingLeft);
+                const paddingRight = parseFloat(styles.paddingRight);
+
+                const contentWidth =
+                    editor.clientWidth - paddingLeft - paddingRight;
+
+                measure.style.width = contentWidth + "px";
+                measure.style.fontFamily = styles.fontFamily;
+                measure.style.fontSize = styles.fontSize;
+                measure.style.fontWeight = styles.fontWeight;
+                measure.style.lineHeight = styles.lineHeight;
+                measure.style.letterSpacing = styles.letterSpacing;
+                measure.style.tabSize = styles.tabSize;
+
+                lineNumbers.innerHTML = "";
+
+                const lines = editor.value.split("\n");
+
+                lines.forEach(function (line, index) {
+                    measure.textContent = line || " ";
+
+                    const height = measure.getBoundingClientRect().height;
+
+                    const number = document.createElement("div");
+                    number.textContent = index + 1;
+                    number.style.height = height + "px";
+                    number.style.lineHeight = styles.lineHeight;
+
+                    lineNumbers.appendChild(number);
+                });
+
+                lineNumbers.scrollTop = editor.scrollTop;
+            }
+
+            editor.addEventListener("input", function () {
+                resizeEditor();
+                updateLineNumbers();
+            });
+
+            editor.addEventListener("scroll", function () {
+                lineNumbers.scrollTop = editor.scrollTop;
+            });
+
+            window.addEventListener("resize", updateLineNumbers);
+
+            resizeEditor();
+            updateLineNumbers();
+        });
+    });
+</script>
+
+<script>
+    function renderExecutionResult(consoleBox, data) {
+        consoleBox.innerHTML = "";
+
+        if (data.execution_output) {
+            const output = document.createElement("pre");
+            output.textContent = data.execution_output;
+
+            consoleBox.appendChild(output);
+        }
+
+        if (data.execution_message) {
+            const message = document.createElement("pre");
+            message.textContent = data.execution_message;
+
+            if (
+                data.status === "success" ||
+                data.status === "input_not_supported"
+            ) {
+                message.className = "console-notice";
+            } else {
+                message.className = "console-error";
+            }
+
+            consoleBox.appendChild(message);
+        }
+    }
+</script>
+
 </body>
 </html>

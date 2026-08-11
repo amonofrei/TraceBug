@@ -98,14 +98,17 @@
             <span class="workspace-file-label">Python</span>
         </div>
 
-        {{ form.submitted_code(
-            id="submitted_code",
-            class="code-input workspace-editor",
-            autocorrect="off",
-            autocapitalize="off",
-            autocomplete="off",
-            spellcheck="false"
-        ) }}
+        <div class="editor-with-lines">
+            <div class="editor-line-numbers" aria-hidden="true"></div>
+                {{ form.submitted_code(
+                    id="submitted_code",
+                    class="code-input workspace-editor",
+                    autocorrect="off",
+                    autocapitalize="off",
+                    autocomplete="off",
+                    spellcheck="false"
+                ) }}
+        </div>
 </div>
 
 <div class="workspace-section output-section">
@@ -307,21 +310,7 @@
                     );
                 }
 
-                consoleBox.innerHTML = "";
-
-                const output = document.createElement("pre");
-                output.textContent = data.execution_output;
-
-                consoleBox.appendChild(output);
-
-                if (data.output_was_shortened) {
-                    const notice = document.createElement("p");
-                    notice.className = "console-notice";
-                    notice.textContent =
-                        "The displayed output was shortened.";
-
-                    consoleBox.appendChild(notice);
-                }
+                renderExecutionResult(consoleBox, data);
 
             } catch (error) {
                 consoleBox.innerHTML = "";

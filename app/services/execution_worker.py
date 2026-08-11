@@ -99,6 +99,7 @@ def make_result(
         stderr_buffer: BoundedTextBuffer,
         error_type: str | None = None,
         error_message: str | None = None,
+        error_line: int | None = None
 ) -> dict[str, Any]:
     """Creates the result returned to the parent process."""
 
@@ -107,7 +108,8 @@ def make_result(
         "stdout": stdout_buffer.getvalue(),
         "stderr": stderr_buffer.getvalue(),
         "error_type": error_type,
-        "error_message": error_message
+        "error_message": error_message,
+        "error_line": error_line
     }
 
 
@@ -189,12 +191,20 @@ def execute_payload(payload: dict[str, Any]) -> dict[str, Any]:
                 )
 
             except BaseException as error:
+                if isinstance(error, SyntaxError):
+                    error_message = error.msg
+                    error_line = error.lineno
+                else:
+                    error_message = str(error)
+                    error_line = None
+
                 return make_result(
                     status="learner_error",
                     stdout_buffer=stdout_buffer,
                     stderr_buffer=stderr_buffer,
                     error_type=type(error).__name__,
-                    error_message=str(error),
+                    error_message=error_message,
+                    error_line=error_line
                 )
 
             if mode == "run":
