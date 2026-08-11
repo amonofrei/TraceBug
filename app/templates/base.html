@@ -17,13 +17,53 @@
          <div class="site-header-main">
 
             <div class="site-header-left">
-                {% if request.endpoint in ['exercise', 'daily_challenge_exercise'] %}
+                {% if request.endpoint == 'exercise' %}
 
                     <button
                         type="button"
                         class="exercise-button header-back-button"
                         onclick="window.location.href='{{ url_for('topics') }}'"
-                        aria-label="Return to Topics">&larr; Topics</button>
+                        aria-label="Return to Topics">
+                        &larr; Topics
+                    </button>
+
+                    {% if exercise.is_standard %}
+                        <button
+                            type="button"
+                            class="exercise-button header-back-button"
+                            onclick="window.location.href='{{ url_for('topic_exercises', topic_id=exercise.topic_id) }}'"
+                            aria-label="Return to {{ exercise.topic.name }} exercises">
+                            &larr; {{ exercise.topic.name.rsplit(' ', 1)[0] }}
+                        </button>
+
+                    {% elif exercise.is_transfer %}
+                        <button
+                            type="button"
+                            class="exercise-button header-back-button"
+                            onclick="window.location.href='{{ url_for('topic_exercises', topic_id=exercise.topic_id) }}'"
+                            aria-label="Return to {{ exercise.topic.name }} exercises">
+                            &larr; {{ exercise.topic.name.rsplit(' ', 1)[0] }}
+                        </button>
+
+                    {% endif %}
+
+                {% elif request.endpoint == 'topic_exercises' %}
+                    <button
+                        type="button"
+                        class="exercise-button header-back-button"
+                        onclick="window.location.href='{{ url_for('topics') }}'"
+                        aria-label="Return to Topics">
+                        &larr; Topics
+                    </button>
+
+                {% elif request.endpoint == 'daily_challenge_exercise' %}
+                    <button
+                        type="button"
+                        class="exercise-button header-back-button"
+                        onclick="window.location.href='{{ url_for('topics') }}'"
+                        aria-label="Return to Topics">
+                        &larr; Topics
+                    </button>
 
                 {% elif request.endpoint not in ['index', 'login', 'register'] %}
 
