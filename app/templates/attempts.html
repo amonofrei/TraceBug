@@ -2,6 +2,21 @@
 
 {% block content %}
 
+<section class="attempt-history-info">
+    <h3>
+        <strong>Looking for a specific exercise?</strong>
+    </h3>
+
+    <hr>
+
+    <p>
+        To review all attempts and the full debugging journey for one exercise, open that exercise and select <strong>View Debugging Journey</strong>.
+    </p>
+    <p>
+        <i>This page shows your recent activity across exercises.</i>
+    </p>
+</section>
+
 {% if attempts %}
     {% for attempt in attempts %}
         <section class="exercise-panel attempt-history-item">
@@ -100,6 +115,12 @@
                 class="exercise-button">
                 View Details
             </a>
+
+            <a
+                href="{{ url_for('exercise_debugging_journey', exercise_id=attempt.exercise_id) }}"
+                class="exercise-button">
+                View Debugging Journey
+            </a>
         </div>
         </section>
     {% endfor %}
@@ -108,11 +129,5 @@
         <p>You have no attempts yet.</p>
     </section>
 {% endif %}
-
-<div class="attempt-detail-actions">
-    <a href="{{ url_for('debugging_profile') }}" class="exercise-button">
-        Debugging Profile
-    </a>
-</div>
 
 {% endblock %}

@@ -368,7 +368,7 @@ def topics():
         'topics.html',
         topics=topics,
         topic_progress_by_id=topic_progress_by_id,
-        header_title='Choose a topic',
+        header_title='Choose a topic to practise core debugging exercises.',
         header_subtitle="",
         title="Topics"
     )

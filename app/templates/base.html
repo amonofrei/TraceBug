@@ -148,7 +148,7 @@
 
                 {% if current_user.is_authenticated %}
                     <a href="{{ url_for('debugging_profile') }}">Debugging Profile</a>
-                    <a href="{{ url_for('attempts') }}"> Attempt History</a>
+                    <a href="{{ url_for('attempts') }}">Recent Attempts & Journeys</a>
                     <a href="{{ url_for('daily_challenge') }}">Daily Challenge</a>
                     <a href="{{ url_for('logout') }}">Logout</a>
                 {% else %}
