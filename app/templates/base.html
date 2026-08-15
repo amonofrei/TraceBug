@@ -178,8 +178,12 @@
     </p>
 </footer>
 
+
+<!--Bootstrap JavaScript    -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
+
+<!--Grow text areas automatically-->
 <script>
     document.addEventListener("DOMContentLoaded", () => {
         const textareas = document.querySelectorAll(".auto-textarea");
@@ -196,6 +200,8 @@
     });
 </script>
 
+
+<!--Make Tab insert indentation inside code editor-->
 <script>
     document.querySelectorAll(".workspace-editor").forEach(editor => {
         editor.addEventListener("keydown", event => {
@@ -217,6 +223,8 @@
     });
 </script>
 
+
+<!--Prevent text correction, autocompletion, capitalisation and curly quotes inside the code editor-->
 <script>
     document.querySelectorAll(".workspace-editor").forEach(editor => {
         editor.setAttribute("autocorrect", "off");
@@ -237,6 +245,8 @@
     });
 </script>
 
+
+<!--'Working on it' indicator - initially hidden-->
 <div id="working-indicator" class="working-indicator" hidden>
     <div class="working-indicator-content">
         <span class="working-spinner"></span>
@@ -259,6 +269,10 @@
     }
 </script>
 
+
+<!--It makes the code text area automatically resize and keeps the -->
+<!--numbered gutter correctly aligned with the Python code, including-->
+<!--when long lines wrap, the learner types, scrolls, or resizes the browser-->
 <script>
     document.addEventListener("DOMContentLoaded", function () {
         document.querySelectorAll(".editor-with-lines").forEach(function (wrapper) {
@@ -338,6 +352,8 @@
     });
 </script>
 
+
+<!--Run Code output presentation-->
 <script>
     function renderExecutionResult(consoleBox, data) {
         consoleBox.innerHTML = "";

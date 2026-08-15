@@ -7,9 +7,7 @@ from openai import OpenAI
 
 
 # internal helper (not intended to be called directly from outside this module)
-def _prepare_journey_for_ai(
-        journey: dict[str, Any],
-) -> dict[str, Any]:
+def _prepare_journey_for_ai(journey: dict[str, Any]) -> dict[str, Any]:
     """
     Compare each code submission with the previous version and record only
     the lines that changed, reducing repeated code sent to the AI.
@@ -61,9 +59,7 @@ def _prepare_journey_for_ai(
     }
 
 
-def generate_debugging_journey_replay(
-        journey: dict[str, Any],
-) -> str:
+def generate_debugging_journey_replay(journey: dict[str, Any]) -> str:
     """
     Generate a learner-facing reflection from structured journey data.
     """

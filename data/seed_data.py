@@ -1,4 +1,4 @@
-### Seed data
+# Seed data
 # 12 topics, 10 exercises per topic, 5 Easy / 3 Medium / 2 Hard per topic
 # includes debugging metadata and predefined hints
 

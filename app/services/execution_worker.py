@@ -39,12 +39,13 @@ def function_is_expected(function_name: str | None, starter_code: str) -> bool:
     return False
 
 
-
 class OutputLimitExceeded(Exception):
     """Raised when the code produces too much output."""
 
+
 class InteractiveInputError(Exception):
     """Raised when the code tries to use input()."""
+
 
 class BoundedTextBuffer(io.TextIOBase):
     """Stores output up to a fixed character limit."""
@@ -285,6 +286,7 @@ def execute_payload(payload: dict[str, Any]) -> dict[str, Any]:
                     error_message=str(error)
                 )
     finally:
+        # restore the original input mechanisms
         sys.stdin = original_stdin
         builtins.input = original_input
 

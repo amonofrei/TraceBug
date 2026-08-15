@@ -5,9 +5,7 @@ from flask import current_app
 from openai import OpenAI
 
 
-def generate_transfer_exercise(
-    context: dict[str, Any]
-) -> dict[str, Any]:
+def generate_transfer_exercise(context: dict[str, Any]) -> dict[str, Any]:
     client = OpenAI()
 
     response_structure = {

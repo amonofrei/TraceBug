@@ -41,6 +41,7 @@ MAX_OUTPUT_CHARS = 4_000
 
 WORKER_PATH = Path(__file__).with_name("execution_worker.py")
 
+# to validate data:
 VALID_STATUSES: set[str] = {
     "success",
     "incorrect_solution",
@@ -52,9 +53,7 @@ VALID_STATUSES: set[str] = {
     "internal_error"
 }
 
-def build_worker_environment(
-        temporary_directory: str
-) -> dict[str, str]:
+def build_worker_environment(temporary_directory: str) -> dict[str, str]:
     """Creates a minimal environment for the worker process."""
 
     environment = {
@@ -73,6 +72,7 @@ def build_worker_environment(
             environment[variable_name] = value
 
     return environment
+
 
 def stop_process_tree(process: subprocess.Popen[str]) -> None:
     """Stops the worker and any processes it started."""
@@ -116,10 +116,7 @@ def stop_process_tree(process: subprocess.Popen[str]) -> None:
         process.kill()
         process.wait()
 
-def internal_error(
-        message: str,
-        stderr: str = "",
-) -> ExecutionResult:
+def internal_error(message: str, stderr: str = "") -> ExecutionResult:
     """Creates an internal execution error result."""
 
     return ExecutionResult(
@@ -311,6 +308,7 @@ def run_in_subprocess(
             error_message=str(error)
         )
 
+
 def run_code(code:str) -> ExecutionResult:
     """Executes only the code visible in the editor."""
 
@@ -318,6 +316,7 @@ def run_code(code:str) -> ExecutionResult:
         mode="run",
         code=code
     )
+
 
 def test_solution(
         code: str,

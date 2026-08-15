@@ -13,7 +13,7 @@ def get_openai_client():
 
     return OpenAI(api_key=api_key)
 
-def build_hint_prompt(exercise, latest_attempt=None, hint_level=1):
+def build_hint_prompt(exercise, latest_attempt=None, hint_level=1) -> str:
     latest_code = latest_attempt.submitted_code if latest_attempt else "No previous attempt yet."
 
     return f"""
@@ -186,7 +186,7 @@ backticks, or code blocks.
 """
 
 
-def clean_ai_hint_text(text):
+def clean_ai_hint_text(text) -> str:
     return (
         text
         .replace("**", "")
@@ -195,7 +195,7 @@ def clean_ai_hint_text(text):
     )
 
 
-def generate_ai_hint(exercise, latest_attempt=None, hint_level=1):
+def generate_ai_hint(exercise, latest_attempt=None, hint_level=1) -> str:
     prompt = build_hint_prompt(exercise, latest_attempt, hint_level)
 
     client = get_openai_client()
