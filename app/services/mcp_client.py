@@ -1,3 +1,7 @@
+"""
+MCP client used by the parent Flask process.
+"""
+
 import os
 import json
 import asyncio
@@ -9,10 +13,7 @@ from mcp import ClientSession, StdioServerParameters, types
 from mcp.client.stdio import stdio_client
 
 
-def _validate_dict_result(
-    result: Any,
-    tool_description: str
-) -> dict[str, Any]:
+def _validate_dict_result(result: Any, tool_description: str) -> dict[str, Any]:
     if isinstance(result, str):
         try:
             result = json.loads(result)
@@ -32,16 +33,10 @@ def _validate_dict_result(
 PROJECT_ROOT = Path(__file__).resolve().parents[2] # parents[2] refers to the project root TraceBug (because TraceBug/app/services/mcp_client.py)
 MCP_SERVER_PATH = PROJECT_ROOT / "mcp_server.py"
 
+# this is where the MCP communication happens
 async def _call_mcp_tool(tool_name: str, arguments: dict[str, Any]) -> Any:
     """
-    Start the local MCP server, call one tool, and return its result.
-
-    Args:
-        tool_name: Name of the MCP tool to call.
-        arguments: Input values required by the tool.
-
-    Returns:
-        The structured data or text returned by the requested MCP tool.
+    Start the local MCP server, create an MCP connection, call one tool, and return its result.
     """
     if not MCP_SERVER_PATH.exists():
         raise FileNotFoundError(
@@ -112,19 +107,9 @@ async def _call_mcp_tool(tool_name: str, arguments: dict[str, Any]) -> Any:
         f"MCP tool '{tool_name}' returned no supported content."
     )
 
-def call_mcp_tool(
-        tool_name: str,
-        arguments: dict[str, Any],
-) -> Any:
+def call_mcp_tool(tool_name: str, arguments: dict[str, Any]) -> Any:
     """
     Call an MCP tool from synchronous Flask code.
-
-    Args:
-        tool_name: Name of the MCP tool to call.
-        arguments: Input values required by the tool.
-
-    Returns:
-        The structured data or text returned by the MCP tool.
     """
     return asyncio.run(
         _call_mcp_tool(
@@ -135,15 +120,14 @@ def call_mcp_tool(
 
 
 # client wrapper for debugging profile
-def get_debugging_profile_via_mcp(
-        user_id: int,
-) -> dict[str, Any]:
+def get_debugging_profile_via_mcp(user_id: int) -> dict[str, Any]:
     """
     Retrieve a learner's debugging profile through the MCP server.
     """
     if user_id <= 0:
         raise ValueError("user_id must be a positive integer.")
 
+    # call specific tool (determined, not LLM decision)
     result = call_mcp_tool(
         tool_name="get_debugging_profile",
         arguments={"user_id": user_id},
@@ -156,10 +140,7 @@ def get_debugging_profile_via_mcp(
 
 
 # client wrapper for debugging journey
-def get_debugging_journey_via_mcp(
-        user_id: int,
-        exercise_id: int,
-) -> dict[str, Any]:
+def get_debugging_journey_via_mcp(user_id: int, exercise_id: int) -> dict[str, Any]:
     """
     Retrieve one learner's exercise journey through MCP.
     """
@@ -184,10 +165,7 @@ def get_debugging_journey_via_mcp(
 
 
 # client wrapper for transfer exercise context
-def get_transfer_exercise_context_via_mcp(
-        user_id: int,
-        exercise_id: int
-) -> dict[str, Any]:
+def get_transfer_exercise_context_via_mcp(user_id: int, exercise_id: int) -> dict[str, Any]:
     """
     Retrieve the source exercise context for transfer practice through MCP.
     """

@@ -1,3 +1,7 @@
+"""
+MCP server launched as a child process.
+"""
+
 from typing import Any
 
 from mcp.server.fastmcp import FastMCP
@@ -11,21 +15,16 @@ from app.services.daily_challenge_context import build_daily_challenge_context
 from mcp.types import ToolAnnotations
 
 
-### Create the local TraceBug MCP server
+# create the local TraceBug MCP server
+# this is the object that owns and exposes the MCP tools
 mcp = FastMCP("TraceBug")
 
 def make_json_safe(value: Any) -> Any:
     """
-    Convert debugging-profile data into values that MCP can serialise.
+    Convert data into values that MCP can serialise.
 
     Dictionaries and nested collections are processed recursively.
     Sets and tuples are converted into lists.
-
-    Args:
-        value: The value to convert into an MCP-serialisable form.
-
-    Returns:
-        The converted value.
     """
     if isinstance(value, dict):
         return {
@@ -53,17 +52,12 @@ def get_debugging_profile(user_id: int) -> dict[str, Any]:
 
     The tool is read-only. It analyses stored exercise attempts and returns
     progress, strengths, recurring difficulties, hint usage, and milestones.
-
-    Args:
-         user_id: Database ID of the learner whose profile should be retrieved.
-
-    Returns:
-        The learner's aggregated debugging-profile data.
     """
     if user_id < 1:
         raise ValueError("user_id must be a positive integer")
 
-    ### database queries require the Flask application context
+    # database queries require the Flask application context explicitly
+    # because the MCP process is outside Flask's normal request lifecycle
     with app.app_context():
         profile = build_debugging_profile(user_id)
 
@@ -79,19 +73,9 @@ def get_debugging_profile(user_id: int) -> dict[str, Any]:
         openWorldHint=False,
     )
 )
-def get_debugging_journey(
-        user_id: int,
-        exercise_id: int,
-) -> dict[str, Any]:
+def get_debugging_journey(user_id: int, exercise_id: int) -> dict[str, Any]:
     """
     Return the ordered debugging journey for one learner and exercise.
-
-    Args:
-         user_id: ID of the learner whose attempts should be retrieved.
-         exercise_id: ID of the exercise being reviewed.
-
-    Returns:
-        Exercise context and chronologically ordered attempt data.
     """
     if user_id <= 0:
         raise ValueError("user_id must be a positive integer.")
@@ -116,10 +100,7 @@ def get_debugging_journey(
         openWorldHint=False,
     )
 )
-def get_transfer_exercise_context(
-        user_id: int,
-        exercise_id: int
-) -> dict[str, Any]:
+def get_transfer_exercise_context(user_id: int, exercise_id: int) -> dict[str, Any]:
     with app.app_context():
 
         return build_transfer_exercise_context(
