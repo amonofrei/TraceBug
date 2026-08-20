@@ -116,6 +116,7 @@ def stop_process_tree(process: subprocess.Popen[str]) -> None:
         process.kill()
         process.wait()
 
+
 def internal_error(message: str, stderr: str = "") -> ExecutionResult:
     """Creates an internal execution error result."""
 
@@ -125,6 +126,7 @@ def internal_error(message: str, stderr: str = "") -> ExecutionResult:
         error_type="ExecutionServiceError",
         error_message=message
     )
+
 
 def parse_worker_result(worker_output: str) -> ExecutionResult:
     """Converts the worker's JSON response into an ExecutionResult."""
@@ -183,6 +185,8 @@ def parse_worker_result(worker_output: str) -> ExecutionResult:
         error_line=error_line
     )
 
+
+# subprocess controller/manager
 def run_in_subprocess(
         mode: Literal["run", "test"],
         code: str,
@@ -211,6 +215,7 @@ def run_in_subprocess(
             "The execution worker file could not be found."
         )
 
+    # the information that will be sent to the worker
     payload = {
         "mode": mode,
         "code": code,
@@ -221,31 +226,33 @@ def run_in_subprocess(
 
     command = [
         sys.executable,
-        "-I",
+        "-I", # Python isolated mode
         str(WORKER_PATH)
     ]
 
     try:
+        # create temporary folder specifically for this execution
         with tempfile.TemporaryDirectory(
             prefix="tracebug_execution_"
         ) as temporary_directory:
 
+            # this dictionary controls how the worker is launched
             process_options = {
-                "stdin": subprocess.PIPE,
-                "stdout": subprocess.PIPE,
-                "stderr": subprocess.PIPE,
+                "stdin": subprocess.PIPE, # allows the parent worker to send data into the worker
+                "stdout": subprocess.PIPE, # captures whatever the worker writes back as its normal output
+                "stderr": subprocess.PIPE, # captures worker-level errors
                 "text": True,
                 "encoding": "utf-8",
                 "errors": "replace",
-                "cwd": temporary_directory,
+                "cwd": temporary_directory, # set the worker's current working directory to the temporary directory
                 "env": build_worker_environment(
                     temporary_directory
-                ),
-                "shell": False,
+                ), # gives it the small environment that was created earlier
+                "shell": False, # Python launches the specified command directly
                 "close_fds": True
             }
 
-            if os.name == "nt":
+            if os.name == "nt": # if this is windows -> create new process group
                 process_options["creationflags"] = (
                     getattr(
                         subprocess,
@@ -254,27 +261,28 @@ def run_in_subprocess(
                     )
                     | getattr(
                         subprocess,
-                        "CREATE_NO_WINDOW",
+                        "CREATE_NO_WINDOW", # avoid opening a console window
                         0
                     )
                 )
 
-            else:
+            else: # settings for Unix-like systems
                 process_options["start_new_session"] = True
 
+            # START THE WORKER
             process = subprocess.Popen(
                 command,
                 **process_options
             )
 
-            try:
+            try: # send payload to the worker
                 worker_output, worker_error = process.communicate(
-                    input=json.dumps(payload),
+                    input=json.dumps(payload), # convert Python dict into JSON text
                     timeout=EXECUTION_TIMEOUT_SECONDS
                 )
-
+            # if execution takes longer than 3 seconds
             except subprocess.TimeoutExpired:
-                stop_process_tree(process)
+                stop_process_tree(process) # kills the worker and any process created
 
                 try:
                     _, worker_error = process.communicate(timeout=1)
@@ -291,7 +299,7 @@ def run_in_subprocess(
                     )
                 )
 
-            if process.returncode != 0:
+            if process.returncode != 0: # 0 means process completed normally
                 return internal_error(
                     message=(
                     "The execution worker stopped unexpectedly."

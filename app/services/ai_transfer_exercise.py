@@ -287,6 +287,10 @@ OUTPUT FORMAT
 - Do not add additional fields.
 - Do not include Markdown code fences or text before or after the JSON.
 - Encode multiline Python code correctly as JSON string values.
+- All learner-facing text values must use plain text only.
+- Do not use Markdown formatting in learner-facing text, including backticks, asterisks, Markdown headings, or Markdown lists.
+- When showing exact strings or expected output in learner-facing text, use normal quotation marks rather than backticks.
+- Do not use angle-bracket placeholders such as <name> or <value>; use plain-text placeholders such as NAME or VALUE instead.
 
 Required JSON structure:
 

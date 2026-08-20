@@ -1,7 +1,6 @@
 import os
 
-# these must be set before importing the TraceBug application
-# (configure the safe test database first, and only then load the application that will use it)
+# configure the safe test database first, and only then load the application that will use it
 os.environ["DATABASE_URI"] = "sqlite:///:memory:"
 os.environ["SECRET_KEY"] = "test-secret-key"
 
@@ -28,7 +27,7 @@ def app():
         db.session.remove()
         db.drop_all()
 
-
+# the client lets the tests make fake HTTP requests to TraceBug without opening a real browser or running a real web server
 @pytest.fixture()
 def client(app):
     """Provide a Flask test client."""

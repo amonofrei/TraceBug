@@ -249,6 +249,8 @@
     </section>
 {% endif %}
 
+
+<!--preserve the learner's edited code across page reloads using session storage.-->
 <script>
     const editorStorageKey = "exercise_{{ exercise.id }}_editor";
 
@@ -271,6 +273,8 @@
     });
 </script>
 
+
+<!--run the learner's code asynchronously and display the execution result without reloading the page.-->
 <script>
     document.addEventListener("DOMContentLoaded", function () {
         const form = document.getElementById("exercise-code-form");
@@ -331,6 +335,8 @@
     });
 </script>
 
+
+<!--request and display the next AI-generated or fallback hint asynchronously without reloading the page.-->
 <script>
     document.addEventListener("DOMContentLoaded", function () {
         const form = document.getElementById("ai-hint-form");

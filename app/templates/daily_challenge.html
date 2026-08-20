@@ -243,6 +243,7 @@
     <hr>
 
     {% include "_daily_challenge_history.html" %}
+
 </section>
 {% endif %}
 
@@ -250,6 +251,8 @@
 {% include "_daily_challenge_path.html" %}
 {% endif %}
 
+
+<!--preserve the learner's code when requesting a clue-->
 <script>
     const challengeEditorStorageKey =
         "challenge_{{ challenge.id }}_editor";
@@ -280,6 +283,8 @@
     });
 </script>
 
+
+<!--run code asynchronously without reloading the page-->
 <script>
     document.addEventListener("DOMContentLoaded", function () {
         const form = document.getElementById(
@@ -348,6 +353,8 @@
     });
 </script>
 
+
+<!--reveal the Daily Challenge clue asynchronously without reloading the page-->
 <script>
     document.addEventListener("DOMContentLoaded", function () {
         const form = document.getElementById(

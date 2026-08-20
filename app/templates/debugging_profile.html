@@ -331,8 +331,7 @@
                         milestone-card-achieved
                     {% else %}
                         milestone-card-pending
-                    {% endif %}
-                ">
+                    {% endif %}">
 
                     <span class="milestone-name">
                         {{ milestone.name }}
@@ -343,8 +342,7 @@
                             milestone-achieved
                         {% else %}
                             milestone-pending
-                        {% endif %}
-                    ">
+                        {% endif %}">
 
                         {% if milestone.achieved %}
                             ✓
@@ -360,6 +358,7 @@
 
 </div>
 
+<!--generate and display the profile summary without reloading the whole page-->
 <script>
     document.addEventListener("DOMContentLoaded", function () {
         const form = document.getElementById(

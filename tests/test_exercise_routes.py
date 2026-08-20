@@ -90,6 +90,7 @@ def exercise_test_data(app):
     }
 
 
+# helper
 def login(client, test_data):
     """Log in the test learner."""
 
@@ -106,6 +107,7 @@ def login(client, test_data):
     assert response.status_code == 302
 
 
+# helper
 def count_user_attempts(user_id: int) -> int:
     """Return the learner's stored attempt count."""
 
@@ -115,6 +117,7 @@ def count_user_attempts(user_id: int) -> int:
     ) or 0
 
 
+# helper
 def exercise_is_completed(
         user_id: int,
         exercise_id: int,
@@ -162,9 +165,7 @@ def submit_exercise_solution(client, exercise_id: int, submitted_code: str):
     )
 
 
-# the same route behaviour is checked against several execution outcomes
-# Run Code should not affect attempts or learner progress regardless of
-# whether execution succeeds, raises an error, times out or exceeds output
+# run the same execution test for four important scenarios: successful execution, learner runtime error, timeout, and excessive output
 @pytest.mark.parametrize(
     "submitted_code, execution_result",
     [
@@ -208,6 +209,8 @@ def submit_exercise_solution(client, exercise_id: int, submitted_code: str):
         ),
     ],
 )
+
+
 def test_run_code_does_not_change_attempts_or_progress(client, exercise_test_data, monkeypatch, submitted_code, execution_result):
     """
     Verify that Run Code executes code without changing stored progress.
