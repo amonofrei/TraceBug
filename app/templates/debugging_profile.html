@@ -435,10 +435,11 @@
                 result.innerHTML = "";
 
                 const message = document.createElement("p");
+                message.className = "flash-message flash-error";
 
                 message.textContent =
                     error.message ||
-                    "The AI progress summary could not be generated.";
+                    "The AI progress summary is currently unavailable.";
 
                 result.appendChild(message);
 

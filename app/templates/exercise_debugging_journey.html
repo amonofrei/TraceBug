@@ -333,10 +333,11 @@
                 result.innerHTML = "";
 
                 const message = document.createElement("p");
+                message.className = "flash-message flash-error";
 
                 message.textContent =
                     error.message ||
-                    "The debugging journey replay could not be generated.";
+                    "The debugging journey is currently unavailable.";
 
                 result.appendChild(message);
 

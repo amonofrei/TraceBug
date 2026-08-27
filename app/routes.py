@@ -666,7 +666,7 @@ def exercise(exercise_id):
         else:
             feedback = (
                 'TraceBug received an unexpected execution result. '
-                'Please try again or report the issue.'
+                'Please try again.'
             )
             feedback_type = 'error'
             record_attempt = False
@@ -1260,7 +1260,6 @@ def exercise_debugging_journey(exercise_id: int):
             return jsonify(
                 success=False,
                 error=("The AI debugging journey is currently unavailable."
-                  "Please try again."
                 )
             ), 503
 
@@ -1391,7 +1390,7 @@ def debugging_profile():
         if not summary_form.validate_on_submit():
             return jsonify(
                 success=False,
-                error="The AI progress summary is currently unavailable. Please try again."), 400
+                error="The AI progress summary is currently unavailable."), 400
 
         try:
             # retrieves structured learner data through MCP for AI analysis
@@ -1405,8 +1404,7 @@ def debugging_profile():
             return jsonify(
                 success=False,
                 error=(
-                "The AI progress summary is currently unavailable. "
-                "Please try again."
+                "The AI progress summary is currently unavailable."
                 )
             ), 503
 
