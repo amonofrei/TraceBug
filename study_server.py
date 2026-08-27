@@ -1,10 +1,4 @@
-from dotenv import load_dotenv
-
-# load the study-specific .env before importing the Flask application
-load_dotenv()
-
 from waitress import serve
-
 from app import app
 
 

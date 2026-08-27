@@ -1,8 +1,21 @@
 import os
+from dotenv import load_dotenv
+
+
 basedir = os.path.abspath(os.path.dirname(__file__))
+
+# load the public environment file first
+load_dotenv(os.path.join(basedir, ".env"))
+
+# if a private local environment file exists, its values override the public ones
+load_dotenv(
+    os.path.join(basedir, ".env.private"),
+    override=True
+)
 
 class Config:
     SECRET_KEY = os.environ.get('SECRET_KEY') or 'REDACTED_LEGACY_KEY'
+
     SQLALCHEMY_DATABASE_URI = os.environ.get('DATABASE_URI') or \
         'sqlite:///' + os.path.join(basedir, 'app.db')
 

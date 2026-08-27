@@ -72,14 +72,15 @@ pip install -r requirements.txt
 
 The core debugging workflow can run without an OpenAI API key. Run Code, Submit Solution, automated tests, learner analytics and predefined hints remain available. AI-generated hints, summaries and generated practice activities require API access.
 
-To enable AI features, create a local `.env` file in the project root and add:
+A `.env` file is included in the repository with the following placeholder:
 
 ```bash
 OPENAI_API_KEY=your_api_key_here
 ```
-Alternatively, contact the project owner to request an API key for the AI service.
 
-For security reasons, the `.env` file was excluded from Git and was not committed to the repository.
+To enable the AI-assisted features for assessment, add the API key provided in Appendix A of the project report after `OPEN_API_KEY=`.
+
+Private local configuration was stored separately in `env.private`, which is excluded from Git.
 
 6. Create and seed the database
 

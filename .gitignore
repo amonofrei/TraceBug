@@ -18,4 +18,4 @@ env/
 app.db
 
 # Private keys
-.env
+.env.private

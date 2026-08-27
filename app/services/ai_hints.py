@@ -1,9 +1,7 @@
 import os
-from dotenv import load_dotenv
 from openai import OpenAI
 from flask import current_app
 
-load_dotenv()
 
 def get_openai_client():
     api_key = os.environ.get("OPENAI_API_KEY")
