@@ -108,7 +108,15 @@ If ```python``` does not work, use ```python3``` instead.
 
 The project also includes a Waitress entry point:
 
-`python study_server.py`
+```bash
+python study_server.py
+```
+
+The application should then be available locally at:
+
+```bash
+http://127.0.0.1:5000
+```
 
 This was used for controlled study access without Flask debug mode.
 
@@ -116,11 +124,15 @@ This was used for controlled study access without Flask debug mode.
 
 Run the full automated test suite:
 
-`python -m pytest -v`
+```bash
+python -m pytest -v
+```
 
 Run only the code-execution tests:
 
-`python -m pytest tests/test_code_execution.py -v`
+```bash
+python -m pytest tests/test_code_execution.py -v
+```
 
 The test suite covers code execution, exercise routes, hint behaviour, learner analytics, transfer practice, Daily Challenges and route protection.
 
