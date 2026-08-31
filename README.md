@@ -1,8 +1,8 @@
 # TraceBug
 
-TraceBug is an AI-assisted Python debugging tutor designed for novice programmers. It supports learners in identifying and correcting Python bugs through automated testing, graduated Socratic guidance, debugging-history analysis, personalised feedback, transfer practice and daily challenges.
+TraceBug is an AI-assisted Python debugging tutor designed for novice programmers. It supports learners in identifying and correcting Python bugs through automated testing, graduated Socratic hints, debugging-history analysis, reflective feedback, transfer practice and daily challenges.
 
-TraceBug was developed as an MSc Computer Science project at the University of Birmingham. The system aims to keep learners actively engaged in the debugging process, using generative AI for guidance, reflection and personalised practice.
+TraceBug was developed as an MSc Computer Science project at the University of Birmingham. The system aims to keep learners actively engaged in the debugging process, using generative AI for guidance, reflection and further practice.
 
 ## Features
 
