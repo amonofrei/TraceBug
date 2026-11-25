@@ -1,21 +1,33 @@
-# macOS
+# Operating system files
 .DS_Store
+Thumbs.db
 
 # IDE
 .idea/
+.vscode/
 
 # Python
 __pycache__/
 *.py[cod]
 .pytest_cache/
-*.pyc
 
 # Virtual environment
 env/
+venv/
 .venv/
 
-# Database file
-app.db
+# Databases
+*.db
+*.sqlite
+*.sqlite3
 
-# Private keys
-.env.private
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Private academic materials
+weekly_progress/
+
+# Logs
+*.log
