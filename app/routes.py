@@ -3,6 +3,9 @@ from collections import defaultdict
 from datetime import date
 import sqlalchemy as sa
 
+from hashlib import sha256
+from secrets import compare_digest
+
 from flask import current_app, render_template, redirect, url_for, flash, request, session, abort, jsonify
 from flask_login import login_user, current_user, login_required, logout_user
 
@@ -412,12 +415,50 @@ def logout():
 def register():
     if current_user.is_authenticated:
         return redirect(url_for('index'))
+
+    # Invitation-only registration
+    if current_app.config.get("REGISTRATION_INVITE_REQUIRED"):
+        expected_token = current_app.config.get("REGISTRATION_INVITE_TOKEN", "")
+
+        if not expected_token:
+            flash('Registration is currently unavailable.', 'error')
+            return redirect(url_for('login'))
+
+        token_hash = sha256(expected_token.encode()).hexdigest()
+
+        if request.method == 'GET' and 'invite' in request.args:
+            provided_token = request.args.get('invite', '')
+
+            if compare_digest(
+                provided_token.encode(),
+                expected_token.encode()
+            ):
+                session['registration_invite'] = token_hash
+                response = redirect(url_for('register'))
+            else:
+                session.pop('registration_invite', None)
+                flash('Invalid invitation link!', 'error')
+                response = redirect(url_for('login'))
+
+            response.headers['Referrer-Policy'] = 'no-referrer'
+            response.headers['Cache-Control'] = 'no-store'
+            return response
+
+        if session.get('registration_invite') != token_hash:
+            flash('Registration is by invitation only.', 'info')
+            return redirect(url_for('login'))
+
+    # Original registration functionality
     form = RegistrationForm()
     if form.validate_on_submit():
         user = User(username=form.username.data, email=form.email.data)
         user.set_password(form.password.data)
         db.session.add(user)
         db.session.commit()
+
+        # Clear invitation authorisation after successful registration
+        session.pop('registration_invite', None)
+
         flash('Congratulations, you are now a registered user!', 'success')
         return redirect(url_for('login'))
     elif request.method == 'POST':

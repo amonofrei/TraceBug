@@ -24,3 +24,11 @@ class Config:
     OPENAI_TRANSFER_MODEL = "gpt-5.6-terra"
     OPENAI_CHALLENGE_MODEL = "gpt-5.6-terra"
     OPENAI_ANALYSIS_MODEL = "gpt-5.6-terra"
+
+    REGISTRATION_INVITE_REQUIRED = (
+            os.environ.get("REGISTRATION_INVITE_REQUIRED") == "1"
+    )
+
+    REGISTRATION_INVITE_TOKEN = os.environ.get(
+        "REGISTRATION_INVITE_TOKEN", ""
+    )
