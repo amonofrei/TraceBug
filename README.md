@@ -19,6 +19,7 @@ TraceBug was developed as an MSc Computer Science project at the University of B
 - topic progress tracking
 - learner-specific access control for generated content
 - user registration, login and protected learner routes
+- configurable invitation-only registration for controlled deployments
 
 ## Technology Stack
 
@@ -38,51 +39,62 @@ TraceBug was developed as an MSc Computer Science project at the University of B
 
 ## Installation and Setup
 
-1. Clone the repository:
+### 1. Clone the repository
 
 ```bash
 git clone <repository-url>
 cd TraceBug
 ```
 
-2. Create a virtual environment:
+### 2. Create a virtual environment
 
 ```bash
 python -m venv .venv
 ```
 
-3. Activate the virtual environment
+### 3. Activate the virtual environment
 
 On Windows PowerShell:
-```bash
-.venv\Scripts\activate
+```powershell
+.\.venv\Scripts\Activate.ps1
 ```
 
 On macOS/Linux:
 ```bash
 source .venv/bin/activate
 ```
-4. Install the required dependencies:
+
+### 4. Install the required dependencies
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
-5. Configure AI features:
+### 5. Configure AI features (optional)
 
-The core debugging workflow can run without an OpenAI API key. Run Code, Submit Solution, automated tests, learner analytics and predefined hints remain available. AI-generated hints, summaries and generated practice activities require API access.
+TraceBug integrates with the OpenAI API to provide personalised
+hints, debugging journey replays, learner progress summaries,
+transfer exercises and daily challenges.
 
-A `.env` file is included in the repository with the following placeholder:
+The core debugging workflow remains functional without an API key,
+including code execution, automated assessment, predefined
+Socratic hints, attempt history and learner analytics.
 
-```bash
+To enable AI-generated content, create a copy of `.env.example`
+named `.env` in the project root and provide your own OpenAI API key:
+
+```env
 OPENAI_API_KEY=your_api_key_here
 ```
 
-To enable the AI-assisted features for assessment, add the API key provided in Appendix A of the project report after `OPEN_API_KEY=`.
+You may also configure a persistent Flask `SECRET_KEY` in your
+environment. If no secret key is provided, the application
+generates a secure temporary key automatically. Existing sessions
+will become invalid when the application process restarts.
 
-Private local configuration was stored separately in `env.private`, which is excluded from Git.
+Private environment files are excluded from version control.
 
-6. Create and seed the database
+### 6. Create and seed the database
 
 ```bash
 python setup_db.py
@@ -91,19 +103,18 @@ This creates the database tables and loads the predefined core topics, exercises
 
 Note: running `setup_db.py` deletes existing hints, attempts, exercises and topics before reseeding them. It should therefore only be used for initial setup or an intentional database reset.
 
-7.Run the Flask application:
+### 7. Run the Flask application
 
 ```bash
-flask run
+python -m flask run
 ```
+
 
 The application should then be available at:
 
-```bash
-http://127.0.0.1:5000
-```
+[http://127.0.0.1:5000](http://127.0.0.1:5000)
 
-If ```python``` does not work, use ```python3``` instead.
+Register a new account to begin using TraceBug.
 
 ## Waitress study server
 
@@ -115,9 +126,7 @@ python study_server.py
 
 The application should then be available locally at:
 
-```bash
-http://127.0.0.1:5000
-```
+[http://127.0.0.1:5000](http://127.0.0.1:5000)
 
 This was used for controlled study access without Flask debug mode.
 
@@ -135,7 +144,9 @@ Run only the code-execution tests:
 python -m pytest tests/test_code_execution.py -v
 ```
 
-The test suite covers code execution, exercise routes, hint behaviour, learner analytics, transfer practice, Daily Challenges and route protection.
+The test suite covers code execution, exercise routes,
+hint behaviour, learner analytics, transfer practice,
+daily challenges, route protection and invitation-only registration.
 
 ## Project Structure
 
@@ -143,7 +154,7 @@ The test suite covers code execution, exercise routes, hint behaviour, learner a
 TraceBug/
 ├── app/
 │   ├── services/
-│   │   ├── ai daily_challenge.py
+│   │   ├── ai_daily_challenge.py
 │   │   ├── ai_hints.py
 │   │   ├── ai_journey_replay.py
 │   │   ├── ai_profile_summary.py
@@ -193,12 +204,10 @@ TraceBug/
 │   ├── test_debugging_profile.py
 │   ├── test_exercise_routes.py
 │   ├── test_hint_unlocking.py
+│   ├── test_invitation_registration.py
 │   ├── test_route_protection.py
 │   └── test_transfer_progress.py
-├── weekly_progress/
-│   ├── app_evolution_screenshots/
-│   ├── drafts_and_notes/
-│   └── weekly_ending_*.md
+├── .env.example
 ├── .flaskenv
 ├── .gitignore
 ├── .railwayignore
@@ -218,30 +227,56 @@ Standard exercises, transfer exercises and daily challenges reuse the same core 
 
 Learner analytics for the debugging profile and debugging journey are calculated from stored attempt data, while selected learner context is exposed to AI-assisted features through a local Model Context Protocol (MCP) interface.
 
-Generative AI is used for hints, reflective summaries, and personalised practice. Submitted code is assessed through assertion-based tests.
+Generative AI is used for hints, reflective summaries and personalised practice. Submitted code is assessed through assertion-based tests.
 
 ## Code Execution and Safety
 
 Run Code and Submit Solution use the same subprocess-based execution service. Learner code is executed outside the Flask application process with a timeout, bounded output, blocked interactive input, temporary working directories and process-level cleanup.
 
-Run Code executes only the code currently in the editor and does not create an assessed attempt. Submit Solution uses the same execution pathway but also runs the stored assertions tests and retains the application's attempt, hint and progress behaviour.
+Run Code executes only the code currently in the editor and does not create an assessed attempt. Submit Solution uses the same execution pathway but also runs the stored assertion-based tests and retains the application's attempt, hint and progress behaviour.
 
 These controls improve separation and failure handling but do not provide a complete production-grade security sandbox. TraceBug is intended as a controlled educational research prototype rather than a platform for unrestricted execution of arbitrary public code.
 
 ## Deployment
 
-TraceBug has been used for controlled remote participant access through Railway, with Waitress as the WSGI server and persistent SQLite storage.
+TraceBug has been deployed on Railway using Waitress as the
+WSGI server and persistent SQLite storage.
 
-The deployed version is available at:
+Deployment secrets are managed through environment variables
+and are not stored in the repository.
 
-https://tracebug.up.railway.app/
+The application was initially deployed for controlled participant
+access and evaluation.
 
-Deployment secrets are provided through environment variables and are not stored in the repository.
+### Invitation-only registration
+
+Registration is unrestricted by default for local development.
+
+For controlled deployments, invitation-only registration can be
+enabled using the following environment variables:
+
+```env
+REGISTRATION_INVITE_REQUIRED=1
+REGISTRATION_INVITE_TOKEN=your_secure_invitation_token
+```
+
+When enabled, new users must access the registration page
+through a valid invitation link.
+
+```text
+https://your-domain/register?invite=your_secure_invitation_token
+```
+
+Existing users can continue to authenticate normally.
+
+Invitation tokens should be generated securely, stored privately
+and excluded from version control.
+
+Invitation-only registration reduces exposure to unauthorised
+users but does not replace operating-system-level code execution
+isolation.
 
 ## Author
 
 Ana Maria Onofrei
 
-MSc Computer Science
-
-University of Birmingham
