@@ -42,7 +42,7 @@ TraceBug was developed as an MSc Computer Science project at the University of B
 ### 1. Clone the repository
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/Ana-BUS/TraceBug.git
 cd TraceBug
 ```
 
